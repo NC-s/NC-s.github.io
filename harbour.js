@@ -1,0 +1,338 @@
+// Victoria Harbour, a procedural pixel panorama. All coordinates are in scene pixels.
+window.drawHarbour = function drawHarbour(canvas, seed = 17, shadeTitle = true) {
+  const W = canvas.width = 800, H = canvas.height = 340;
+  const ctx = canvas.getContext('2d');
+  const frame = ctx.createImageData(W, H), data = frame.data;
+  let state = seed | 0;
+  function random() {
+    state = (Math.imul(state, 1664525) + 1013904223) | 0;
+    return (state >>> 0) / 4294967296;
+  }
+  const int = n => (random() * n) | 0;
+  const pick = arr => arr[int(arr.length)];
+  const sat = n => Math.max(0, Math.min(1, n));
+  const mix = (a,b,t) => {
+    t = sat(t);
+    return (((a >> 16) + ((b >> 16) - (a >> 16))*t) << 16) |
+      ((((a >> 8)&255) + (((b >> 8)&255) - ((a >> 8)&255))*t) << 8) |
+      ((a&255) + ((b&255) - (a&255))*t);
+  };
+  function get(x,y) {
+    const i = ((x|0)+(y|0)*W)*4;
+    return (data[i]<<16)|(data[i+1]<<8)|data[i+2];
+  }
+  function dot(x,y,c,a=1) {
+    x |= 0; y |= 0;
+    if(x<0||y<0||x>=W||y>=H) return;
+    const i = (x+y*W)*4;
+    if(a<1) c = mix(get(x,y),c,a);
+    data[i]=c>>16; data[i+1]=(c>>8)&255; data[i+2]=c&255; data[i+3]=255;
+  }
+  function box(x,y,w,h,c,a) {
+    for(let j=0;j<h;j++) for(let i=0;i<w;i++) dot(x+i,y+j,c,a);
+  }
+  function line(x,y,u,v,c,a) {
+    const n = Math.max(1,Math.abs(x-u),Math.abs(y-v));
+    for(let i=0;i<=n;i++) dot(Math.round(x+(u-x)*i/n),Math.round(y+(v-y)*i/n),c,a);
+  }
+  function glow(x,y,rx,ry,c,a) {
+    for(let j=-ry;j<=ry;j++) for(let i=-rx;i<=rx;i++){
+      let k = 1-i*i/(rx*rx)-j*j/(ry*ry);
+      if(k>0) dot(x+i,y+j,c,a*k*k*k);
+    }
+  }
+  const aqua = 0x5ff5e5, frost = 0xc7fffa, blue = 0x2cbdde, amber = 0xffc57f, coral = 0xff6558;
+  function lamp(x,y,c,r=5) {
+    glow(x,y,r,r,c,0.44);
+    dot(x,y,c);
+    if(r>6) dot(x,y,mix(c,0xffffff,0.56));
+  }
+  // A band of backlit clouds broken into flat, dithered colours.
+  const lattice = Float32Array.from({length:65536},random);
+  const smooth = t => t*t*(3-2*t);
+  function noise(x,y) {
+    const i = Math.floor(x), j = Math.floor(y);
+    const a = smooth(x-i), b = smooth(y-j);
+    let k = (i+j*256)&65535;
+    return (1-b)*((1-a)*lattice[k]+a*lattice[(k+1)&65535])+
+      b*((1-a)*lattice[(k+256)&65535]+a*lattice[(k+257)&65535]);
+  }
+  const moonX=514, moonY=54;
+  for(let y=0;y<264;y++) for(let x=0;x<W;x++){
+    const f = Math.exp(-((x-562)**2/73000+(y-158)**2/15900));
+    const g = Math.exp(-((x-727)**2/31000+(y-192)**2/7500));
+    const h = Math.exp(-((x-moonX)**2+(y-moonY)**2)/2100);
+    const d = ((x+y)%2 ? .012 : -.012);
+    let c = mix(0x050c19,0x123950,Math.floor(32*(y/290+f*.4+d))/32);
+    c = mix(c,0x30889a, f*.87+g*.25);
+    c = mix(c,0x6ee8dc, h*.26);
+    const k = y+x*.108;
+    const n = noise(x/98,k/35)*.51 + noise(x/46,k/18)*.23 + noise(x/20,k/8)*.15 +
+      noise(x/9,k/4)*.075 + noise(x/4,k/2)*.035;
+    const band = n + .16*Math.sin(k*.064+x*.011) - .06*Math.cos(x*.043);
+    if(band>.43){
+      const l = Math.floor(7*sat((band-.43)*2.56+d))/7;
+      const edge=mix(0x102a43,0x6bd3d2,f*.91+g*.24+h*.5);
+      const core=mix(0x081429,0x245569,f*.67+g*.1);
+      c = mix(c,mix(edge,core,l),.22+Math.min(.57,l*2));
+    }
+    dot(x,y,c);
+  }
+  glow(550,190,225,117,0x7de5d0,.69);
+  for(let j=0;j<330;j++){
+    let x=int(W),y=int(151);
+    if(y>105 && random()<.75) continue;
+    let c=pick([aqua,frost,0x52a5bd]);
+    dot(x,y,c,random()*.65+.14);
+    if(random()<.065) {
+      box(x-1,y,3,1,c,.46);box(x,y-1,1,3,c,.46);lamp(x,y,frost,5);
+    }
+  }
+  glow(moonX,moonY,38,38,0x66ffef,.29);
+  for(let i=-15;i<=15;i++)for(let j=-15;j<=15;j++){
+    if(i*i+j*j<208 && (i-6)**2+(j+4)**2>178) dot(moonX+i,moonY+j,i*i+j*j>175?0x8feee9:0xe5fff8);
+  }
+  for(let j=0;j<67;j++){
+    const x=230+int(580), y=65+int(127);
+    box(x,y,2+int(42),1,pick([0x9feccc,0x045068]),random()*.13);
+  }
+
+  // Hills and the distant, misty buildings on the far shore.
+  for(let z=0;z<3;z++){
+    const col=[0x25566d,0x193d55,0x10293e][z];
+    for(let x=0;x<W;x++) {
+      const y = 185+z*19 - 29*Math.cos((x-365)*.015+z*.39) - 31*noise(x/85,z+33)
+        -7*noise(x/21,z+30) - 4*noise(x/6,z+67);
+      for(let j=y|0;j<264;j++) dot(x,j,mix(col,0x5cbdc6,(j-y)/157));
+      if(random()<.22)dot(x,y+2+int(11),pick([amber,0xa7e2e8]),random()*.72);
+    }
+  }
+  for(let x=0;x<W;x+=4+int(6)){
+    const w=5+int(10), y=159+int(65)+Math.round(18*Math.cos(x/58));
+    const c=mix(0x183f55,0x508b99,random()*.63);
+    box(x,y,w,260-y,c);box(x+1,y-3,w-3,3,c);
+    box(x,y,1,256-y,0x54a8ac,.48);
+    for(let i=x+1;i<x+w-1;i+=2)for(let j=y+1;j<252;j+=3)
+      if(random()<.37)dot(i,j,pick([frost,aqua,amber]),.15+random()*.52);
+  }
+  glow(542,218,215,105,0x6fffe9,.22);
+  function mast(x,y,h){
+    box(x,y-h,1,h,0x152c3a);
+    box(x-1,y-h*.5,3,Math.ceil(h*.5),0x133449);
+    lamp(x,y-h,coral,5);
+  }
+  function tower(x,y,w,mode=0,accent=blue,near=false) {
+    const base=260, side = Math.floor(w*.31), a=x+side;
+    const front = mix(near?0x071625:0x0d293e,0x185170,random()*(near ? .19 : .45));
+    const shade = mix(front,0x020a15,.5);
+    box(x,y,w,base-y,front); box(x,y,side,base-y,shade);
+    box(x,y,w,1,accent,.28);box(x+w-1,y,1,base-y,accent,.33);
+    for(let j=y+3;j<base-1;j+=3){
+      const occupancy=.1+random()*.67;
+      if(mode===1)box(a,j,w-side-1,1,accent,.16);
+      if(mode===2 && (j-y)%12===0)box(x,j,w,1,0x030a16,.91);
+      for(let i=x+1;i<x+w-1;i+=mode===3?2:3){
+        if(i===a||random()>occupancy)continue;
+        const light=random()<.18?amber:random()<.36?frost:accent;
+        box(i,j,mode===3?1:2,random()<.28?2:1,light,(i < a ? .58 : .97)*(.1+random()));
+      }
+    }
+    if(mode===3)for(let i=a;i<x+w;i+=4)box(i,y+1,1,base-y-1,accent,.41);
+    box(a,y,1,base-y,accent,.38);
+    const top = int(w*.42);
+    box(x+2,y-3,w-5,3,shade);box(x+2+top,y-5,Math.max(2,w-top-7),2,front);
+    if(random()<.63)mast(x+3+int(w-6),y-3,6+int(16));
+    if(random()<.74){
+      box(a,y+1,w-side-1,1,accent,.96);
+      glow(a+Math.round((w-side)/2),y+1,w,6,accent,.21);
+    }
+    if(random()<.4)lamp(x+1,y,coral,4);
+  }
+  for(let x=6;x<790;x+=10+int(14)) {
+    const drop= Math.max(0,(425-x)*.27);
+    let y=171+int(44)+drop;
+    if(x>410&&random()<.35)y-=int(46);
+    if(y<240)tower(x,y|0,11+int(19),int(4),pick([blue,aqua,0x86ccff,0x41b2c8,amber]));
+  }
+  tower(413,161,28,3,0x3ec4bb);tower(444,129,22,1,0x63d6ff);
+  tower(469,141,17,3,0x5cf5de);tower(489,174,30,1,amber);
+  tower(575,142,22,3,0x4ae4fa);tower(652,124,34,2,0x6ebaff);
+  tower(718,146,27,3,amber);tower(760,116,35,1,0x49c7d8);
+
+  // Two IFC. Curved setbacks and the split, ribbed crown.
+  for(let y=56;y<254;y++) {
+    const w=y<62?9:y<74?12:y<86?15:y<122?17:19;
+    const x=628-w;
+    box(x,y,2*w,1,0x081e33);
+    for(let u=-w;u<w;u++){
+      let c = u<0?0x154264:0x0f2f45;
+      if(y%3===0 && random()<.4) c=pick([0x2d7997,0x56bbbd,0x27506e,0x90beb5]);
+      if(u%3===0)c=mix(c,0x73ecef,u<0?.38:.21);
+      if(u===-w||u===w-1)c=0x4eb8c9;
+      if(y<89 && u%3===0)c=mix(0x44aec4,0xbbfffb,random());
+      if(y%27===0)c=0x091b2d;
+      dot(628+u,y,c);
+    }
+  }
+  for(let u=-12;u<=12;u+=3) {
+    const y=49+Math.floor((12-Math.abs(u))*.9);
+    box(628+u,y,1,76-y,0x96f9ec);
+    if(Math.abs(u)===12)lamp(628+u,y-1,coral,5);
+  }
+  for(let y=86;y<=200;y+=54)box(612,y,32,1,0x7aeced,.74);
+  glow(625,73,36,46,aqua,.21);
+
+  // Bank of China Tower, light-traced diagonal braces and twin spires.
+  const bx=548;
+  mast(bx-3,100,31);mast(bx+4,105,30);
+  for(let y=95;y<243;y++){
+    const k=Math.min(21,Math.floor((y-95)*.68));
+    const l=y<126?bx-k:bx-21, r=y<115?bx+3:y<150?bx+10:bx+21;
+    box(l,y,r-l,1,0x0e2d42);box(bx,y,r-bx,1,0x081d32);
+    if(y%3===0)for(let x=l+1;x<r;x+=3)
+      box(x,y,2,1,pick([0x64e8f5,0x2a9eb6,0x5589ae,amber]),random()*.71);
+  }
+  function neon(x,y,u,v,c) {
+    line(x-1,y,u-1,v,c,.25);line(x+1,y,u+1,v,c,.25);line(x,y,u,v,c);
+  }
+  neon(527,126,548,95,frost);neon(548,95,548,225,0x57ece7);
+  neon(527,126,527,224,0x7de0f3);neon(569,150,569,222,0x97ebff);
+  neon(548,103,558,116,aqua);neon(558,116,558,137,aqua);
+  neon(527,126,548,151,0xc3ffff);neon(548,151,558,137,aqua);neon(558,137,569,150,frost);
+  for(let y=151;y<220;y+=52){
+    neon(527,y,569,y+52,0x9bffff);neon(569,y,527,y+52,frost);
+  }
+  glow(547,154,41,83,aqua,.11);
+
+  // Wanchai rooftops and a warm strip of waterfront lights.
+  tower(683,98,26,3,0x49cae5);
+  for(let i=0;i<13;i++)box(684+i,98-i,25-2*i,1,i%3===0?amber:0x143548);
+  mast(696,85,25);
+  for(let x=4;x<W;x+=10+int(19))tower(x,193+int(42),15+int(24),int(4),pick([aqua,blue,0x4c92c6,0xd0e8c2,amber]),true);
+  for(let x=12;x<W;x+=13+int(28)){
+    let y=228+int(22),w=24+int(26);
+    box(x,y,w,261-y,0x061523);box(x+2,y-3,w-5,4,0x0c2532);
+    let c=pick([amber,0x80efff,aqua,0x5c92bd]);
+    for(let j=y+2;j<259;j+=4)for(let i=x+1;i<x+w;i+=4)box(i,j,3,2,c,random()*.72);
+    box(x,y,w,1,c,.7);
+    if(random()<.6){
+      const t=pick([coral,amber,aqua]);
+      box(x+3,y-7,12,5,0x0a1928);
+      for(let k=0;k<4;k++)box(x+4+k*3,y-6,2,3,t,random()*.8+.2);
+      glow(x+8,y-5,14,8,t,.21);
+    }
+  }
+  for(let x=0;x<W;x++) {
+    box(x,257,1,6,0x081622);
+    if(random()<.53)dot(x,259,pick([amber,frost,aqua]));
+    if(random()<.27)box(x,261,2,1,pick([0x23586c,0xffb260,0x7fcadb]));
+    if(x%27===0)lamp(x,257,amber,7);
+  }
+
+  // Lit parapets on the waterfront, a scattering of coloured fascia.
+  for (const [x,y,w,c] of [[461,230,12,aqua],[556,238,18,amber],[589,246,13,coral],
+    [653,236,11,blue],[655,253,29,aqua],[690,215,9,amber],[761,224,15,coral]]) {
+    box(x-1,y-1,w+2,3,0x0b1e34);
+    box(x,y,w,1,c);
+    glow(x+(w>>1),y,w+4,9,c,.38);
+  }
+  glow(528,251,78,26,0x53dec6,.10);
+  glow(686,248,110,36,0xaacafa,.094);
+  // Reflected light is sampled from the skyline and broken up by wavelets.
+  for(let y=263;y<H;y++) {
+    const d=y-263;
+    const base=mix(0x0c3547,0x061120,d/66);
+    box(0,y,W,1,base);
+    for(let x=0;x<W;) {
+      const w=1+int(4+d*.16);
+      let i=x+int(7+d*.46)-Math.floor(3+d*.23);
+      const ref=get(Math.max(0,Math.min(W-1,i)),261-Math.floor(d*2.6+random()*7));
+      let c = mix(base,ref,(.2+random()*.78)*(1-d/135));
+      const soft = Math.max(0,1-Math.abs(i-628)/24)+Math.max(0,1-Math.abs(i-548)/18)*.5;
+      c=mix(c,0x53d7e0,soft*random()*.64);
+      if(random()<.08)c=mix(c,0x4aaac5,random()*.48);
+      box(x,y,w,1,c);x+=w;
+    }
+  }
+  for(let k=0;k<550;k++){
+    const x=30+int(765),y=264+int(74);
+    if(x%74<11)box(x,y,1+int(6),1,amber,random()*.78);
+    else box(x,y,1+int(7),1,0x8ceef2,random()*.26);
+  }
+  // Thin ripples reflect the most luminous strips of windows.
+  for (const [x,c] of [[557,amber],[590,coral],[638,aqua],[690,amber],[721,amber],[761,coral]]) {
+    for(let y=264;y<336;y++) {
+      const u = noise(y*.6,x*3);
+      if (u < .35) continue;
+      box(x+Math.round((noise(y*.96,x)-.5)*(y-238)*.35)-2,y,
+        1+Math.floor(5*u),1,c,u*(1-(y-257)/93)*.92);
+    }
+  }
+  // Double-decker ferry, lit saloon, pilot house, and wake.
+  for(let i=0;i<97;i++)box(457-int(53),287+int(5),2+int(15),1,0xa7f5f0,.1+random()*.36);
+  for(let i=0;i<41;i++)box(460+int(55),292+int(13),2+int(8),1,amber,random()*.58);
+  for(let j=0;j<8;j++)box(444+j*2,284+j,82-j*4,1,j===1?0x3e8b7e:0x061826);
+  box(450,272,70,12,0x4a9791); box(448,271,74,2,0xadc9ba);
+  box(448,278,74,2,0xc2d5c1);box(448,284,74,1,0x9bd3c7);
+  for(let i=452;i<518;i+=5){
+    box(i,273,4,5,0x081721);box(i,280,4,4,0x17212b);
+    box(i,273,3,4,pick([amber,0xffefbd,0xffb34c,0x17425a]),.94);
+    box(i,280,3,3,pick([0x0a293d,0xfeaf46,0xf5c886]),.91);
+  }
+  box(472,268,28,3,0x182836);box(479,264,8,6,0x0d2231);
+  box(480,267,6,1,0x9bbea8);box(506,266,12,5,0xafd6cd);box(505,265,14,1,0x0a1f31);
+  box(508,267,8,3,0x234852);box(513,267,3,3,0xfadd93);
+  box(492,256,1,15,0x123044);box(487,261,11,1,0x536d76);lamp(492,256,frost,5);
+  lamp(449,273,coral,5);lamp(521,273,aqua,5);
+  box(524,287,3,1,frost);box(519,289,6,1,0x79b8c9);
+  glow(480,279,48,12,amber,.14);
+
+  // Foreground pier, guard rails, lamps, and mooring posts.
+  const ink=0x030c16;
+  for(let x=628;x<800;x++){
+    const top=337-Math.floor((x-628)*.128);
+    box(x,top,1,340-top,ink);
+    dot(x,top,0x1a4051);
+    if(random()<.3)box(x,top+1+int(5),2+int(3),1,0x1c4150,.46);
+  }
+  for(let i=0;i<6;i++){
+    const x=645+i*31,y=335-i*4;
+    box(x,y-24,3,25,ink); box(x-1,y-25,5,2,ink);box(x-1,y-26,5,1,0x376371);
+    if(i<5) {
+      line(x,y-21,x+31,y-25,ink);line(x,y-20,x+31,y-24,ink);
+      line(x,y-10,x+31,y-14,ink);
+    }
+  }
+  box(750,201,4,123,ink); box(749,200,1,118,0x6f7063);
+  box(749,294,6,27,ink);box(747,315,10,8,ink);
+  line(751,225,734,209,ink);line(751,227,734,211,ink);
+  box(719,204,36,3,ink);
+  box(722,207,2,6,ink);
+  for(let j=0;j<4;j++)box(721-j*2,211+j,5+j*4,1,ink);
+  box(716,215,15,2,0xffad58);box(718,215,11,2,0xffefb9);
+  glow(723,219,40,49,0xff9d41,.29);glow(723,217,17,10,0xffc574,.53);
+  box(719,215,9,2,0xffffd9);
+  for(let j=0;j<20;j++) {
+    const x=705+int(42);
+    box(x,338-Math.floor((x-628)*.128)+int(10),1+int(6),1,amber,random()*.36);
+  }
+  // The lamp catches the top of the handrail and a patch of wet decking.
+  for (let y=217;y<328;y++) {
+    const r = 7+(y-217)*.37;
+    for (let x=680;x<767;x++) {
+      const light = sat(1-Math.abs(x-723)/r);
+      if (light>0) dot(x,y,0xffb464,(.11+.05*noise(x/6,y/9))*light);
+    }
+  }
+  for(let i=0;i<5;i++) {
+    const x=645+i*31,y=335-i*4;
+    line(x+1,y-22,x+31,y-26,0xeab273,.58*sat(1-Math.abs(x-708)/63));
+    line(x+1,y-11,x+31,y-15,0xd99857,.32*sat(1-Math.abs(x-708)/63));
+  }
+  // Fade to night behind the title without flattening the city on the right.
+  if(shadeTitle) for(let x=0;x<572;x++){
+    const strength = .98-.12*smooth(sat(x/420))-.86*smooth(sat((x-288)/235));
+    for(let y=0;y<H;y++) dot(x,y,0x060d16,strength);
+  }
+  ctx.putImageData(frame,0,0);
+};

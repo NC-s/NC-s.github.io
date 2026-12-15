@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Colour Index · NC-s</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<style>
+:root{--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;--space:clamp(16px,2.3vw,48px);--gap:clamp(8px,.85vw,18px);--paper:#fff;--ink:#191916;--meta:#63635d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px var(--sans);-webkit-font-smoothing:antialiased}
+a,button{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{appearance:none;border:0;padding:0;background:none;cursor:pointer}
+button:disabled{opacity:.38;cursor:default}
+a:focus-visible,button:focus-visible,input:focus-visible+span{outline:2px solid currentColor;outline-offset:3px}
+svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+header,footer,.track,nav{padding-inline:var(--space)}
+header,header>div,.actions,footer,.row,.copy,.contrast,.contrast>div,.band{display:flex;align-items:center}
+header,footer,.row,.copy,.contrast>div,.band{justify-content:space-between}
+header{padding-block:clamp(24px,3.5vh,45px);gap:18px}
+header>div{gap:clamp(16px,2vw,36px)}
+a{font:13px var(--mono);text-decoration:none;white-space:nowrap}
+a:hover{text-decoration:underline;text-underline-offset:5px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,2.65vw,48px);font-weight:500;letter-spacing:-.06em;line-height:1.12}
+header a{border-right:1px solid #d1d1cb;padding:6px clamp(16px,2vw,36px) 6px 0}
+.actions{gap:22px;font-size:14px;letter-spacing:-.02em}
+#reset:enabled:hover{text-decoration:underline;text-underline-offset:4px}
+#export{display:flex;align-items:center;gap:9px;padding:0 18px;height:40px;font-weight:500;border-radius:100px;background:var(--ink);color:white}
+#export:hover{background:#3a4fd1}
+#export:focus-visible{outline-color:var(--ink)}
+.track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gap)}
+article{overflow:hidden;position:relative;isolation:isolate;border-radius:clamp(14px,1.25vw,26px);container-type:inline-size;background:var(--paint);color:var(--text)}
+article:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px #19191612}
+.field,.band{padding-inline:8cqi}
+.field{display:flex;flex-direction:column;height:clamp(max(304px,115cqi),calc(55svh - 58px),560px);padding-block:8cqi 6cqi}
+.row,.token,.spec,.band,.contrast{font:clamp(11px,4.75cqi,17px)/1.2 var(--mono);letter-spacing:-.025em}
+.row{font-size:clamp(11px,4.25cqi,15px);letter-spacing:.035em}
+.role{padding:.34em .74em .29em;border-radius:100px;border:1px solid currentColor;font:500 clamp(10px,3.8cqi,13px) var(--sans);letter-spacing:.13em}
+h2{font:400 19.2cqi/1.05 var(--sans);letter-spacing:-.065em;margin:17cqi 0 1.8cqi -.055em}
+.token,.copy{display:flex;gap:2cqi;align-items:center}
+.token{align-self:flex-start;min-height:28px;letter-spacing:-.035em}
+.token svg{width:1em;height:1em}
+.copy:is(:hover,:focus-visible) span,.token:hover{text-decoration:underline;text-underline-offset:3px}
+.copy{width:100%;min-height:clamp(24px,9.7cqi,36px);font:inherit}
+.copy span{letter-spacing:-.05em}
+.spec{border-top:1px solid color-mix(in srgb,currentColor 24%,transparent);padding-top:4cqi;margin-top:auto}
+.contrast{gap:2.5cqi;margin-top:5cqi}
+.contrast>div{width:50%;padding:0 3cqi;background:var(--test);color:var(--label);border-radius:3.3cqi;height:16cqi;box-shadow:inset 0 0 0 1px #80808023}
+.contrast b{color:var(--paint);font:500 6.9cqi var(--sans);letter-spacing:-.045em}
+.contrast small{font-size:clamp(9px,3.3cqi,13px);letter-spacing:-.04em}
+fieldset{margin:0;padding:0;border:0;min-width:0}
+label{display:block;position:relative;cursor:pointer}
+input,.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;margin:0;overflow:hidden;white-space:nowrap}
+.band{position:relative;height:clamp(max(30px,10.5cqi),calc(4.5svh - 5.5px),58px);background:var(--bg);color:var(--fg)}
+input:checked+.band:before{content:"";background:currentColor;border-radius:50%;width:2.2cqi;height:2.2cqi;position:absolute;left:3.1cqi}
+input:focus-visible+.band{outline-offset:-4px}
+@media(hover:hover){label:hover .band{box-shadow:inset 0 0 0 1px currentColor}}
+footer{padding-block:18px 24px;color:var(--meta);gap:12px;flex-wrap:wrap;font:12px/1.5 var(--mono);letter-spacing:-.03em}
+nav{display:none}
+#notice{position:fixed;bottom:30px;left:50%;max-width:92vw;transform:translate(-50%,12px);border:1px solid #ffffff50;border-radius:100px;padding:13px 20px;background:#161614;color:white;opacity:0;pointer-events:none;transition:.17s;font:13px var(--mono);text-align:center;box-shadow:0 5px 24px #0002}
+#notice.visible{opacity:1;transform:translate(-50%,0)}
+dialog{border:1px solid #d9d7d2;border-radius:16px;width:min(90%,480px);padding:25px}
+dialog button{border:1px solid;padding:6px 12px;border-radius:30px}
+textarea{width:100%;margin-top:14px;font:14px var(--mono)}
+@media(max-width:1120px){
+ .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--space);scrollbar-width:none}
+ .track::-webkit-scrollbar{display:none}
+ article{flex:0 0 calc((100vw - var(--space)*2 - var(--gap)*3)/3.45);scroll-snap-align:start}
+ nav{display:flex;gap:5px;padding-bottom:14px}
+ nav button{display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 12px;border:1px solid #e5e5de;border-radius:100px;font-size:13px}
+ nav button:before{content:"";width:12px;height:12px;background:var(--sample);box-shadow:inset 0 0 0 1px #0001;border-radius:50%}
+ nav button:hover,nav button:focus-visible{border-color:currentColor}
+}
+@media(max-width:850px){article{flex-basis:calc((100vw - var(--space)*2 - var(--gap)*2)/2.45)}}
+@media(max-width:620px){
+ header{align-items:end;gap:6px;padding:18px var(--space) 16px}
+ header>div:first-child{flex-flow:column;align-items:start;gap:12px}
+ header a{font-size:12px;padding:2px 0;border:0}
+ .actions{gap:12px;font-size:13px}
+ #export{padding:0 13px;height:34px;gap:6px}
+ nav{justify-content:space-between;gap:0}
+ nav button{border:0;flex-direction:column;font-size:12px;padding:4px 2px;width:18%;gap:6px}
+ nav button:before{width:100%;height:18px;border-radius:5px}
+ article{flex-basis:min(83vw,355px)}
+ .field{height:clamp(max(325px,101cqi),calc(60svh - 132px),475px);padding-block:6cqi}
+ h2{margin-top:10cqi}
+ .band{height:clamp(34px,4.3svh,46px)}
+ footer{font:12px/1.5 var(--sans)}
+}
+@media(max-width:365px){h1{font-size:24px}.actions{gap:8px}#export{padding:0 10px}#export svg{display:none}}
+@media(prefers-reduced-motion:no-preference){.field{transition:background-color .18s;background:var(--paint)}}
+@media(prefers-reduced-motion:reduce){#notice{transition:none}}
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><symbol id="duplicate" viewBox="0 0 20 20"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M12.5 4V3.5A1.5 1.5 0 0 0 11 2H4a2 2 0 0 0-2 2v7A1.5 1.5 0 0 0 3.5 12.5H4"/></symbol></svg>
+<header>
+ <div><a href="./index.html#lab">NC-s / Lab</a><h1>Colour Index</h1></div>
+ <div class="actions"><button id="reset" disabled>Reset</button><button id="export" title="Copy all 50 shades and the five selected role tokens"><svg aria-hidden="true"><use href="#duplicate"/></svg>Copy CSS</button></div>
+</header>
+<main>
+ <nav aria-label="Jump to colour"></nav>
+ <div class="track"></div>
+</main>
+<footer><p>Pick a shade to update its card. Select a value to copy it.</p><p>Contrast against white and black · AA 4.5 · AAA 7 · L for large text</p></footer>
+<div id="notice" role="status"></div>
+<dialog aria-labelledby="copy-help"><div class="row"><strong id="copy-help">Copy selected text</strong><button onclick="this.closest('dialog').close()">Close</button></div><textarea readonly rows="7" aria-label="Text to copy"></textarea></dialog>
+<script>
+'use strict';
+const scales = [
+ ['Paper','Canvas',50,'F3F1EC EDEBE6 D9D7D2 BFBDB9 A3A19D 888681 6D6C67 54524E 3C3A36 252420'],
+ ['Stone','Surface',200,'FBF6ED EFEBE2 DAD6CD C1BDB5 A5A199 89867E 6F6B63 56524B 3D3A33 27241D'],
+ ['Slate','Muted',600,'F3F7FE E7EBF3 D3D8E0 B9BEC6 9DA2A9 82868E 6B6F76 4E5359 373B41 21242A'],
+ ['Graphite','Ink',900,'F8F7F4 ECEBE8 D9D7D4 BFBDBB A3A19F 878683 6D6C69 535250 3B3A38 1F1E1C'],
+ ['Indigo','Primary',600,'F4F7FF E4EBFE C9D6FE A5BBFF 7E9AFF 5B78FA 3A4FD1 3245AC 202E84 10175F']
+];
+const weights = [50,100,200,300,400,500,600,700,800,900];
+function colour(code) {
+ const rgb = code.match(/../g).map(c=>parseInt(c,16));
+ const [r,g,b] = rgb.map(n=>n/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4);
+ const lum = .2126*r + .7152*g + .0722*b;
+ const white = 1.05/(lum+.05), black = (lum+.05)/.05;
+ const l = Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b);
+ const m = Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b);
+ const s = Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+ const L = .2104542553*l+.793617785*m-.0040720468*s;
+ const A = 1.9779984951*l-2.428592205*m+.4505937099*s;
+ const B = .0259040371*l+.7827717662*m-.808675766*s;
+ const C = Math.hypot(A,B), H = (Math.atan2(B,A)*180/Math.PI+360)%360;
+ const oklch = (L*100).toFixed(1)+'% '+C.toFixed(3)+' '+(C<.00001?'none':Math.round(H)%360);
+ return {hex:'#'+code, text:white>black?'#fff':'#000', rgb:rgb.join(' '), oklch, white, black};
+}
+function grade(ratio) {
+ return ratio>=7 ? 'AAA' : ratio>=4.5 ? 'AA' : ratio>=3 ? 'AA L' : 'Fail';
+}
+function comparison(name,ratio) {
+ const score=ratio.toFixed(1), mark=grade(ratio);
+ const style=name==='White'?'--test:#fff;--label:#161614':'--test:#000;--label:#fff';
+ return '<div style="'+style+'"><span class="sr">'+name+' contrast </span><b aria-hidden="true">Aa</b>'+score+' <small>'+mark+'</small></div>';
+}
+const track=document.querySelector('.track'), nav=document.querySelector('nav');
+const reset=document.querySelector('#reset'), notice=document.querySelector('#notice');
+const cards=scales.map(([name,role,base,codes],i)=>{
+ const key=name.toLowerCase(), colours=codes.split(' ').map(colour);
+ const root=document.createElement('article');
+ root.setAttribute('aria-labelledby',key);
+ root.innerHTML='<div class="field"><div class="row"><span>0'+(i+1)+'/05</span><span class="role">'+role.toUpperCase()+'</span></div>'+
+ '<h2 id="'+key+'">'+name+'</h2><button class="token"><span></span><svg aria-hidden="true"><use href="#duplicate"/></svg></button>'+
+ '<div class="spec">'+['HEX','RGB','OKLCH'].map(type=>'<button class="copy">'+type+'<span></span></button>').join('')+'</div>'+
+ '<div class="contrast"></div></div><fieldset><legend class="sr">'+name+' shade</legend>'+
+ colours.map(({hex,text},j)=>'<label><input type="radio" name="'+key+'" value="'+weights[j]+'"><span class="band" style="--bg:'+hex+';--fg:'+text+'">'+weights[j]+'<span>'+hex+'</span></span></label>').join('')+'</fieldset>';
+ track.append(root);
+ const card={root,key,role:role.toLowerCase(),base,colours,radios:[...root.querySelectorAll('input')]};
+ const jump=document.createElement('button');
+ jump.textContent=name;
+ jump.style.setProperty('--sample',colours[weights.indexOf(base)].hex);
+ jump.onclick=()=>{track.scrollTo({left:root.offsetLeft-track.firstElementChild.offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})};
+ nav.append(jump);
+ card.radios.forEach((radio,index)=>radio.onchange=()=>select(card,index));
+ return card;
+});
+function select(card,index) {
+ const {root,key,colours,radios}=card;
+ card.weight=weights[index];
+ card.token='--'+key+'-'+card.weight;
+ radios[index].checked=true;
+ const c=colours[index];
+ root.style.setProperty('--paint',c.hex);
+ root.style.setProperty('--text',c.text);
+ const token=root.querySelector('.token');
+ token.querySelector('span').textContent=card.token;
+ token.setAttribute('aria-label','Copy variable reference var('+card.token+')');
+ token.onclick=()=>copy('var('+card.token+')');
+ root.querySelectorAll('.copy').forEach((button,i)=>{
+  const value=[c.hex,c.rgb,c.oklch][i];
+  const formatted=[value,'rgb('+value+')','oklch('+value+')'][i];
+  button.setAttribute('aria-label','Copy '+key+' '+formatted);
+  button.querySelector('span').textContent=value;
+  button.onclick=()=>copy(formatted);
+ });
+ root.querySelector('.contrast').innerHTML=comparison('White',c.white)+comparison('Black',c.black);
+ reset.disabled=cards.every(item=>item.base===item.weight);
+}
+function restore(){cards.forEach(card=>select(card,weights.indexOf(card.base)))}
+reset.onclick=restore;
+restore();
+function css() {
+ const shades=cards.flatMap(({key,colours})=>colours.map(({hex},i)=>'  --'+key+'-'+weights[i]+': '+hex+';'));
+ const roles=cards.map(({role,token})=>'  --'+role+': var('+token+');');
+ return [':root {',...shades,'',...roles,'}'].join('\n');
+}
+document.querySelector('#export').onclick=()=>copy(css(),'Copied 50 shades and 5 roles');
+let noticeTimer;
+async function copy(text,message='Copied '+text){
+ try{ await navigator.clipboard.writeText(text) }
+ catch{
+  const dialog=document.querySelector('dialog'), field=dialog.querySelector('textarea');
+  field.value=text;
+  dialog.showModal();
+  field.focus();
+  field.select();
+  let copied=false;
+  try{copied=document.execCommand('copy')}catch{}
+  if(!copied)return;
+  dialog.close();
+ }
+ clearTimeout(noticeTimer);
+ notice.textContent=message;
+ notice.classList.add('visible');
+ noticeTimer=setTimeout(()=>notice.classList.remove('visible'),2100);
+}
+</script>
+</body>
+</html>
