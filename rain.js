@@ -6,7 +6,7 @@ const ctx=view.getContext('2d',{alpha:false});
 const W=view.width=800, H=view.height=340;
 let drops=[], splash=[], time=0, mouse=null, density=53, wind=22;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let paused=reduced.matches, lastDraw=0, visible=true, raf;
+let paused=false, lastDraw=0, visible=true, raf;
 const by=id=>document.getElementById(id);
 let tone='Lagoon', mosaic=false;
 let noise, volume, ac, filter, sounding=false;
@@ -46,7 +46,7 @@ function draw(dt){
     let x=365+i*31,y=35+i*37%175, v=Math.max(0,Math.sin(time*1.95+i*5.1))**8;
     if(v>.02){ctx.fillStyle='rgba('+cool+','+v*.8+')';ctx.fillRect(x,y,1,1)}
   }
-  const n=Math.round(density*12);
+  const n=Math.round(density*(reduced.matches?4:12));
   if(drops.length>n)drops.length=n;
   for(let i=0;i<n;i++){
     if(!drops[i])drops[i]=point(i,true);
@@ -76,7 +76,7 @@ function tick(t){
   if(paused||document.hidden||!visible){raf=0;return}
   raf=requestAnimationFrame(tick);
   if(t-lastDraw<32)return;
-  draw(Math.min(.055,(t-lastDraw)/1000));lastDraw=t;
+  draw(Math.min(.055,(t-lastDraw)/1000)*(reduced.matches ? .4 : 1));lastDraw=t;
 }
 function start(){if(!raf&&!paused&&visible&&!document.hidden){lastDraw=performance.now();raf=requestAnimationFrame(tick)}}
 function sync(){
@@ -86,7 +86,7 @@ function sync(){
   start();
 }
 by('pause').onclick=()=>{paused=!paused;sync()};
-reduced.addEventListener('change',e=>{paused=e.matches;sync()});
+reduced.addEventListener('change',()=>draw(0));
 function audioLevel(){if(ac)volume.gain.setTargetAtTime(sounding&&!document.hidden&&visible?density*.0027:0,ac.currentTime,.17)}
 document.addEventListener('visibilitychange',()=>{audioLevel();start()});
 new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;audioLevel();start()}).observe(view);
@@ -143,7 +143,7 @@ if(by('dot')){
       paused=true;sync();
       dialog.onclose=()=>{
         URL.revokeObjectURL(link.href);
-        if(resume&&!reduced.matches){paused=false;sync()}
+        if(resume){paused=false;sync()}
       };
       dialog.showModal();
     },'image/png');

@@ -1,7 +1,8 @@
+@font-face{font-family:"Harbour Pixel";src:url("./pixel.woff") format("woff");font-style:normal;font-weight:400;font-display:swap}
 html{scroll-behavior:smooth}
 .wrap{width:min(87.5%,1360px);margin-inline:auto}
 header{border-bottom:1px solid var(--edge)}
-header .wrap,nav,.links,.github,.intro .location,.ambient,.sectionhead,.source,footer{display:flex;align-items:center}
+header .wrap,nav,.links,.github,.intro .location,.ambient,.sectionhead,footer{display:flex;align-items:center}
 header .wrap{height:74px;gap:clamp(40px,6vw,100px)}
 nav{gap:clamp(22px,3vw,48px);margin-left:auto}
 .links,nav{font-weight:500;font-size:15px}
@@ -10,7 +11,7 @@ nav{gap:clamp(22px,3vw,48px);margin-left:auto}
 .github svg{width:22px;height:22px}
 #lang{font-size:14px;padding-right:24px;line-height:1.25;border-right:1px solid #ffffff40}
 nav a,.links button,.links a{padding-block:9px}
-.links a:hover,.links button:hover,nav a:hover,.source:hover,.ambient a:hover,.lower a:hover h3,footer a:hover,.demo:hover h3{color:var(--sea)}
+.links a:hover,.links button:hover,nav a:hover,.ambient a:hover,summary:hover strong,footer a:hover,.demo:hover h3{color:var(--sea)}
 .hero{position:relative;isolation:isolate;overflow:hidden;border-bottom:1px solid #1b343e;background:#060d15}
 .sky{position:absolute;inset:0;z-index:-1;display:flex;align-items:center;justify-content:flex-end}
 #weather{width:100%;height:100%;object-fit:cover;object-position:70% center}
@@ -30,22 +31,27 @@ h1 img{display:block;width:clamp(270px,25vw,424px);height:auto}
 .ambient a{font:14px var(--mono);text-shadow:0 1px 3px #000,0 0 8px #000}
 #lab{padding:clamp(42px,4.1vw,78px) 0 clamp(48px,5vw,90px)}
 .sectionhead{justify-content:space-between;margin-bottom:26px}
-.source{font:14px var(--mono);gap:9px;color:var(--sub)}
+
 .gallery{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(14px,1.5vw,25px)}
 .cover{overflow:hidden;background:#111a21;border-radius:13px;position:relative}
 .cover::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid #ffffff1c}
 .cover img{display:block;width:100%;height:auto;transition:transform .45s cubic-bezier(.2,.75,.25,1)}
 .demo:hover img,.demo:focus-visible img{transform:scale(1.06)}
-h3{font-size:clamp(19px,1.53vw,26px);line-height:1.25;letter-spacing:-.03em;font-weight:600;transition:color .15s}
+h3,.lower summary strong{font-size:clamp(19px,1.53vw,26px);line-height:1.25;letter-spacing:-.03em;font-weight:600;transition:color .15s}
 .demo h3{margin:18px 0 7px}
 .demo p,.lower p{font-size:16px;line-height:1.55;color:var(--sub)}
-.lower{border-top:1px solid var(--edge);display:grid;grid-template-columns:1.28fr 1fr;gap:9%;padding:60px 0}
+.lower,#about{border-top:1px solid var(--edge);padding:clamp(42px,4.8vw,78px) 0}
 .lower h2{margin:0 0 32px}
-.lower a{display:flex;align-items:center;gap:24px}
-.lower a+a{margin-top:24px}
-.lower a svg{flex-shrink:0;width:40px;height:40px;color:var(--sea)}
-.lower p{margin-top:4px}
-#about p{font-size:17px;line-height:1.7;margin-bottom:14px}
+.lower summary{display:flex;list-style:none;cursor:pointer;align-items:flex-start;gap:16px}
+.project-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3%}
+.lower summary svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;width:40px;height:40px;color:var(--sea)}
+.lower summary::-webkit-details-marker{display:none}
+.lower summary span span{display:block;color:var(--sub);line-height:1.5;margin-top:4px}
+.lower summary::after{content:"+";font:22px var(--mono);margin-left:auto;color:var(--sub)}
+.lower details[open] summary::after{content:"−";color:var(--sea)}
+.lower summary:focus-visible{outline:2px solid var(--sea);outline-offset:6px}
+.lower details p{margin:10px 12px 0 56px;color:#e0eaf2}
+
 footer{border-top:1px solid var(--edge);justify-content:space-between;padding:30px 0 45px;color:var(--sub);font:14px var(--mono)}
 footer .brand{font-size:17px}
 :lang(zh-Hant) :is(.role,h2,h3){letter-spacing:0}
@@ -53,14 +59,14 @@ footer .brand{font-size:17px}
   .gallery{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:32px}
   .wrap{width:90%}.intro{max-width:43vw}
   .sky::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#050d16b8 0%,#050d1699 35%,transparent 70%);pointer-events:none}
-  .lower{gap:6%}
+  .project-list{grid-template-columns:1fr;gap:25px}
 }
 @media(max-width:790px){
   header .wrap{gap:24px;height:66px}
   .links{gap:15px}#lang{padding-right:15px}
   .github span{display:none}
   nav{gap:19px}
-  .lower{grid-template-columns:1fr;gap:44px;padding:42px 0}
+
   .hero .wrap{min-height:460px}.intro{max-width:49vw}
   .introcopy{font-size:16px}.role{font-size:28px}
   .ambient a{display:none}
@@ -82,12 +88,49 @@ footer .brand{font-size:17px}
   .demo h3{margin:13px 0 5px;font-size:18px}
   .demo p{font-size:15px;line-height:1.45}
   .cover{border-radius:9px}
-  .source{font-size:13px;gap:6px}.source svg{width:16px}
+
   h2{font-size:26px}
   #lab{padding-top:32px}.sectionhead{margin-bottom:20px}
   .lower h2{margin-bottom:22px}
-  .lower a{gap:15px}
-  .lower a svg{width:32px;height:32px}
+  .lower summary{gap:15px}
+  .lower details p{margin-left:47px}
+  .lower summary svg{width:32px;height:32px}
 }
 @media(max-width:435px){nav{gap:13px}header .wrap{gap:16px}.links{gap:13px}header .brand{font-size:17px}}
-@media(max-width:374px){header .brand{font-size:0;gap:0}nav{gap:11px}.source svg{display:none}.demo h3{font-size:16px}}
+@media(max-width:374px){header .brand{font-size:0;gap:0}nav{gap:11px}.demo h3{font-size:16px}}
+/* Original bitmap lettering keeps the navigation and section titles in the same family as the skyline. */
+nav a,.github span,h2{font-family:"Harbour Pixel",var(--mono);font-weight:400;letter-spacing:0}
+nav a,.github span{font-size:clamp(18px,1.42vw,23px)}
+nav a{position:relative}
+nav a::after{content:"";position:absolute;bottom:1px;left:0;height:3px;width:0;background:var(--sea);transition:width .24s ease-out}
+nav a:hover::after,nav a:focus-visible::after{width:100%}
+h2{font-size:clamp(34px,2.97vw,48px);line-height:1.15}
+:lang(zh-Hant) h2{font-family:inherit;font-weight:700;font-size:clamp(27px,2.55vw,42px)}
+:lang(zh-Hant) nav a{font-family:inherit;font-weight:600;font-size:16px}
+#about{display:grid;grid-template-columns:36% 1fr;gap:6%;align-items:start}
+.bio h2{margin-bottom:23px}
+.bio p{font-size:17px;line-height:1.65;margin:0;color:#bacad9;text-wrap:pretty}
+.bio p:first-of-type{color:#edf2f7}
+.bio p+p{margin-top:14px}
+.skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0;margin:0;list-style:none}
+.skills li{display:flex;gap:14px;align-items:flex-start;padding:19px 15px;background:#0c1722;border:1px solid #21303f;border-radius:12px}
+.skills img{display:block;image-rendering:pixelated;flex:none}
+.skills h3{font-size:18px;letter-spacing:-.02em}
+.skills p{color:#afc0d1;font-size:15px;margin-top:7px;line-height:1.58;text-wrap:pretty}
+@media(max-width:1200px){
+ #about{grid-template-columns:1fr;gap:30px}
+ .skills{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:960px){.skills{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){
+ nav a,.github span{font-size:15px}
+ :lang(zh-Hant) nav a{font-size:14px}
+ nav{gap:15px}
+ h2{font-size:29px}
+ .skills{grid-template-columns:1fr}
+ .skills li{padding:16px 13px}
+ .bio p{font-size:16px}
+ .bio h2{margin-bottom:18px}
+}
+@media(max-width:445px){nav{gap:10px}nav a{font-size:14px}header .wrap{gap:12px}.links{gap:11px}}
+@media(max-width:390px){header .brand{font-size:0;gap:0}.links{gap:9px}nav a{font-size:14px}}
