@@ -20,9 +20,12 @@ nav a,.links button,.links a{padding-block:9px}
 .location{gap:12px;font:14px var(--mono);color:#c4d1d7}
 .light{height:8px;width:8px;background:var(--sea);box-shadow:0 0 13px #4bffbc88;border-radius:50%}
 time{color:var(--sea);letter-spacing:.03em}
-h1{margin:clamp(22px,2vw,33px) 0 clamp(16px,1.5vw,26px)}
-h1 img{display:block;width:clamp(270px,25vw,424px);height:auto}
-.role,h2{font-size:clamp(30px,2.65vw,46px);line-height:1.16;font-weight:600;letter-spacing:-.046em}
+h1{display:flex;align-items:flex-end;gap:calc(100% / 37);width:clamp(270px,25vw,424px);aspect-ratio:37/9;margin:clamp(22px,2vw,33px) 0 clamp(16px,1.5vw,26px)}
+h1 img{display:block;width:calc(3100% / 37);height:auto}
+.cursor{width:calc(500% / 37);height:15%;background:#67ffce;animation:blink 1.2s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}66%{opacity:.22}}
+@media(prefers-reduced-motion:reduce){.cursor{animation:none}}
+.role{font-size:clamp(30px,2.65vw,46px);line-height:1.16;font-weight:600;letter-spacing:-.046em}
 .introcopy{font-size:clamp(17px,1.29vw,21px);line-height:1.6;color:#c6d1db;margin-top:13px;text-wrap:pretty;max-width:25em}
 .cta{display:inline-flex;align-items:center;gap:10px;padding:13px 21px;border-radius:9px;margin-top:clamp(22px,2vw,38px);background:var(--sea);color:#071717;font-size:16px;font-weight:650;transition:transform .2s,background .2s}
 .cta:hover{background:#a3ffe3;transform:translateY(-2px)}
@@ -80,7 +83,7 @@ footer .brand{font-size:17px}
   .sky{inset:auto 0 0;height:clamp(310px,78vw,460px)}
   #weather{object-position:86% center}
   .sky::after{background:linear-gradient(180deg,#060d15,transparent 39%),linear-gradient(110deg,#060d15aa,transparent 38%)}
-  h1{margin:20px 0 15px}h1 img{width:230px}
+  h1{margin:20px 0 15px;width:clamp(228px,64vw,266px)}
   .location{font-size:13px}.role{font-size:26px}
   .ambient{bottom:15px}
   .cta{margin-top:18px;font-size:15px;padding:12px 15px}
@@ -89,7 +92,6 @@ footer .brand{font-size:17px}
   .demo p{font-size:15px;line-height:1.45}
   .cover{border-radius:9px}
 
-  h2{font-size:26px}
   #lab{padding-top:32px}.sectionhead{margin-bottom:20px}
   .lower h2{margin-bottom:22px}
   .lower summary{gap:15px}
@@ -104,19 +106,20 @@ nav a,.github span{font-size:clamp(18px,1.42vw,23px)}
 nav a{position:relative}
 nav a::after{content:"";position:absolute;bottom:1px;left:0;height:3px;width:0;background:var(--sea);transition:width .24s ease-out}
 nav a:hover::after,nav a:focus-visible::after{width:100%}
-h2{font-size:clamp(34px,2.97vw,48px);line-height:1.15}
-:lang(zh-Hant) h2{font-family:inherit;font-weight:700;font-size:clamp(27px,2.55vw,42px)}
+h2{font-size:clamp(36px,3.12vw,48px);line-height:1.24}
+:lang(zh-Hant) h2{font-family:inherit;font-weight:700;font-size:clamp(29px,2.65vw,42px)}
 :lang(zh-Hant) nav a{font-family:inherit;font-weight:600;font-size:16px}
-#about{display:grid;grid-template-columns:36% 1fr;gap:6%;align-items:start}
-.bio h2{margin-bottom:23px}
-.bio p{font-size:17px;line-height:1.65;margin:0;color:#bacad9;text-wrap:pretty}
-.bio p:first-of-type{color:#edf2f7}
-.bio p+p{margin-top:14px}
-.skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0;margin:0;list-style:none}
-.skills li{display:flex;gap:14px;align-items:flex-start;padding:19px 15px;background:#0c1722;border:1px solid #21303f;border-radius:12px}
+#about{display:grid;grid-template-columns:34% 1fr;gap:5%;align-items:start}
+.bio{max-width:64ch}
+.bio h2{margin-bottom:26px}
+.bio p{font-size:clamp(17px,1.3vw,19px);line-height:1.74;margin:0;color:#bacad9;text-wrap:pretty}
+.bio p:first-of-type{font-size:clamp(20px,1.6vw,24px);font-weight:500;line-height:1.48;letter-spacing:-.018em;color:#edf2f7;text-wrap:balance}
+.bio p+p{margin-top:18px}
+.skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:0;margin:0;list-style:none}
+.skills li{display:flex;gap:14px;align-items:flex-start;padding:21px 16px;background:#0c1722;border:1px solid #21303f;border-radius:12px}
 .skills img{display:block;image-rendering:pixelated;flex:none}
-.skills h3{font-size:18px;letter-spacing:-.02em}
-.skills p{color:#afc0d1;font-size:15px;margin-top:7px;line-height:1.58;text-wrap:pretty}
+.skills h3{font-size:19px;line-height:1.3;letter-spacing:-.02em}
+.skills p{color:#bacad9;font-size:16px;margin-top:9px;line-height:1.58;text-wrap:balance}
 @media(max-width:1200px){
  #about{grid-template-columns:1fr;gap:30px}
  .skills{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -126,10 +129,12 @@ h2{font-size:clamp(34px,2.97vw,48px);line-height:1.15}
  nav a,.github span{font-size:15px}
  :lang(zh-Hant) nav a{font-size:14px}
  nav{gap:15px}
- h2{font-size:29px}
+ h2{font-size:32px}
  .skills{grid-template-columns:1fr}
  .skills li{padding:16px 13px}
  .bio p{font-size:16px}
+ .bio p+p{margin-top:14px}
+ .skills{gap:12px}
  .bio h2{margin-bottom:18px}
 }
 @media(max-width:445px){nav{gap:10px}nav a{font-size:14px}header .wrap{gap:12px}.links{gap:11px}}
