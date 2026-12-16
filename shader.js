@@ -24,6 +24,15 @@ uniform vec2 size,point;
 uniform vec3 ink,a,b,c;
 uniform float time,scale,glow,grain;
 uniform int mode;
+uniform float uContrast, uTint, uPulse;
+
+// Try rgb.bgr or vary the pulse frequency here.
+vec3 mixColour(vec3 rgb){
+  vec3 tinted = mix(rgb, rgb.gbr, uTint);
+  return ((tinted - .5) * uContrast + .5)
+    * (1. - uPulse * (.5 + .5 * sin(time * 3.)));
+}
+
 float hash(vec2 p){
  vec3 q=fract(p.xyx*.1031);
  q+=dot(q,q.yzx+33.33);
@@ -118,34 +127,54 @@ void main(){
  vec3 rgb=ink+light*glow;
  rgb*=1.-.18*smoothstep(.4,2.,length(uv));
  rgb+=(hash(gl_FragCoord.xy)-.5)*.075*grain;
- gl_FragColor=vec4(rgb,1.);
+ gl_FragColor=vec4(mixColour(rgb),1.);
 }`
+const tuning = [...document.querySelectorAll('#tuning input')]
+const source = $('source')
+source.value = fragment.trim()
+let compileSource, liveTimer, lastGood = source.value, fpsStart=0, frames=0
 function webGL(){
   const gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false,powerPreference:'low-power'})
   if(!gl)throw Error('No WebGL')
-  const program=gl.createProgram()
-  function compile(type,source){
-    const shader=gl.createShader(type)
-    gl.shaderSource(shader,source)
-    gl.compileShader(shader)
-    if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader))
-    gl.attachShader(program,shader)
-    gl.deleteShader(shader)
-  }
-  compile(gl.VERTEX_SHADER,vertex)
-  compile(gl.FRAGMENT_SHADER,fragment)
-  gl.linkProgram(program)
-  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
-  gl.useProgram(program)
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
-  const pos=gl.getAttribLocation(program,'pos')
-  gl.enableVertexAttribArray(pos)
-  gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0)
-  const U={}
-  for(const key of 'size point time scale glow grain mode ink a b c'.split(' '))U[key]=gl.getUniformLocation(program,key)
+  let active, U={}
+  // Construct the next program in isolation. A bad edit never blanks the last valid scene.
+  compileSource=code=>{
+    const program=gl.createProgram()
+    function shader(type,src) {
+      const handle=gl.createShader(type)
+      try {
+        gl.shaderSource(handle,src)
+        gl.compileShader(handle)
+        if(!gl.getShaderParameter(handle,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(handle))
+        gl.attachShader(program,handle)
+      } finally {gl.deleteShader(handle)}
+    }
+    try {
+      shader(gl.VERTEX_SHADER,vertex)
+      shader(gl.FRAGMENT_SHADER,code)
+      gl.bindAttribLocation(program,0,'pos')
+      gl.linkProgram(program)
+      if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+      const expected={size:gl.FLOAT_VEC2,point:gl.FLOAT_VEC2,mode:gl.INT,ink:gl.FLOAT_VEC3,a:gl.FLOAT_VEC3,b:gl.FLOAT_VEC3,c:gl.FLOAT_VEC3}
+      for(let i=0;i<gl.getProgramParameter(program,gl.ACTIVE_UNIFORMS);i++){
+        const u=gl.getActiveUniform(program,i)
+        if((expected[u.name]||gl.FLOAT)!==u.type && ('size point time scale glow grain mode ink a b c uContrast uTint uPulse'.split(' ').includes(u.name)))
+          throw Error(t('Unexpected uniform type for ','參數類型不符 ')+u.name)
+      }
+    } catch(error) {gl.deleteProgram(program);throw error}
+    gl.useProgram(program)
+    if(active)gl.deleteProgram(active)
+    active=program
+    gl.enableVertexAttribArray(0)
+    gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)
+    for(const key of 'size point time scale glow grain mode ink a b c uContrast uTint uPulse'.split(' '))U[key]=gl.getUniformLocation(active,key)
+    lastGood=code
+  }
+  compileSource(lastGood)
   $('engine').textContent='WebGL'
-  canvas.addEventListener('webglcontextlost',ev=>{ev.preventDefault();fallback();resize()},{once:true})
+  canvas.addEventListener('webglcontextlost',ev=>{ev.preventDefault();fallback();resize();describeEditor()},{once:true})
   return ()=>{
     gl.viewport(0,0,canvas.width,canvas.height)
     gl.uniform2f(U.size,canvas.width,canvas.height)
@@ -155,6 +184,7 @@ function webGL(){
     gl.uniform1f(U.glow,+$('glow').value/100)
     gl.uniform1f(U.grain,+film)
     gl.uniform1i(U.mode,mode)
+    for(const item of tuning) gl.uniform1f(U[item.id],+item.value)
     ;['ink','a','b','c'].forEach((key,i)=>gl.uniform3fv(U[key],colours[palette][i]))
     gl.drawArrays(gl.TRIANGLES,0,3)
   }
@@ -162,6 +192,7 @@ function webGL(){
 
 // Lightweight Canvas rendering also works when browsers turn off WebGL.
 function fallback(){
+  compileSource=null
   const replacement=canvas.cloneNode()
   canvas.replaceWith(replacement)
   canvas=replacement
@@ -232,8 +263,17 @@ function resize(){
   $('size').textContent=canvas.width+'×'+canvas.height
   paint()
 }
-function paint(){
+const mini = $('mini').getContext('2d')
+let previewTick=-100
+function paint(force=false){
   renderer()
+  const now=performance.now()
+  if($('editor').open && (force || !playing || now-previewTick>80)){
+    previewTick=now
+    const ratio=mini.canvas.width/mini.canvas.height
+    const w=Math.min(canvas.width,canvas.height*ratio),h=w/ratio
+    mini.drawImage(canvas,(canvas.width-w)/2,(canvas.height-h)/2,w,h,0,0,mini.canvas.width,mini.canvas.height)
+  }
   const n=Math.floor(seconds*10)
   $('time').textContent=[Math.floor(n/600),Math.floor(n/10)%60].map(x=>String(x).padStart(2,'0')).join(':')+'.'+n%10
 }
@@ -246,12 +286,19 @@ function frame(now){
     phase+=dt*(+$('flow').value/100)
     point=point.map((v,i)=>v+(target[i]-v)*.16)
     paint()
+    if(!fpsStart) fpsStart=now
+    else if(++frames && now-fpsStart>=800){
+      $('fps').textContent=Math.round(frames*1000/(now-fpsStart))+' FPS'
+      frames=0
+      fpsStart=now
+    }
   }
   fr=requestAnimationFrame(frame)
 }
 function run(){
   cancelAnimationFrame(fr)
-  last=0
+  last=fpsStart=frames=0
+  $('fps').textContent=playing?'— FPS':'0 FPS'
   playLabel($('play'),playing)
   $('led').classList.toggle('paused',!playing)
   if(playing&&!document.hidden)fr=requestAnimationFrame(frame)
@@ -296,7 +343,8 @@ $('grain').onclick=()=>{film=!film;select()}
 $('reset').onclick=()=>{
   mode=palette=phase=seconds=0
   point=[0,0];target=[0,0];film=true
-  for(const el of controls)el.value=el.defaultValue
+  for(const el of controls.concat(tuning))el.value=el.defaultValue
+  updateTuning()
   select()
 }
 $('play').onclick=()=>{playing=!playing;run()}
@@ -322,7 +370,45 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){stage.classList.rem
 document.addEventListener('fullscreenchange',fullscreenLabel)
 document.addEventListener('visibilitychange',run)
 reduce.addEventListener('change',()=>{if(reduce.matches){playing=false;run()}})
+function describeEditor(){
+  const available=!!compileSource
+  $('apply').disabled=$('live').disabled=$('tuning').disabled=!available
+  const error=!!$('compile').textContent
+  $('shader-state').classList.toggle('fail',error)
+  $('shader-state').textContent=!available?t('Canvas preview','畫布預覽'):error?t('Check code','檢查程式碼'):source.value===lastGood?t('Compiled','已編譯'):t('Edited','已修改')
+  if(!available)$('compile').textContent=t('GLSL needs WebGL. You can still edit and save the source.','執行 GLSL 需要 WebGL，仍可編輯和儲存原始碼。')
+}
+function apply(){
+  clearTimeout(liveTimer)
+  if(!compileSource)return
+  try{
+    compileSource(source.value)
+    $('compile').textContent=''
+    paint()
+  }catch(e){$('compile').textContent=String(e.message).replaceAll(String.fromCharCode(0),'').slice(0,1500)}
+  describeEditor()
+}
+function updateTuning(){
+  for(const el of tuning){
+    updateRange(el)
+    el.previousElementSibling.querySelector('output').textContent=Number(el.value).toFixed(2)
+  }
+  paint()
+}
+for(const el of tuning)el.oninput=updateTuning
+$('apply').onclick=apply
+$('restore').onclick=()=>{source.value=fragment.trim();source.scrollTop=0;apply()}
+$('download-glsl').onclick=()=>download(new Blob([source.value],{type:'text/plain'}),'harbour.frag')
+$('live').onchange=()=>{clearTimeout(liveTimer);if($('live').checked)apply()}
+source.oninput=()=>{
+  clearTimeout(liveTimer)
+  describeEditor()
+  if($('live').checked)liveTimer=setTimeout(apply,450)
+}
+source.onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();apply()}}
+$('editor').ontoggle=()=>{if($('editor').open)paint(true)}
+if(location.hash==='#editor')$('editor').open=true
 try{renderer=webGL();bindPointer()}catch{fallback()}
-language(()=>{select();fullscreenLabel();run();$('status').textContent=''})
+language(()=>{select();fullscreenLabel();run();describeEditor();updateTuning();$('status').textContent=''})
 new ResizeObserver(resize).observe(stage)
 resize()

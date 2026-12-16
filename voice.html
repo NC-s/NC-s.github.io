@@ -116,8 +116,22 @@ form button:disabled{background:#203b42;color:#7fa39f;cursor:default}
 }
 @media(max-width:410px){.chat{padding:0 14px}.prompt svg,.tabs svg{display:none}.prompt{justify-content:center}.tabs button{font-size:13px}.brand{gap:8px}.switches{gap:10px}.speak{padding:0 9px}}
 @media(max-width:345px){.switches .quiet span{display:none}.tabs button svg{display:none}}
+.voice-panel{background:#0e1925;border:1px solid var(--edge);border-radius:14px;margin:0 0 14px}
+.voice-panel summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:15px 20px;font-size:15px;color:#d6e6eb;list-style:none}
+.voice-panel summary::-webkit-details-marker{display:none}
+.voice-panel summary:after{content:'+';font:20px var(--mono);color:var(--mint)}
+.voice-panel[open] summary:after{content:'−'}
+.voice-panel summary:focus-visible{outline:2px solid var(--mint);border-radius:12px}
+#settings-label{font:13px var(--mono);color:var(--muted);margin:0 12px 0 auto}
+.voice-tools{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:18px 28px;padding:7px 20px 20px}
+.voice-tools label,.voice-tools select{display:block;min-width:0;font-size:14px;color:#c9dae4}
+.voice-tools select{width:100%;margin-top:9px;min-height:42px;background:#07121f;border:1px solid #334857;padding:8px;border-radius:9px}
+.voice-tools output{float:right;font:14px var(--mono);color:var(--mint)}
+.voice-tools input{display:block;width:100%;margin:9px 0 0;height:42px;accent-color:var(--mint)}
+@media(max-width:800px){.voice-tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}.voice-panel{margin-top:-5px}}
+@media(max-width:410px){.voice-tools{padding:6px 12px 14px}.voice-tools label,.voice-tools select{font-size:13px}#settings-label{display:none}}
 </style>
-<script src="language.js"></script>
+<script src="language.js?v=2"></script>
 </head>
 <body>
 <svg aria-hidden="true" style="display:none"><symbol id="cat" viewBox="0 0 32 32"><path fill="#78f6cf" d="M2 4h4v3h4v3h12V7h4V4h4v21h-4v3H6v-3H2Z"/><path fill="#071016" d="M7 14h4v6H7zm14 0h4v6h-4zM14 20h4v3h-4z"/></symbol></svg>
@@ -150,6 +164,14 @@ form button:disabled{background:#203b42;color:#7fa39f;cursor:default}
 <button type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 4Zm5 6h.2m3.8 0h.2m3.8 0h.2" stroke-width="2.2"/></svg></button></form>
 </section>
 </div>
+<details class="voice-panel">
+<summary><strong data-zh="裝置語音及表情">Voice &amp; expression</strong><span id="settings-label"></span></summary>
+<div class="voice-tools">
+<label><span data-zh="裝置語音">Device voice</span><select id="device"></select></label>
+<label><span data-zh="表情">Expression</span><select id="behaviour"><option value="auto" data-zh="跟隨對話">Follow chat</option><option value="manual" data-zh="手動選擇">Manual</option></select></label>
+<label><span data-zh="語速">Speed</span> <output for="rate"></output><input id="rate" type="range" min=".6" max="1.5" value="1" step=".05"></label>
+<label><span data-zh="音調">Pitch</span> <output for="pitch"></output><input id="pitch" type="range" min=".6" max="1.5" value="1" step=".05"></label>
+</div></details>
 <p id="notice" role="status"></p>
 </main>
 <script>
@@ -256,7 +278,7 @@ function sprite(g,t,mood,dx,dy,say,wink){
    else {round(x-3,y-4,6,9,2,'#19665e');round(x-2,y-4,4,8,1,glow);r(x-1,y-3,2,3,white);r(x-1,y+2,2,2,'#42cbbd')}
    r(13,3,4,1,happy?'#ff997f':'#c36c63');r(14,4,2,1,'#904956');
  });
- if(say){const h=1+Math.floor(Math.abs(Math.sin(say*10))*4);round(-3,1,6,h+1,1,glow);r(-2,1+h,4,1,'#ff9272')}
+ if(say){const h=say,w=say===3?2:3;round(-w,1,w*2,h+1,1,glow);r(1-w,1+h,2*w-2,1,'#ff9272')}
  else if(tired)r(-1,3,2,2,glow);
  else {r(-4,1,1,2,glow);r(-3,3,2,1,glow);r(-1,2,2,1,glow);r(1,3,2,1,glow);r(3,1,1,2,glow)}
  if(tired){for(let i=0;i<2;i++){const x=-34+6*i,y=-17-8*i+Math.round(Math.sin(t*2));r(x,y,5,1,hi);r(x,y+4,5,1,hi);for(let j=1;j<4;j++)r(x+4-j,y+j,1,1,hi)}}
@@ -266,13 +288,39 @@ function sprite(g,t,mood,dx,dy,say,wink){
 // UI wiring.
 const $=id=>document.getElementById(id), scene=$('scene'), log=$('messages'), play=$('speak');
 const form=document.querySelector('form'), input=form.querySelector('input'), send=form.querySelector('button');
-let zh=false;
-try{zh=localStorage.getItem('language')==='zh'}catch{}
+let zh=window.NCSLang.zh;
 const tr=(en,tw)=>zh?tw:en;
 const renderer=scene.querySelector('canvas').getContext('2d');
 const backdrop=harbour(()=>{const c=document.createElement('canvas');c.width=274;c.height=210;return c});
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let mood='curious', tapUntil=0, x=0,y=0,tx=0,ty=0, lastFrame=-99;
+let boundary=0, offset=0, charMs=55, voiceId='', poseTimer=0
+// Local word boundaries reset the cadence. Estimate intermediate shapes from text
+// on voices that issue only sparse events or have no word timing support.
+function mouthAt(now){
+ if(!started)return 0
+ if(reduced.matches)return 2
+ const age=Math.max(0,now-boundary)
+ const char=lastReply[offset+Math.floor(age/charMs)]||''
+ if(!char||/[\s.,!?。！？，、；…:]/.test(char))return 0
+ if(/[mbp]/i.test(char))return 0
+ if(/[ou]/i.test(char))return 3
+ if(/[aei]/i.test(char))return 5
+ return (age%charMs)/charMs<.65?4:1
+}
+function mark(index=0){
+ offset=index;boundary=performance.now()
+ charMs=(zh?168:62)/Number($('rate').value)
+}
+function pose(next){
+ clearTimeout(poseTimer)
+ scene.dataset.phase=next
+ if($('behaviour').value!=='auto')return
+ if(next==='idle'){setMood('curious');return}
+ const asleep=/sleep|good night|想睡|晚安|睡覺/i.test(input.value)
+ setMood(asleep?'sleepy':next==='reply'||next==='pet'?'happy':'curious')
+ if(next==='reply'||next==='pet')poseTimer=setTimeout(()=>{if(!sound)pose('idle')},3200)
+}
 let sound='', started=0, timer=0, current=null, lastReply='', silentOnly=false;
 function paint(now){
  if(document.hidden)return;
@@ -286,7 +334,7 @@ function paint(now){
    renderer.fillRect(12+i*18,29+i*31%59,1,1)
   }
   sprite(renderer,t,mood,reduced.matches?0:x,reduced.matches?0:y,
-         started?(reduced.matches ? .15:Math.max(.001,(now-started)/1000)):0,now<tapUntil)
+         mouthAt(now),now<tapUntil)
  }
  requestAnimationFrame(paint)
 }
@@ -295,19 +343,42 @@ scene.onpointermove=e=>{
  tx=(e.clientX-box.left)*2/box.width-1;ty=(e.clientY-box.top)*2/box.height-1
 };
 scene.onpointerleave=()=>{tx=0;ty=0};
-scene.onclick=()=>{tapUntil=performance.now()+1200;updateSound();setTimeout(updateSound,1210)};
+scene.onclick=()=>{if(!sound)pose('pet');tapUntil=performance.now()+1200;updateSound();setTimeout(updateSound,1210)};
 const moods=[...document.querySelectorAll('[data-mood]')];
 function setMood(choice){
  mood=choice;
  for(const el of moods)el.setAttribute('aria-pressed',String(el.dataset.mood===mood))
 }
-for(const el of moods)el.onclick=()=>setMood(el.dataset.mood);
+for(const el of moods)el.onclick=()=>{clearTimeout(poseTimer);$('behaviour').value='manual';scene.dataset.phase='manual';setMood(el.dataset.mood);settings()}
+$('behaviour').onchange=()=>{pose(sound?'speaking':'idle');settings()}
 
 // Only installed voices are eligible. Speech input is always a prepared reply.
 const synth=window.speechSynthesis;
+const device=$('device')
+function installed(){
+ if(!synth||!window.SpeechSynthesisUtterance)return []
+ return synth.getVoices().filter(v=>v.localService&&(zh?/^(zh|yue)/i:/^en/i).test(v.lang))
+}
+function devices(){
+ const rows=installed()
+ device.replaceChildren(new Option(rows.length?tr('Automatic','自動選擇'):tr('Silent preview','無聲預覽'),''))
+ rows.forEach(v=>device.add(new Option(v.name+' · '+v.lang,v.voiceURI)))
+ if(rows.length)device.add(new Option(tr('Silent preview','無聲預覽'),'silent'))
+ device.value=[...device.options].some(i=>i.value===voiceId)?voiceId:''
+ device.disabled=!rows.length
+ settings()
+}
+function settings(){
+ for(const tag of ['rate','pitch'])document.querySelector('output[for='+tag+']').value=Number($(tag).value).toFixed(2)+'×'
+ $('settings-label').textContent=tr('Speed ','語速 ')+Number($('rate').value).toFixed(2)+'× · '+($('behaviour').value==='auto'?tr('Auto','自動'):tr('Manual','手動'))
+}
+for(const id of ['rate','pitch'])$(id).oninput=()=>{if(sound)stop();settings()}
+device.onchange=()=>{stop();voiceId=device.value;silentOnly=false;updateSound()}
 function voice(){
  if(!synth||!window.SpeechSynthesisUtterance||silentOnly)return;
- const list=synth.getVoices().filter(v=>v.localService&&(zh?/^(zh|yue)/i:/^en/i).test(v.lang));
+ if(device.value==='silent')return
+ const list=installed()
+ if(device.value)return list.find(v=>v.voiceURI===device.value)
  return list.find(v=>zh?/^(yue|zh[-_]HK)/i.test(v.lang):v.default)||list[0]
 }
 function updateSound(){
@@ -317,29 +388,31 @@ function updateSound(){
  scene.classList.toggle('playing',!!sound);
  $('state').textContent=sound==='voice'?tr('Speaking','朗讀中'):sound==='preview'?tr('Preview','預覽中'):performance.now()<tapUntil?tr('Purr!','呼嚕！'):tr('Ready','待命中');
  $('notice').textContent=tr('Miso uses local rules. Messages stay in this tab. ','Miso 按內建規則回覆，訊息只留在這個分頁。')+
-  (silent?tr('No matching device voice is available. Preview the mouth animation without audio.','找不到相符的裝置語音，可無聲預覽嘴形。'):tr('Only the latest reply is read aloud, using an on-device voice.','裝置語音只會朗讀 Miso 最新的回覆。'))
+  (silent?tr('Silent preview follows the rhythm of the reply. Choose an installed voice if available.','無聲預覽會按照文字節奏改變嘴形。如裝置提供語音，可在上方選擇。'):tr('Only the latest reply is read aloud, using an on-device voice.','裝置語音只會朗讀 Miso 最新的回覆。'))
 }
 function stop(){
  const cancel=current;current=null;
  clearTimeout(timer);started=0;sound='';
  if(cancel)synth.cancel();
+ pose('idle');
  updateSound()
 }
 function preview(){
- sound='preview';started=performance.now();updateSound();
- timer=setTimeout(stop,Math.min(11000,1100+lastReply.length*(zh?140:47)))
+ sound='preview';started=performance.now();mark();pose('preview');updateSound();
+ timer=setTimeout(stop,Math.min(45000,300+lastReply.length*charMs))
 }
 play.onclick=()=>{
  if(sound){stop();return}
  const selected=voice();
  if(!selected){preview();return}
  const line=new SpeechSynthesisUtterance(lastReply);
- line.lang=selected.lang;line.voice=selected;line.rate=mood==='sleepy' ? .8:mood==='happy'?1.08:.98;
- line.pitch=mood==='sleepy' ? .88:mood==='happy'?1.25:1.06;
+ line.lang=selected.lang;line.voice=selected;line.rate=Number($('rate').value);
+ line.pitch=Number($('pitch').value);
+ line.onboundary=ev=>{if(current===line&&Number.isInteger(ev.charIndex))mark(ev.charIndex)}
  current=line;sound='voice';updateSound();
  line.onstart=()=>{
   if(current!==line)return;
-  clearTimeout(timer);started=performance.now();timer=setTimeout(stop,35000)
+  clearTimeout(timer);started=performance.now();mark();pose('speaking');timer=setTimeout(stop,60000)
  };
  line.onend=()=>{if(current===line)stop()};
  line.onerror=()=>{
@@ -349,7 +422,7 @@ play.onclick=()=>{
  timer=setTimeout(line.onerror,2600);
  try{synth.speak(line)}catch{line.onerror()}
 };
-if(synth)synth.addEventListener?.('voiceschanged',()=>{silentOnly=false;updateSound()});
+if(synth)synth.addEventListener?.('voiceschanged',()=>{silentOnly=false;devices();updateSound()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else requestAnimationFrame(paint)});
 window.addEventListener('pagehide',stop);
 
@@ -357,16 +430,22 @@ window.addEventListener('pagehide',stop);
 function branches(){
  return {
   welcome:{a:tr('Hi, I’m Miso. I keep watch over Victoria Harbour. Ask me about NC-s, or let me show you around the lab.','嗨，我是 Miso，負責看守維港夜景。想認識 NC-s，還是讓我帶你逛逛實驗室？'),next:['demo','owner','how']},
+  conflict:{match:/book|conflict|reservation|預約|搶位/i,q:tr('Try a booking conflict','模擬搶位'),
+   a:tr('Choose one slot for several guests. Run the requests together and check who got the reservation.','讓幾位顧客選擇同一個時段，看看哪一筆預約會成功。'),next:['incident','assembly','demo'],url:'booking-engine/#conflict',label:tr('Run the test','試試搶位')},
+  incident:{match:/observatory|slow quer|incident|故障|追蹤/i,q:tr('Investigate an incident','故障導覽'),
+   a:tr('Try the slow database scenario. Compare the spans to see where the request spent most of its time.','把資料庫查詢調慢，再比較每一段追蹤紀錄的耗時。'),next:['assembly','conflict','demo'],url:'system-observatory/#guide',label:tr('Start the tour','開始導覽')},
+  assembly:{match:/3d|exploded|鍵軸|材質|剖面/i,q:tr('Explore a key switch','拆開鍵軸'),
+   a:tr('Take the key switch apart in the viewer. Pick a component to inspect it.','在模型檢視器把鍵軸拆開，選取零件仔細觀察。'),next:['conflict','incident','demo'],url:'model-viewer/#assembly',label:tr('Inspect the assembly','分解鍵軸')},
   cloud:{match:/\b(?:aws|amazon|ec2|kms|rds|cloud)\b|雲端/i,q:tr('Which AWS services?','用過哪些 AWS 服務？'),
    a:tr('NC-s has worked with EC2 for compute, RDS for relational databases and KMS for managing encryption keys.','NC-s 使用過 EC2 運行應用程式、RDS 管理關聯式資料庫和 KMS 管理加密金鑰。'),next:['stack','owner','demo']},
   stack:{match:/tech|stack|toolkit|mobile|developer tools|development|programming|language|desktop|database|sql|react|typescript|laravel|前端|後端|手機|程式|技術|工具|開發工具/i,q:tr('What’s in the toolkit?','平時用哪些技術？'),
    a:tr('NC-s builds mobile interfaces with React Native and Expo. On the server side, the toolkit includes Node.js, Laravel, PostgreSQL and SQL Server.','NC-s 用 React Native 和 Expo 開發手機介面，後端則會用到 Node.js、Laravel、PostgreSQL 和 SQL Server。'),next:['cloud','owner','how']},
   owner:{match:/nc[ -]?s|built you|made you|creator|analyst|career|job|engineer|開發者|作者|工作|誰做/i,q:tr('Who is NC-s?','NC-s 是誰？'),
-   a:tr('NC-s is an Analyst Programmer in Hong Kong who builds applications for phones and desktops, from the interface to the APIs and databases behind it.','NC-s 是香港的系統分析程式員，開發手機及桌面應用程式，工作涵蓋介面、後端 API 和資料庫。'),next:['stack','cloud','demo'],url:'index.html#about',label:tr('About NC-s','關於 NC-s')},
+   a:tr('NC-s is an Analyst Programmer in Hong Kong who builds bilingual mobile and web applications, from the interface to the APIs and databases behind it.','NC-s 是香港的系統分析程式員，開發中英雙語手機應用及網頁系統，工作涵蓋介面、後端 API 和資料庫。'),next:['stack','cloud','demo'],url:'index.html#about',label:tr('About NC-s','關於 NC-s')},
   voice:{match:/voice|talk|speak|audio|sound|listen|read aloud|語音|聲音|說話|朗讀|聽|發聲/i,q:tr('Can you speak?','可以聽聽你的聲音嗎？'),
    a:tr('Tap Read reply to hear me through an installed voice. If you see Silent preview, your browser hasn’t offered a local voice for this language.','按「朗讀回覆」可試聽裝置語音。如果只看到「無聲預覽」，表示瀏覽器未提供這種語言的本機語音。'),next:['how','cat','demo']},
   how:{match:/how.*work|built|made|model|\bai\b|bot|llm|privacy|data|規則|運作|怎麼做|如何做|隱私|模型|人工智能/i,q:tr('How do you work?','你怎樣運作？'),
-   a:tr('I look for keywords and choose a hand-written reply. No language model is running here. A canvas draws my face, and a little timer moves my mouth as I speak.','我會找出關鍵字，選擇預先寫好的回答，沒有使用語言模型。Canvas 負責繪畫我的表情，朗讀時用計時器控制嘴形。'),next:['voice','cat','owner']},
+   a:tr('I look for keywords and choose a hand-written reply. No language model is running here. A canvas draws my face, and word timing and letter shapes guide my mouth as I speak.','我會找出關鍵字，選擇預先寫好的回答，沒有使用語言模型。Canvas 負責繪畫我的表情，朗讀時以單詞時間和文字估算嘴形。'),next:['voice','cat','owner']},
   rain:{match:/rain|weather|hong kong|harbou?r|skyline|city|天氣|下雨|雨|維港|香港|夜景/i,q:tr('Take me to the harbour','帶我去維港'),
    a:tr('My favourite view is the Hong Kong skyline in the rain. Open the rain scene and turn on the sound for a little company while you work.','我最喜歡雨中的香港夜景。打開維港雨景，再開啟雨聲，讓它陪你工作吧。'),next:['colour','motion','cat'],url:'rain.html',label:tr('Visit the harbour','打開維港雨景')},
   shader:{match:/webgl|shader|fluid|光影|著色器|流體/i,q:tr('Show me Shader Lab','看看光影實驗室'),
@@ -384,7 +463,7 @@ function branches(){
   cat:{match:/miso|cat|about yourself|介紹一下你自己|who are you|name|meow|pet|mood|happy|sleep|你的名字|你是誰|貓|喵|表情|開心|睡/i,q:tr('Tell me about yourself','介紹一下你自己'),
    a:tr('I’m a rooftop cat with a charging pad and a very long tail. Tap me for a wink, or try Sleepy to see what happens after the last ferry.','我是天台上的像素貓，有個充電座和一條長長的尾巴。點我一下，我會眨眨眼。試試「想睡」，看看尾班船開走後的我。'),next:['how','voice','rain']},
   demo:{match:/suggest|demo|help|show|lab|project|portfolio|recommend|what can|作品|幫|示範|推介|推薦|實驗|做什麼|做咩/i,q:tr('Pick a demo for me','推薦一個作品'),
-   a:tr('Start with the rain scene for a quiet minute over the harbour. If you’re building an interface, I’d go for the colour cards or the motion demos.','想放鬆一下，我推薦維港雨景。正在設計介面的話，試試色卡或互動動效吧。'),next:['rain','shader','pixel'],url:'rain.html',label:tr('Open the rain scene','打開維港雨景')},
+   a:tr('Start with the rain scene for a quiet minute over the harbour. If you’re building an interface, I’d go for the colour cards or the motion demos.','想放鬆一下，我推薦維港雨景。正在設計介面的話，試試色卡或互動動效吧。'),next:['conflict','incident','assembly'],url:'rain.html',label:tr('Open the rain scene','打開維港雨景')},
   hello:{match:/\b(hi|hello|hey|thanks|thank you|bye)\b|嗨|哈囉|你好|多謝|謝謝|再見/i,a:tr('Meow! There’s room on my rooftop. Want to hear about the person who made this lab?','喵！天台還有空位。想聽聽實驗室作者的故事嗎？'),next:['owner','cat','demo']},
   unknown:{a:tr('That’s outside my little rulebook. I can explain how my voice works, introduce NC-s or point you to a demo.','我的小手冊裡沒有這個答案。我可以解釋語音功能、介紹 NC-s，或推薦一個作品。'),next:['voice','owner','demo']}
  }
@@ -394,6 +473,8 @@ function matchTopic(text){return Object.values(topics).find(item=>item.match?.te
 function reply(item,userText){
  stop();
  if(userText){
+  pose('reply')
+  if($('behaviour').value==='auto'&&/sleep|good night|想睡|晚安|睡覺/i.test(userText))setMood('sleepy')
   const msg=document.createElement('div');msg.className='user';msg.textContent=userText;log.append(msg)
  }
  const response=document.createElement('div');response.className='bot';
@@ -409,7 +490,7 @@ function reply(item,userText){
  }));
  log.scrollTop=Math.max(0,Math.min(log.scrollHeight-log.clientHeight,response.offsetTop-10))
 }
-input.oninput=()=>{send.disabled=!input.value.trim()};
+input.oninput=()=>{send.disabled=!input.value.trim();if(!sound)pose(send.disabled?'idle':'listening')};
 form.onsubmit=e=>{
  e.preventDefault();const text=input.value.trim();
  if(!text)return;
@@ -434,11 +515,11 @@ function applyLanguage(){
  log.setAttribute('aria-label',tr('Conversation','對話紀錄'));
  input.placeholder=tr('Ask about the lab…','問問實驗室的作品…');
  input.setAttribute('aria-label',tr('Message Miso','傳訊息給 Miso'));
- silentOnly=false;reset()
+ silentOnly=false;devices();reset()
 }
 $('reset').onclick=reset;
 $('lang').onclick=()=>{
- zh=!zh;try{localStorage.setItem('language',zh?'zh':'en')}catch{}
+ zh=!zh;NCSLang.set(zh)
  applyLanguage()
 };
 applyLanguage();requestAnimationFrame(paint)

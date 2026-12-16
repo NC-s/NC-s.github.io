@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="language.js"></script>
+<script src="language.js?v=2"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shader Lab — NC-s</title>
 <meta name="theme-color" content="#0a0b10">
@@ -79,8 +79,30 @@ label{font-size:14px;font-weight:500}
  #stage:fullscreen{height:100%}#colours button{height:30px}
 }
 @media(max-width:359px){#hint{max-width:122px}.title p{letter-spacing:0}}
+#fps{font-size:11px;opacity:.85;border-left:1px solid #fff4;padding-left:10px;margin-left:5px}
+#editor{margin-top:16px;border-radius:16px;border:1px solid #30313b;background:var(--panel);overflow:hidden}
+#editor summary{cursor:pointer;display:flex;gap:14px;align-items:center;list-style:none;padding:17px 20px;font-size:15px}
+#editor summary::-webkit-details-marker{display:none}
+#editor summary:after{content:'+';color:var(--accent);font:20px var(--mono)}
+#editor[open] summary:after{content:'−'}
+#editor b{font:13px var(--mono);color:var(--accent)}
+#shader-state{margin-left:auto;color:#92f4c5;font:12px var(--mono)}
+#shader-state.fail,#compile{color:#ffb19c}
+.code-tools{padding:0 20px 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,25%);gap:24px}
+.code-pane label,.editor-bar{font:13px var(--mono);color:#cfcada}
+#source{display:block;width:100%;background:#090a11;color:#e5e3fb;font:14px/1.6 var(--mono);tab-size:2;border:1px solid #353849;border-radius:10px;resize:vertical;padding:14px;margin:10px 0}
+#source:focus-visible{outline:1px solid var(--focus)}
+.editor-bar{display:flex;align-items:center;flex-wrap:wrap;gap:3px}
+.editor-bar label{margin-left:auto;display:flex;align-items:center;gap:6px;cursor:pointer}
+#live{accent-color:var(--accent)}
+#compile{margin:8px 0 0;max-height:140px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+#mini{position:static;z-index:auto;cursor:default;height:clamp(88px,15vh,154px);width:100%;object-fit:cover;border-radius:10px;touch-action:auto;margin:0 0 12px}
+#tuning p{margin:0 0 15px}
+#tuning>div{margin-top:8px}
+@media(max-width:790px){.code-tools{grid-template-columns:1fr;gap:10px;padding:0 12px 14px}#source{font-size:16px;height:212px}#editor summary{font-size:14px;gap:8px;padding:14px 12px}#shader-state{font-size:10px}}
+@media(max-width:380px){#editor b{display:none}.editor-bar .quiet,.editor-bar .action{font-size:13px;padding-inline:6px}.editor-bar label{font-size:12px}}
 </style>
-<script type="module" src="shader.js"></script>
+<script type="module" src="shader.js?v=2"></script>
 </head>
 <body>
 <header>
@@ -94,7 +116,7 @@ label{font-size:14px;font-weight:500}
 <main>
 <div id="stage">
 <canvas id="field" tabindex="0" data-label="Live shader. Drag or use arrow keys to bend the field.|即時著色器。拖曳或使用方向鍵改變形態。"></canvas>
-<div class="surface top"><span class="chip"><i id="led"></i><span id="preset"></span></span><button id="expand" class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button></div>
+<div class="surface top"><span class="chip"><i id="led"></i><span id="preset"></span><span id="fps">— FPS</span></span><button id="expand" class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button></div>
 <div class="surface bottom">
 <div class="controls"><button id="play" class="icon"><svg viewBox="0 0 24 24" class="start" aria-hidden="true"><path d="M6 4v16l13-8Z" fill="currentColor"/></svg><svg viewBox="0 0 24 24" class="stop" aria-hidden="true"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg></button><span id="time">00:00.0</span></div>
 <span class="chip" id="hint"><svg viewBox="0 0 24 24" class="inline-icon" aria-hidden="true"><path d="m4 3 6 17 2-8 8-2zM13 13l7 7"/></svg><span data-zh="拖曳改變流向">Drag to shape</span></span>
@@ -118,6 +140,21 @@ label{font-size:14px;font-weight:500}
 <div class="spread"><button id="grain" role="switch" aria-checked="true"><i></i><span data-zh="菲林顆粒">Film grain</span></button><button id="reset" class="quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg><span data-zh="重設">Reset</span></button></div>
 </aside>
 </main>
+<details id="editor">
+ <summary><b>GLSL</b><span data-zh="編輯片段著色器">Edit fragment shader</span><small id="shader-state"></small></summary>
+ <div class="code-tools">
+ <div class="code-pane">
+ <canvas id="mini" aria-hidden="true" width="460" height="188"></canvas><label for="source" data-zh="著色器原始碼">Fragment source</label>
+ <textarea id="source" rows="14" maxlength="30000" autocomplete="off" spellcheck="false" autocapitalize="off" translate="no" wrap="off"></textarea>
+ <div class="editor-bar"><button id="apply" class="action" data-zh="執行">Run</button><button id="restore" class="quiet" data-zh="還原">Restore</button>
+ <button id="download-glsl" class="quiet" data-zh="儲存 .frag">Save .frag</button>
+ <label><input type="checkbox" checked id="live"> <span data-zh="即時更新">Live</span></label></div>
+ <pre id="compile" role="status"></pre>
+ </div>
+ <fieldset id="tuning">
+ <legend data-zh="自訂參數">Custom uniforms</legend>
+ <p class="small" data-zh="調整 mixColour()，或用參數控制其他函數。按 Ctrl 或 ⌘ + Enter 執行。">Edit mixColour() or use these values anywhere in the fragment. Press Ctrl or ⌘ + Enter to run.</p><div><div class="spread"><label for="uContrast">uContrast</label><output for="uContrast"></output></div><input type="range" id="uContrast" min="0" max="2" step=".01" value="1"></div><div><div class="spread"><label for="uTint">uTint</label><output for="uTint"></output></div><input type="range" id="uTint" min="0" max="1" step=".01" value="0"></div><div><div class="spread"><label for="uPulse">uPulse</label><output for="uPulse"></output></div><input type="range" id="uPulse" min="0" max="1" step=".01" value="0"></div></fieldset></div>
+</details>
 <p id="status" role="status"></p>
 </body>
 </html>
