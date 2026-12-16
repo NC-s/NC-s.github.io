@@ -10,7 +10,7 @@
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="preload" href="./pixel.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="shared.css">
-<link rel="stylesheet" href="home.css?v=4">
+<link rel="stylesheet" href="home.css?v=5">
 </head>
 <body>
 <header>
@@ -89,47 +89,63 @@
       </a>
     </div>
   </section>
-    <section id="projects" class="wrap lower">
-      <h2 data-zh="精選工程作品">Featured projects</h2>
-      <article id="telemetry">
-        <div class="feature-text">
-          <h3 data-zh="交易系統監測">Trading telemetry</h3>
-          <p data-zh="用 Python 模擬交易流量，經 Express API 送到 Vue 儀表板。我把四個服務的延遲和處理量並列，方便找出延遲最高的服務。">I built a dashboard that traces simulated orders across four services. Python generates the traffic, Express serves the data and Vue charts latency alongside throughput.</p>
-          <p data-zh="選取時間點查看延遲，或切換到服務比較。">Select a point in time or compare the four services.</p>
-        </div>
-        <div class="plot">
-          <div class="plotnav"><button type="button" aria-pressed="true" data-zh="延遲趨勢">Latency</button><button type="button" aria-pressed="false" data-zh="服務比較">Services</button><span data-zh="模擬數據">Simulated</span></div>
-          <div id="trend">
-            <div class="readout"><output for="sample"></output><time></time></div>
-            <div class="trace">
-              <svg viewBox="0 0 600 112" preserveAspectRatio="none" aria-hidden="true">
-                <defs><linearGradient id="water" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#68f5c9" stop-opacity=".22"/><stop offset="1" stop-color="#68f5c9" stop-opacity="0"/></linearGradient></defs>
-                <path id="area" fill="url(#water)"/><path id="line" stroke="#68f5c9" stroke-width="2.2" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
-              </svg>
-              <i aria-hidden="true"></i><input id="sample" type="range" min="0" max="11" step="1" value="6" aria-label="Select a time">
-            </div>
-            <div class="ticks"><span>14:04</span><span>14:29</span><span>14:59</span></div>
-          </div>
-          <div id="services" hidden></div>
-        </div>
-      </article>
-      <div class="project-list">
-      <details>
-        <summary>
-          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 31V17m9 21V9m9 22V17m9 8V14m9 24V11" stroke-width="4"/></svg>
-          <span><strong data-zh="航空公司輿情分析">Airline sentiment</strong><span data-zh="按航空公司和時段查看乘客在社交平台的評價。">Compare what passengers posted by airline and time of day.</span></span>
-        </summary>
-        <p data-zh="用 Python 和 Streamlit 把乘客的帖文按航空公司和情緒分類，再選一個時段查看發文地點。">This Python and Streamlit dashboard groups posts by airline and sentiment. Choose an hour to see where passengers were posting from.</p>
-      </details>
-      <details>
-        <summary>
-          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="m4 10 13-5 14 5 13-5v33l-13 5-14-5-13 5zM17 5v33m14-28v33"/><circle cx="24" cy="23" r="3" fill="currentColor"/></svg>
-          <span><strong data-zh="紐約交通事故地圖">NYC traffic collisions</strong><span data-zh="按時段和受傷人數篩選地圖上的事故。">Filter a crash map by hour and number of injuries.</span></span>
-        </summary>
-        <p data-zh="用 Streamlit 把事故記錄畫在地圖上，並按小時統計事故宗數，方便比較不同時段的分布。">The Streamlit app pairs a map with an hourly histogram. Change the injury threshold to see which streets still show up on the map.</p>
-      </details>
+  <section id="projects" class="wrap lower">
+    <h2 data-zh="精選工程作品">Featured projects</h2>
+    <article id="observatory">
+      <div class="feature-text">
+        <h3 id="observatory-title">System Observatory</h3>
+        <p data-zh="觀察六個模擬服務如何處理請求。試着讓 Postgres 查詢變慢，看看哪些服務會受影響，再打開儀表板追蹤每個請求的耗時。">Explore a system of six simulated services. Slow down Postgres to see which services are affected, then open the dashboard to trace an individual request.</p>
+        <a class="project-entry launch" href="system-observatory/" target="_blank" rel="noopener noreferrer" aria-labelledby="observatory-title dashboard-label opens-tab" data-terms="System Observatory 系統監控 系統觀測 儀表板 Postgres Redis traces monitoring latency">
+          <span id="dashboard-label" data-zh="開啟儀表板">Open dashboard</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="13" height="13" rx="2"/><path d="M15 19v1a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2v-9a1 1 0 0 1 1-1h1"/></svg>
+        </a>
+        <span id="opens-tab" hidden data-zh="在新分頁開啟">Opens in a new tab</span>
       </div>
-    </section>
+      <div class="monitor">
+        <div class="monitor-top">
+          <span data-zh="模擬流量">Simulated traffic</span>
+          <button type="button" id="slowdown" aria-pressed="false" aria-controls="network">
+            <span data-zh="模擬慢查詢">Slow queries</span><i aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="network" id="network" aria-hidden="true">
+          <svg class="wires" viewBox="0 0 100 120" preserveAspectRatio="none">
+            <path d="M14 60 C34 60 21 20 43 20 M14 60 H43 M14 60 C34 60 21 100 43 100"/>
+            <path d="M57 20 C73 20 66 40 87 40 M57 60 C73 60 66 40 87 40"/>
+            <path d="M57 60 C73 60 66 80 87 80 M57 100 C73 100 66 80 87 80"/>
+          </svg>
+          <div class="node"><span>Gateway</span><small></small></div>
+          <div class="node"><span>Identity</span><small></small></div>
+          <div class="node"><span>Catalog</span><small></small></div>
+          <div class="node"><span>Checkout</span><small></small></div>
+          <div class="node"><span>Redis</span><small></small></div>
+          <div class="node"><span>Postgres</span><small></small></div>
+        </div>
+        <div class="monitor-bottom">
+          <div><span data-zh="閘道延遲 P95">Gateway P95</span><b id="p95"></b></div>
+          <svg viewBox="0 0 360 52" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="wash" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".26"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+            <path id="plot-fill" fill="url(#wash)"/>
+            <path id="plot-line" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" fill="none"/>
+          </svg>
+          <span data-zh="60 秒">60 s</span>
+        </div>
+        <div class="visually-hidden" id="health" role="status"></div>
+      </div>
+    </article>
+    <div class="project-list">
+      <a class="project-entry secondary" href="booking-engine/" target="_blank" rel="noopener noreferrer" aria-labelledby="booking-title opens-tab" aria-describedby="booking-description" data-terms="Booking Engine 預約系統 行事曆 分店 appointments schedule calendar">
+        <svg class="project-icon" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="7" width="32" height="29" rx="5"/><path d="M12 3v8m16-8v8M4 16h32M13 25l5 5 9-9"/></svg>
+        <span><strong id="booking-title">Booking Engine</strong><span id="booking-description" data-zh="切換分店、改期，試試兩人同時預約一個時段。">Reschedule across branches and test double bookings.</span></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="13" height="13" rx="2"/><path d="M15 19v1a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2v-9a1 1 0 0 1 1-1h1"/></svg>
+      </a>
+      <a class="project-entry secondary" href="model-viewer/" target="_blank" rel="noopener noreferrer" aria-labelledby="model-title opens-tab" aria-describedby="model-description" data-terms="3D Model Viewer 模型檢視器 鍵軸 鍵盤 OBJ keyboard switch 3D modelling">
+        <svg class="project-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="m20 3 16 8-16 8-16-8zM4 18l16 8 16-8M4 25l16 9 16-9M20 19v15"/></svg>
+        <span><strong id="model-title">3D Model Viewer</strong><span id="model-description" data-zh="拆解機械鍵軸，或匯入自己的 OBJ 模型。">Take apart a key switch or inspect your own OBJ file.</span></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="13" height="13" rx="2"/><path d="M15 19v1a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2v-9a1 1 0 0 1 1-1h1"/></svg>
+      </a>
+    </div>
+  </section>
   <section class="wrap" id="about">
     <div class="bio">
       <h2 data-zh="關於我">About me</h2>
@@ -197,6 +213,7 @@ language.onclick=()=>{
 };
 try{translate(localStorage.getItem('language')==='zh')}catch{}
 </script>
-<script src="explore.js?v=1"></script>
+<script src="system-observatory/workload.min.js"></script>
+<script src="explore.js?v=2"></script>
 </body>
 </html>

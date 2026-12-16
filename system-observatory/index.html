@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090e14">
+<meta name="description" content="Inspect six simulated services, follow request traces and observe latency during a fault.">
+<title>System Observatory · NC-s</title>
+<link rel="stylesheet" href="style.min.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2368E5BE'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23090E14'/%3E%3C/svg%3E">
+<script defer src="workload.min.js"></script>
+<script defer src="app.min.js"></script>
+</head>
+<body>
+<svg class="library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="gateway" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7L12 2Zm0 20V12m-9-5 9 5 9-5M7.5 4.5l9 5"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2c0-7 16-7 16 0v2"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="bag" viewBox="0 0 24 24"><path d="M4 7h16l1 14H3L4 7Zm5 2V5a3 3 0 1 1 6 0v4"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7l10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8Z"/></symbol>
+<symbol id="zap" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7Z"/></symbol>
+<symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="error" viewBox="0 0 24 24"><path d="M12 9v4m0 3v.1M10.25 4a2 2 0 0 1 3.5 0l8 14a2 2 0 0 1-1.75 3H4a2 2 0 0 1-1.75-3Z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></symbol>
+</svg>
+<header>
+<div class="wrap top">
+<div class="project-id"><a class="projects" aria-label="Back to NC-s projects" title="Back to NC-s projects" href="../#projects"><strong>NC-s</strong> <span>/</span> Projects</a><div class="logo"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="12"/><ellipse cx="18" cy="18" rx="19.5" ry="6" transform="rotate(-36 18 18)"/><circle cx="28" cy="9" r="3" fill="currentColor" stroke="none"/></svg>System Observatory</div></div>
+<span id="feed">Local simulation</span>
+<div class="grow"></div>
+<a href="#requests" class="textbtn">Traces</a>
+<button id="log" class="textbtn"><svg><use href="#clock"/></svg>Activity <b id="eventCount">1</b></button>
+</div>
+</header>
+<noscript><style>main{display:none!important}</style><p class="js-note">Inspect six simulated services, follow request traces and observe latency during a fault. Enable JavaScript to use this demo.</p></noscript>
+<main class="wrap">
+<div class="mainhead">
+<div class="title"><h1>Service health</h1><span id="status" role="status"></span></div>
+<div class="actions">
+<div class="range" aria-label="Chart window" role="group">
+<button data-span="60" aria-pressed="false">1m</button>
+<button data-span="300" aria-pressed="true">5m</button>
+<button data-span="900" aria-pressed="false">15m</button>
+</div>
+<button id="toggle" class="btn"></button>
+<button id="inject" class="btn accent"><svg><use href="#zap"/></svg>Inject fault</button>
+</div>
+</div>
+<div id="notice" hidden></div>
+<section class="kpis" aria-label="Service statistics">
+<article><div class="caption"><svg><use href="#pulse"/></svg>Throughput</div><div class="value"><strong id="through"></strong> <span>req/s</span></div><svg class="spark" viewBox="0 0 145 55" id="speed" preserveAspectRatio="none" aria-hidden="true"></svg></article>
+<article><div class="caption"><svg><use href="#clock"/></svg>Latency <span class="tag">P95</span></div><div class="value"><strong id="latency"></strong> <span>ms</span></div><svg class="spark" viewBox="0 0 145 55" id="timing" preserveAspectRatio="none" aria-hidden="true"></svg></article>
+<article><div class="caption"><svg><use href="#error"/></svg>Error rate</div><div class="value"><strong id="errors"></strong> <span>%</span></div><svg class="spark" viewBox="0 0 145 55" id="errorChart" preserveAspectRatio="none" aria-hidden="true"></svg></article>
+</section>
+<div class="panels">
+<section class="map card">
+<div class="heading"><h2>Service map</h2><div class="grow"></div><div class="flow"><i></i><span id="live">Live</span></div><span class="count">6 services</span></div>
+<div id="network">
+<svg id="wires" aria-hidden="true"></svg>
+<div id="nodes"></div>
+</div>
+<div id="inspector"><span id="inspectorName"></span><span id="inspectorText"></span></div>
+</section>
+<section class="chart card">
+<div class="heading"><h2>Response time</h2><div class="grow"></div><label><span class="sr">Inspect service</span><select id="service"></select></label></div>
+<div class="legend"><div><span class="key"></span>P95 <strong id="high"></strong></div><div><span class="key violet"></span>P50 <strong id="middle"></strong></div></div>
+<div id="graph">
+<svg id="plot" role="img" aria-label="Response times in milliseconds, by second"></svg>
+<div id="hover" hidden></div>
+</div>
+<div class="chartfoot"><span id="window"></span><span id="time"></span></div>
+</section>
+</div>
+<section id="requests" class="card">
+<div class="heading">
+<h2>Request traces</h2><span id="sampleInfo"></span><div class="grow"></div>
+<select id="traceFilter" aria-label="Filter request traces">
+<option value="all">All requests</option><option value="errors">Errors only</option><option value="slow">Slowest first</option>
+</select>
+</div>
+<div class="labels cols"><span>Time · HKT</span><span>Trace ID</span><span>Endpoint</span><span>Status</span><span>Duration</span><span>Breakdown</span></div>
+<div id="traceRows"></div>
+</section>
+<footer><span>Simulated workload · No production data</span><button id="reset" class="textbtn"><svg><use href="#undo"/></svg>Reset simulation</button></footer>
+</main>
+<dialog id="overlay" aria-labelledby="dialogTitle">
+<div class="dialoghead"><h2 id="dialogTitle"></h2><button aria-label="Close" id="dismiss" class="iconbtn"><svg><use href="#close"/></svg></button></div>
+<div id="content"></div>
+</dialog>
+</body>
+</html>
+

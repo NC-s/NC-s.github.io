@@ -11,7 +11,13 @@ A pixel-art view of Victoria Harbour and six experiments in browser graphics, co
 - [Dot Foundry](https://nc-s.github.io/type.html) samples text into a grid of animated shapes and exports a 2400 × 960 PNG.
 - [AI Character Lab](https://nc-s.github.io/voice.html) pairs an animated pixel cat with local, rule-based responses and optional speech synthesis.
 
-On the homepage, press Ctrl+K or Command+K to find a project, experiment or skill. The interactive telemetry chart uses the [simulated sample from my trading dashboard](https://github.com/NC-s/Full-Stack-Website-with-Vue-React-and-D3.js-or-Chart.js/blob/main/server/data/metrics.json).
+## Featured projects
+
+- [System Observatory](https://nc-s.github.io/system-observatory/) simulates six services. Introduce a slow query, inspect a trace and watch latency recover. The homepage preview uses the same workload generator.
+- [Booking Engine](https://nc-s.github.io/booking-engine/) keeps a guest booking flow and staff calendar in sync across three studios.
+- [3D Model Viewer](https://nc-s.github.io/model-viewer/) renders an exploded key switch and opens local OBJ files in the browser.
+
+Press Ctrl+K or Command+K on the homepage to find a project, experiment or skill. Each featured project opens in a new tab.
 
 ## Run locally
 

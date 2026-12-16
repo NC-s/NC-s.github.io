@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+<g stroke="#ed5529" stroke-width="5" stroke-linecap="round">
+<path id="rays" d="M24 3v12M24 33v12M3 24h12M33 24h12"/>
+<path transform="rotate(30 24 24)" d="M24 3v12M24 33v12M3 24h12M33 24h12"/>
+<path transform="rotate(60 24 24)" d="M24 3v12M24 33v12M3 24h12M33 24h12"/>
+</g></svg>

@@ -5,31 +5,69 @@
   const label = (en, zh) => document.documentElement.lang === 'en' ? en : zh
   const aria = (el, name) => el.setAttribute('aria-label', name)
 
-  // A fixed sample from the dashboard's server/data/metrics.json.
-  const latency = [12.88,12.13,15.13,14,10.19,12.16,14.23,11.74,13.68,12.37,12.67,12.37]
-  const systems = [["Order Gateway",12.9,2323],["Market Data",10.75,3934],["Risk Engine",24.42,1674],["Research API",15.84,1155]]
-  const sample = $('#sample')
-  const points = latency.map((v, i) => [i * 600 / (latency.length - 1), (16 - v) * 16])
-  const line = 'M' + points.map(p => p.join(',')).join(' L')
-  $('#line').setAttribute('d', line)
-  $('#area').setAttribute('d', line + ' V112 H0 Z')
-  function readSample() {
-    const i = +sample.value
-    const t = '14:' + String(4 + i * 5).padStart(2, '0')
-    const value = latency[i].toFixed(2) + ' ms'
-    $('.readout output').value = value
-    $('.readout time').textContent = t + ' UTC'
-    $('.trace i').style.cssText = 'left:' + (points[i][0] / 6) + '%;top:' + (points[i][1] / 1.12) + '%'
-    sample.setAttribute('aria-valuetext', t + ' UTC, ' + value)
+  // The preview and the full dashboard use the same simulated requests.
+  function initPreview(engine) {
+    if (!engine) return
+    const nodes = all('.network .node')
+    const button = $('#slowdown')
+    const panel = $('.monitor')
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    const history = []
+    let mode = '', timer = 0, visible = false
+    let t = Math.floor(Date.now()/1000)
+    function point(time) {
+      return engine.sample(engine.generate(time), mode, false).stats
+    }
+    function plot(current) {
+      const stats = current[0]
+      const peak = Math.max(155, ...history)
+      const line = history.map((v,i) => (i ? 'L' : 'M') + (360*i/59).toFixed(1) + ' ' + (51 - v*47/peak).toFixed(1)).join(' ')
+      $('#plot-line').setAttribute('d',line)
+      $('#plot-fill').setAttribute('d',line + ' V52 H0 Z')
+      $('#p95').textContent = stats.p95.toLocaleString('en-US') + ' ms'
+      nodes.forEach((el,i) => {
+        el.querySelector('small').textContent = current[i].p95.toLocaleString('en-US') + ' ms'
+        el.dataset.health = engine.status(i,mode)
+      })
+    }
+    function refresh() {
+      const current = point(++t)
+      history.push(current[0].p95)
+      if (history.length>60) history.shift()
+      plot(current)
+    }
+    function run() {
+      clearInterval(timer)
+      if (visible && !document.hidden && !motion.matches) timer = setInterval(refresh,1000)
+    }
+    function announce() {
+      $('#health').textContent = mode ?
+        label('Postgres queries are slow. Gateway, Catalog and Checkout are affected.', 'Postgres 查詢變慢，影響 Gateway、Catalog 和 Checkout。') :
+        label('All six services are healthy.', '六個服務運作正常。')
+    }
+    for (let i=t-58;i<=t;i++) history.push(point(i)[0].p95)
+    refresh()
+    button.onclick = () => {
+      mode = mode ? '' : 'query'
+      button.setAttribute('aria-pressed',String(!!mode))
+      panel.classList.toggle('degraded',!!mode)
+      $('.launch').setAttribute('href', mode ? 'system-observatory/#slow-queries' : 'system-observatory/')
+      refresh()
+      announce()
+    }
+    document.addEventListener('visibilitychange',run)
+    motion.addEventListener('change',run)
+    new MutationObserver(announce).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+    announce()
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        visible=entry.isIntersecting
+        run()
+      }).observe(panel)
+    } else { visible=true; run() }
   }
-  sample.addEventListener('input', readSample)
-  readSample()
-  const switches = all('.plotnav button')
-  switches.forEach((b,i) => b.onclick = () => {
-    switches.forEach(e => e.setAttribute('aria-pressed', e === b))
-    $('#trend').hidden = i === 1
-    $('#services').hidden = i === 0
-  })
+  initPreview(window.Observatory)
+
   const skills = all('.skills li')
   const examples = [
     ['I build bilingual mobile apps with React Native, TypeScript and Expo. I test on Android devices and in the iOS Simulator.',
@@ -69,15 +107,11 @@
     aria(dialog,name)
     aria(input,name)
     aria(finder,name)
-    aria(sample,label('Select a time','選擇時間'))
     aria($('#sound'),label('Rain sound','雨聲'))
     aria($('#pause'),label('Pause rain','暫停下雨'))
     input.placeholder = label('Find a project or skill…','搜尋作品或技能…')
     all('dialog button').forEach(el => aria(el,label('Close','關閉')))
     skills.forEach(card => aria(card.querySelector('button'),card.querySelector('h3').textContent + label(' experience','實作經驗')))
-    $('#services').innerHTML = systems.map(([system,ms,count]) =>
-      '<div><span>' + system + '</span><b>' + ms.toFixed(2) + ' ms</b><span>' + count.toLocaleString('en-US') + label(' msg/s',' 則／秒') + '</span><i style="width:' + ms * 4 + '%"></i></div>'
-    ).join('')
   }
   syncLanguage()
   new MutationObserver(syncLanguage).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
@@ -90,11 +124,10 @@
     }
     for (const a of all('nav a')) add(a,label('Section','章節'),() => a.click())
     for (const d of all('.demo')) add(d.querySelector('h3'),'Lab',() => d.click(),d.getAttribute('href'))
-    add($('#telemetry h3'),label('Project','工程作品'),() => $('#telemetry').scrollIntoView({block:'center'}),'vue express python')
-    for (const item of all('.project-list details')) add(item.querySelector('strong'),label('Project','工程作品'),() => {
-      item.open=true
-      item.scrollIntoView({block:'center'})
-    },'streamlit python')
+    for (const link of all('.project-entry')) {
+      const title = by(link.getAttribute('aria-labelledby').split(' ')[0])
+      add(title, label('Project','工程作品'), () => link.click(), link.dataset.terms)
+    }
     skills.forEach((item,i) => add(item.querySelector('h3'),label('Experience','實作經驗'),() => showSkill(i),item.querySelector('p').textContent))
     return options
   }
