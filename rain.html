@@ -5,6 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#060e18">
 <title>Harbour Rain · NC-s</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Harbour Rain · NC-s">
+<meta property="og:description" content="Watch a rainy night turn to dawn over Victoria Harbour. Adjust the weather, listen to the rain or save the skyline.">
+<meta property="og:url" content="https://nc-s.github.io/rain.html">
+<meta property="og:image" content="https://nc-s.github.io/covers/share-rain.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Moonlight and rain over the Hong Kong skyline in pixel art.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Harbour Rain · NC-s">
+<meta name="twitter:description" content="Watch a rainy night turn to dawn over Victoria Harbour. Adjust the weather, listen to the rain or save the skyline.">
+<meta name="twitter:image" content="https://nc-s.github.io/covers/share-rain.png">
+<meta name="twitter:image:alt" content="Moonlight and rain over the Hong Kong skyline in pixel art.">
+<meta name="description" content="Watch a rainy pixel-art night turn to dawn over Victoria Harbour. Tune the rain, hear the water or save a scene.">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="shared.css">
 <style>
@@ -59,27 +74,47 @@ dialog img{display:block;width:100%;border-radius:8px}
 dialog p{font:14px var(--mono);color:var(--sub);margin:14px 0 0}
 dialog .actions{justify-content:flex-end;margin-top:14px}
 dialog a{color:#051619;background:var(--sea);font-weight:600;border-radius:9px;padding:10px 14px}
+header .actions{gap:18px}
+#lang{color:#c4d4dc}
+#lang:hover{color:var(--sea)}
+.bar>div:first-child{min-width:0}
+.bar .actions{flex:none}
+.bar p{max-width:44em;line-height:1.5;text-wrap:pretty}
+#explain{color:#a4b5c4}
+@media(max-width:650px){
+  .bar p{max-width:none}
+  header .actions{gap:14px}
+  header a{gap:7px;font-size:14px}
+}
+@media(max-width:365px){
+  #save svg{display:none}
+  .bar .actions{grid-template-columns:1.28fr .88fr 1fr}
+  .bar select,.bar button{font-size:12px}
+  .bar select{padding-left:6px}
+  .tones button{font-size:12px}
+}
 </style>
 </head>
 <body>
-<header><a href="./index.html#lab"><img src="icon.svg" alt="">NC-s / Lab</a><button id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Save PNG</button></header>
+<header><a href="./index.html#lab"><img src="icon.svg" alt="">NC-s / Lab</a><div class="actions"><button type="button" id="lang" lang="zh-Hant" aria-label="切換到繁體中文">繁中</button><button id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span data-zh="儲存 PNG">Save PNG</span></button></div></header>
 <main>
   <div class="bar">
-    <div><span id="hkTime"></span><h1>Harbour Rain</h1><p>Move through the rain to part the drops.</p></div>
+    <div><span id="hkTime"></span><h1 data-zh="維港風雨">Harbour Rain</h1><p><span id="explain"></span> <span data-zh="滑動指尖或游標撥開雨滴。">Move through the rain to part the drops.</span></p></div>
     <div class="actions">
-      <select id="light" aria-label="Lighting · Auto follows Hong Kong time">
-        <option id="auto" value="auto">Auto · HKT</option>
-        <option value="dawn">Dawn</option>
-        <option value="day">Day</option>
-        <option value="dusk">Dusk</option>
-        <option value="night">Night</option>
+      <select id="light" aria-label="Lighting" data-zh-label="光線">
+        <option id="cycle" value="cycle" selected>Loop · Night</option>
+        <option id="auto" value="auto">HKT · Night</option>
+        <option data-zh="晨曦" value="dawn">Dawn</option>
+        <option data-zh="日間" value="day">Day</option>
+        <option data-zh="黃昏" value="dusk">Dusk</option>
+        <option data-zh="夜晚" value="night">Night</option>
       </select>
-      <select id="sky" aria-label="Weather preset">
-        <option value="mist">Mist</option>
-        <option value="rain" selected>Rain</option>
-        <option value="storm">Storm</option>
+      <select id="sky" aria-label="Weather preset" data-zh-label="天氣">
+        <option data-zh="薄霧" value="mist">Mist</option>
+        <option data-zh="雨景" value="rain" selected>Rain</option>
+        <option data-zh="風暴" value="storm">Storm</option>
       </select>
-      <button id="dot" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true" stroke-dasharray="1 5" style="stroke-width:2.5"><path d="M2 3h14M2 9h14M2 15h14"/></svg>Dot matrix</button>
+      <button id="dot" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true" stroke-dasharray="1 5" style="stroke-width:2.5"><path d="M2 3h14M2 9h14M2 15h14"/></svg><span data-zh="點陣">Dot matrix</span></button>
     </div>
   </div>
   <div class="scene">
@@ -95,32 +130,21 @@ dialog a{color:#051619;background:var(--sea);font-weight:600;border-radius:9px;p
 </div>
   </div>
   <div class="settings">
-    <div class="tunes"><label for="density">Rainfall <output id="densityValue" for="density">53</output></label><input type="range" min="0" max="100" value="53" id="density"></div>
-    <div class="tunes"><label for="wind">Wind <output id="windValue" for="wind">22</output></label><input type="range" min="-100" max="100" value="22" id="wind"></div>
-    <div class="tones" role="group" aria-label="Palette">
-      <button data-tone="Lagoon" style="--chip:#6df7ce" aria-pressed="true">Lagoon</button>
-      <button data-tone="Violet" style="--chip:#c9a7ff" aria-pressed="false">Violet</button>
-      <button data-tone="Silver" style="--chip:#dce6f2" aria-pressed="false">Silver</button>
+    <div class="tunes"><label for="density"><span data-zh="雨量">Rainfall</span> <output id="densityValue" for="density">53</output></label><input type="range" min="0" max="100" value="53" id="density"></div>
+    <div class="tunes"><label for="wind"><span data-zh="風力">Wind</span> <output id="windValue" for="wind">22</output></label><input type="range" min="-100" max="100" value="22" id="wind"></div>
+    <div class="tones" role="group" aria-label="Palette" data-zh-label="調色盤">
+      <button data-tone="Lagoon" data-zh="湖水綠" style="--chip:#6df7ce" aria-pressed="true">Lagoon</button>
+      <button data-tone="Violet" data-zh="紫羅蘭" style="--chip:#c9a7ff" aria-pressed="false">Violet</button>
+      <button data-tone="Silver" data-zh="銀灰" style="--chip:#dce6f2" aria-pressed="false">Silver</button>
     </div>
   </div>
 </main>
-<dialog id="export" aria-label="Save a still">
+<dialog id="export" aria-label="Save a still" data-zh-label="儲存畫面">
   <img id="snapshot" alt="Your still from Harbour Rain">
   <p>PNG · 2400 × 1020 px</p>
-  <form method="dialog" class="actions"><button>Close</button><a id="download" download>Download PNG</a></form>
+  <form method="dialog" class="actions"><button data-zh="關閉">Close</button><a id="download" download data-zh="下載 PNG">Download PNG</a></form>
 </dialog>
-<script src="harbour.js?v=4"></script>
-<script src="rain.js?v=4"></script>
-<script>
-const expand=by('expand');
-expand.onclick=()=>{
-  const active=document.body.classList.toggle('cinema');
-  expand.textContent=active?'Exit cinema':'Cinema view';
-  expand.setAttribute('aria-pressed',String(active));
-  document.querySelectorAll('header,.bar,.settings').forEach(section=>section.inert=active);
-  expand.focus({preventScroll:true});
-};
-addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('cinema'))expand.click()});
-</script>
+<script src="harbour.js?v=5"></script>
+<script src="rain.js?v=5"></script>
 </body>
 </html>

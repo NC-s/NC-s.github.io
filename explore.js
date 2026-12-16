@@ -69,26 +69,77 @@
   initPreview(window.Observatory)
 
   const skills = all('.skills li')
-  const examples = [
-    ['I build bilingual mobile apps with React Native, TypeScript and Expo. I test on Android devices and in the iOS Simulator.',
-     '我用 React Native、TypeScript 和 Expo 開發中英文手機應用，並在 Android 真機和 iOS 模擬器上測試。'],
-    ['I use Codex, Cursor and Claude Code to trace unfamiliar code paths and write regression tests. For a voice project, I connected a Japanese-speaking assistant to VOICEVOX running in Docker.',
-     '我用 Codex、Cursor 和 Claude Code 追查程式流程、編寫回歸測試。語音專案方面，我在 Docker 運行 VOICEVOX，讓虛擬助理用日語說話。'],
-    ['I develop APIs for web and mobile applications and integrate calendars and push notifications.',
-     '我為網頁和手機應用開發 API，整合日曆及推送通知。'],
-    ['I work with AWS EC2, RDS and KMS and write regression tests for SQL Server.',
-     '我有 AWS EC2、RDS 和 KMS 的實作經驗，亦會為 SQL Server 編寫回歸測試。'],
-    ['I explore character modelling and rigging in Blender. I’ve animated a Live2D character in VTube Studio and experimented with pose control in ComfyUI using ControlNet and OpenPose.',
-     '我用 Blender 研究角色建模和骨架綁定，亦曾透過 VTube Studio 驅動 Live2D 角色，並在 ComfyUI 裏結合 ControlNet 和 OpenPose 控制姿勢。'],
-    ['I write game logic in Rust. One of my hardware projects used a Raspberry Pi, Sigfox and LoRa to track locations. I stored coordinates in MySQL and MariaDB and plotted the updates on Google Maps.',
-     '我用 Rust 編寫遊戲邏輯，也曾用 Raspberry Pi、Sigfox 和 LoRa 製作定位系統，把座標寫進 MySQL 和 MariaDB，再用 Google Maps 顯示位置變化。']
-  ]
+  const examples = {
+    "mobile": {
+      "copy": [
+        "I build bilingual mobile apps with React Native, TypeScript and Expo. I test on Android devices and in Xcode’s iOS Simulator, and distribute test builds through Google Play.",
+        "我用 React Native、TypeScript 和 Expo 開發中英文手機應用，在 Android 真機和 Xcode 的 iOS 模擬器上測試，並透過 Google Play 發布內測版。"
+      ],
+      "related": "booking-engine/"
+    },
+    "web": {
+      "copy": [
+        "I build web interfaces with Vue and React. I focus on how forms behave while data loads, what happens when a save fails and how people can correct an entry.",
+        "我用 Vue 和 React 開發網頁介面，特別留意表單載入時的狀態、儲存失敗時的提示，以及使用者如何修改輸入。"
+      ],
+      "related": "motion.html"
+    },
+    "backend": {
+      "copy": [
+        "I develop APIs for booking and retail applications. I’ve integrated Google Calendar and Microsoft Graph for scheduling, and used FCM and Expo to deliver push notifications.",
+        "我為預約和零售系統開發 API，曾整合 Google Calendar 和 Microsoft Graph 處理日程，並用 FCM 和 Expo 發送推送通知。"
+      ],
+      "related": "booking-engine/"
+    },
+    "data": {
+      "copy": [
+        "I write SQL queries and stored procedures, design relational schemas and use regression tests to check data integrity after changes.",
+        "我設計關聯式資料庫、編寫 SQL 查詢和預存程序，並以回歸測試檢查更改後的資料完整性。"
+      ],
+      "related": "system-observatory/#slow-queries"
+    },
+    "cloud": {
+      "copy": [
+        "I deploy back-end services on AWS. My experience includes EC2 for compute, RDS for relational databases and KMS for key management.",
+        "我在 AWS 部署後端服務，有使用 EC2 運算服務、RDS 關聯式資料庫及 KMS 金鑰管理服務的實作經驗。"
+      ],
+      "related": "system-observatory/"
+    },
+    "ai": {
+      "copy": [
+        "I use Codex, Cursor and Claude Code to trace unfamiliar code, review changes and write regression tests. For a separate voice project, I connected a Japanese-speaking assistant to VOICEVOX running in Docker.",
+        "我用 Codex、Cursor 和 Claude Code 追查程式流程、檢查改動和編寫回歸測試。在另一個語音專案中，我透過 Docker 運行 VOICEVOX，讓虛擬助理用日語說話。"
+      ],
+      "related": "voice.html"
+    },
+    "model": {
+      "copy": [
+        "I explore character modelling and rigging in Blender. I’ve animated a Live2D character in VTube Studio and used ControlNet and OpenPose in ComfyUI to explore character poses.",
+        "我用 Blender 研究角色建模和骨架綁定，亦曾透過 VTube Studio 驅動 Live2D 角色，在 ComfyUI 中結合 ControlNet 與 OpenPose 控制角色姿勢。"
+      ],
+      "related": "model-viewer/"
+    },
+    "systems": {
+      "copy": [
+        "I write game logic in Rust. I also built a location tracker using Sigfox, LoRa and a Raspberry Pi. It recorded coordinates in MySQL and MariaDB and plotted updates on Google Maps.",
+        "我用 Rust 編寫遊戲邏輯，也曾用 Raspberry Pi、Sigfox 和 LoRa 製作定位系統，把座標寫進 MySQL 和 MariaDB，再用 Google Maps 顯示位置變化。"
+      ],
+      "related": "rain.html"
+    }
+  }
   const exp = $('#experience')
   function showSkill(i) {
     const card = skills[i]
+    const detail = examples[card.dataset.skill]
+    const related = exp.querySelector('.related')
+    const href = detail.related
+    const entry = all('.demo, .project-entry').find(a => a.getAttribute('href').split('#')[0] === href.split('#')[0])
+    const title = entry.querySelector('h3, strong') || $('#observatory-title')
+    related.href = href
+    related.textContent = label('Related demo · ', '相關示範 · ') + title.textContent
     $('#skillname').textContent = card.querySelector('h3').textContent
     exp.querySelector('img').src = card.querySelector('img').src
-    exp.querySelector('p').textContent = label(...examples[i])
+    exp.querySelector('p').textContent = label(...detail.copy)
     exp.querySelector('div').textContent = card.querySelector('p').textContent
     exp.showModal()
   }
@@ -107,8 +158,6 @@
     aria(dialog,name)
     aria(input,name)
     aria(finder,name)
-    aria($('#sound'),label('Rain sound','雨聲'))
-    aria($('#pause'),label('Pause rain','暫停下雨'))
     input.placeholder = label('Find a project or skill…','搜尋作品或技能…')
     all('dialog button').forEach(el => aria(el,label('Close','關閉')))
     skills.forEach(card => aria(card.querySelector('button'),card.querySelector('h3').textContent + label(' experience','實作經驗')))
@@ -123,14 +172,26 @@
       options.push({name,category,key,run})
     }
     for (const a of all('nav a')) add(a,label('Section','章節'),() => a.click())
-    for (const d of all('.demo')) add(d.querySelector('h3'),'Lab',() => d.click(),d.getAttribute('href'))
     for (const link of all('.project-entry')) {
       const title = by(link.getAttribute('aria-labelledby').split(' ')[0])
       add(title, label('Project','工程作品'), () => link.click(), link.dataset.terms)
     }
-    skills.forEach((item,i) => add(item.querySelector('h3'),label('Experience','實作經驗'),() => showSkill(i),item.querySelector('p').textContent))
+    for (const d of all('.demo')) add(d.querySelector('h3'),'Lab',() => d.click(),d.getAttribute('href'))
+    skills.forEach((item,i) => add(item.querySelector('h3'),label('Experience','實作經驗'),() => showSkill(i),item.querySelector('p').textContent + ' ' + item.dataset.skill + (item.dataset.skill === 'model' ? ' OpenPose' : '')))
     return options
   }
+  function deepLink() {
+    const i = skills.findIndex(el => '#skill-' + el.dataset.skill === location.hash)
+    if (i < 0) return
+    skills[i].scrollIntoView({block:'center',behavior:'instant'})
+    skills[i].querySelector('button').focus({preventScroll:true})
+    if (!exp.open) showSkill(i)
+  }
+  window.addEventListener('hashchange',deepLink)
+  exp.addEventListener('close',() => {
+    if (location.hash.startsWith('#skill-')) history.replaceState(null,'','#about')
+  })
+  deepLink()
   let visible = [], current = 0
   function select(i) {
     if (!visible.length) return

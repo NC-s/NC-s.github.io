@@ -248,3 +248,62 @@ html:has(dialog[open]){overflow:hidden}
 #experience h2{font-size:32px}
 #experience p{font-size:17px;line-height:1.66;margin-top:16px;color:#d2deeb}
 #experience div{font-size:15px;line-height:1.6;color:#92e4d0;border-top:1px solid var(--edge);padding-top:18px;margin-top:20px}
+/* About and the skill browser share the first section. */
+#about{border-top:0;grid-template-columns:minmax(0,34fr) minmax(0,61fr);column-gap:5%}
+#lab{border-top:1px solid var(--edge)}
+.toolbox{min-width:0;scroll-margin-top:35px}
+.toolbox h2{margin-bottom:26px}
+.skills{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.skills li{padding:16px 14px;gap:12px}
+.skills button::after{top:13px;right:11px}
+.skills h3{font-size:18px;letter-spacing:-.025em}
+.skills p{line-height:1.48;margin-top:6px;font-size:15px;text-wrap:pretty}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:clamp(22px,2vw,38px)}
+.actions .cta{margin:0;border:1px solid transparent}
+.actions .lab-link{background:#0d1c29c9;color:#e6f7fe;border:1px solid #54737e}
+.actions .lab-link:hover{background:#1a3543;border-color:var(--sea)}
+.related{display:inline-block;color:var(--sea);font-size:16px;line-height:1.4;margin-top:24px;border-bottom:1px solid #418676;padding-bottom:2px}
+.related:hover{border-color:var(--sea)}
+@media(min-width:1051px) and (max-width:1280px){
+ .skills li{flex-direction:column;gap:8px}
+ .skills h3{padding-right:0}
+ .skills img{width:36px;height:36px}
+}
+@media(max-width:1050px){
+ #about{grid-template-columns:1fr;gap:36px}
+ .bio{max-width:75ch}.skills li{padding:16px}
+ header .wrap{gap:clamp(24px,4vw,55px)}
+ nav{gap:clamp(16px,2.2vw,28px)}
+}
+@media(max-width:790px){
+ .skills li{padding:14px 12px}
+ .skills h3{font-size:17px}.skills img{width:34px;height:34px}
+ .actions .cta{padding:11px 14px;font-size:15px;gap:7px}
+ .actions{gap:10px}
+ .links{gap:12px}
+ header .wrap{gap:18px}
+}
+@media(max-width:650px){
+ .skills{gap:10px}
+ .skills li{flex-direction:column;padding:13px;gap:8px}
+ .skills h3{font-size:16px;padding-right:0}
+ .skills p{font-size:14px}
+ .bio h2,.toolbox h2{margin-bottom:17px}
+ .actions{margin-top:19px}
+ nav{gap:12px}
+}
+@media(max-width:550px){
+ .toolbox h2{font-size:clamp(25px,6.8vw,32px)}
+ .skills li{padding-inline:11px}
+}
+@media(max-width:395px){
+ .actions .cta{padding:11px 12px;font-size:14px}
+ .actions .cta svg{width:17px;height:17px}
+ .actions{gap:8px}
+ .skills{grid-template-columns:1fr}
+ .skills li{flex-direction:row;gap:12px;padding:14px}
+ .skills h3{padding-right:21px}
+ .skills p{font-size:15px}
+ header .wrap{gap:10px}nav{gap:10px}.links{gap:9px}
+}
+@media(max-width:345px){.actions .cta svg{display:none}header .wrap,nav,.links{gap:7px}}
