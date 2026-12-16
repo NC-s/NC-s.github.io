@@ -124,7 +124,14 @@
         "I write game logic in Rust. I also built a location tracker using Sigfox, LoRa and a Raspberry Pi. It recorded coordinates in MySQL and MariaDB and plotted updates on Google Maps.",
         "我用 Rust 編寫遊戲邏輯，也曾用 Raspberry Pi、Sigfox 和 LoRa 製作定位系統，把座標寫進 MySQL 和 MariaDB，再用 Google Maps 顯示位置變化。"
       ],
-      "related": "rain.html"
+      "related": null
+    },
+    "testing": {
+      "copy": [
+        "I use Playwright to test browser workflows and write regression checks for changes to business rules. I also test mobile layouts on Android devices and in the iOS Simulator.",
+        "我用 Playwright 測試網頁流程，為業務規則的更改編寫回歸測試，亦在 Android 真機和 iOS 模擬器上檢查手機介面。"
+      ],
+      "related": "booking-engine/"
     }
   }
   const exp = $('#experience')
@@ -133,15 +140,19 @@
     const detail = examples[card.dataset.skill]
     const related = exp.querySelector('.related')
     const href = detail.related
-    const entry = all('.demo, .project-entry').find(a => a.getAttribute('href').split('#')[0] === href.split('#')[0])
-    const title = entry.querySelector('h3, strong') || $('#observatory-title')
-    related.href = href
-    related.textContent = label('Related demo · ', '相關示範 · ') + title.textContent
+    related.hidden = !href
+    related.removeAttribute('href')
+    if (href) {
+      const entry = all('.demo, .project-entry').find(a => a.getAttribute('href').split('#')[0] === href.split('#')[0])
+      const title = entry.querySelector('h3, strong') || $('#observatory-title')
+      related.href = href
+      related.textContent = label('Related demo · ', '相關示範 · ') + title.textContent
+    }
     $('#skillname').textContent = card.querySelector('h3').textContent
     exp.querySelector('img').src = card.querySelector('img').src
     exp.querySelector('p').textContent = label(...detail.copy)
     exp.querySelector('div').textContent = card.querySelector('p').textContent
-    exp.showModal()
+    if (!exp.open) exp.showModal()
   }
   skills.forEach((card,i) => {
     const trigger = document.createElement('button')
@@ -159,7 +170,7 @@
     aria(input,name)
     aria(finder,name)
     input.placeholder = label('Find a project or skill…','搜尋作品或技能…')
-    all('dialog button').forEach(el => aria(el,label('Close','關閉')))
+    all('#search button,#experience button,.guide-close').forEach(el => aria(el,label('Close','關閉')))
     skills.forEach(card => aria(card.querySelector('button'),card.querySelector('h3').textContent + label(' experience','實作經驗')))
   }
   syncLanguage()
@@ -172,24 +183,40 @@
       options.push({name,category,key,run})
     }
     for (const a of all('nav a')) add(a,label('Section','章節'),() => a.click())
+    add($('#expertise h2'),label('Section','章節'),()=>{ location.hash='expertise' })
     for (const link of all('.project-entry')) {
       const title = by(link.getAttribute('aria-labelledby').split(' ')[0])
       add(title, label('Project','工程作品'), () => link.click(), link.dataset.terms)
     }
-    for (const d of all('.demo')) add(d.querySelector('h3'),'Lab',() => d.click(),d.getAttribute('href'))
-    skills.forEach((item,i) => add(item.querySelector('h3'),label('Experience','實作經驗'),() => showSkill(i),item.querySelector('p').textContent + ' ' + item.dataset.skill + (item.dataset.skill === 'model' ? ' OpenPose' : '')))
+    for (const link of all('.project-guide a[href^="#"]')) {
+      const id = link.parentElement.dataset.for
+      const a = $('.project-entry[href^="'+id+'/"]')
+      const title = by(a.getAttribute('aria-labelledby').split(' ')[0])
+      add(link, title.textContent, () => link.click(), title.textContent)
+    }
+    for (const d of all('.demo')) add(d.querySelector('h3'),label('Lab','實驗室'),() => d.click(),d.dataset.terms+' '+d.getAttribute('href'))
+    const tags = {
+      mobile:'Xcode iPhone iOS Android simulator 手機', backend:'ERP CRM FCM Firebase Cloud Messaging 推播 通知',
+      data:'SQL stored procedures schema 預存程序', model:'OpenPose rigging 角色建模',
+      ai:'VOICEVOX Claude Code VSCode', cloud:'Amazon Web Services', testing:'QA 自動化 regression'
+    }
+    skills.forEach((item,i) => {
+      const key=item.dataset.skill
+      const terms=[item.querySelector('p').textContent,key,tags[key],...examples[key].copy].join(' ')
+      add(item.querySelector('h3'),label('Experience','實作經驗'),() => showSkill(i),terms)
+    })
     return options
   }
   function deepLink() {
     const i = skills.findIndex(el => '#skill-' + el.dataset.skill === location.hash)
-    if (i < 0) return
+    if (i < 0) { if (exp.open) exp.close(); return }
     skills[i].scrollIntoView({block:'center',behavior:'instant'})
     skills[i].querySelector('button').focus({preventScroll:true})
-    if (!exp.open) showSkill(i)
+    showSkill(i)
   }
   window.addEventListener('hashchange',deepLink)
   exp.addEventListener('close',() => {
-    if (location.hash.startsWith('#skill-')) history.replaceState(null,'','#about')
+    if (!exp.open && location.hash.startsWith('#skill-')) history.replaceState(null,'','#expertise')
   })
   deepLink()
   let visible = [], current = 0
@@ -231,6 +258,7 @@
   }
   function openSearch() {
     if (exp.open) exp.close()
+    if ($('#guide').open) $('#guide').close()
     input.value = ''
     dialog.showModal()
     filter()

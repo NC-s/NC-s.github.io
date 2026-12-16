@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="language.js"></script>
 <meta name="theme-color" content="#070e16">
 <title>NC-s · Analyst Programmer in Hong Kong</title>
 <meta name="description" content="Hong Kong–based Analyst Programmer building applications for mobile and desktop, from front-end interfaces to cloud services. Explore my work and interactive experiments in Harbour Lab.">
@@ -15,14 +16,14 @@
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="preload" href="./pixel.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="shared.css">
-<link rel="stylesheet" href="home.css?v=7">
+<link rel="stylesheet" href="home.css?v=8">
 </head>
 <body>
 <header id="top">
   <div class="wrap">
     <a class="brand" href="./" aria-label="NC-s home"><img src="icon.svg" alt="">NC-s</a>
     <nav>
-      <a href="#about" data-zh="關於我">About</a>
+      <a href="#about" data-zh="關於我">About Me</a>
       <a href="#projects" data-zh="作品">Projects</a>
       <a href="#lab" data-zh="實驗室">Lab</a>
     </nav>
@@ -44,7 +45,7 @@
         <div class="location"><span class="light"></span><span data-zh="香港">Hong Kong</span><time id="clock"></time></div>
         <h1 id="name"><img src="wordmark.svg?v=3" width="310" height="90" alt="NC-s"><span class="cursor" aria-hidden="true"></span></h1>
         <p class="role" data-zh="系統分析程式員">Analyst Programmer</p>
-        <p class="introcopy" data-zh="我開發手機應用和電腦上的業務系統，也負責背後的 API、資料庫與雲端服務。">I build business applications for mobile and desktop, from the interfaces people use to the APIs and cloud services behind them.</p>
+        <p class="introcopy" data-zh="我開發手機及電腦應用程式，工作涵蓋前端介面、後端服務和雲端基建。">I build mobile and desktop applications, from the interfaces people use to the APIs and cloud services behind them.</p>
         <div class="actions">
           <a class="cta" href="#projects"><svg viewBox="0 0 20 20" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="M2 2h7v7H2zm9 0h7v7h-7zM2 11h7v7H2zm9 0h7v7h-7z"/></svg><span data-zh="精選作品">View projects</span></a>
           <a class="cta lab-link" href="#lab" data-zh="探索實驗室">Explore lab</a>
@@ -64,60 +65,27 @@
     </div>
   </section>
   <section class="wrap" id="about">
+    <h2 data-zh="關於我">About Me</h2>
     <div class="bio">
-      <h2 data-zh="關於我">About me</h2>
-      <p data-zh="我在香港任職系統分析程式員，負責手機應用和網頁系統的全端開發。">I’m an Analyst Programmer in Hong Kong with hands-on experience across the full stack.</p>
-      <p data-zh="我為零售團隊開發手機應用和電腦上的網頁系統，從了解使用者需要、設計介面，到編寫後端服務及回歸測試。">I develop mobile apps and web applications for retail teams. My work starts with understanding how people use the software and continues through interface design, back-end development and testing.</p>
-      <p data-zh="我亦負責 ERP 和 CRM 的 API、資料庫設計及 AWS 部署。工作以外，我用 Rust 編寫遊戲邏輯，並在 Blender 研究角色建模。">I design APIs and databases for ERP and CRM systems and deploy services on AWS. I also write game logic in Rust and explore character modelling in Blender.</p>
-    </div>
-    <div class="toolbox" id="expertise">
-      <h2 data-zh="技術專長">Technical expertise</h2>
-      <ul class="skills">
-        <li data-skill="mobile">
-          <img width="42" height="42" src="icons/mobile.svg" alt="" loading="lazy">
-          <div><h3 data-zh="流動應用開發">Mobile development</h3><p>React&nbsp;Native&nbsp;· Expo&nbsp;· TypeScript&nbsp;· Expo&nbsp;Router&nbsp;· Xcode&nbsp;· Google&nbsp;Play</p></div>
-        </li>
-        <li data-skill="web">
-          <img width="42" height="42" src="icons/web.svg" alt="" loading="lazy">
-          <div><h3 data-zh="前端開發">Frontend</h3><p>React&nbsp;· Vue&nbsp;· Vite&nbsp;· JavaScript&nbsp;· HTML&nbsp;· CSS</p></div>
-        </li>
-        <li data-skill="backend">
-          <img width="42" height="42" src="icons/backend.svg" alt="" loading="lazy">
-          <div><h3 data-zh="後端與 API">Backend &amp; APIs</h3><p>Node.js&nbsp;· PHP&nbsp;· Laravel&nbsp;· CodeIgniter&nbsp;· FastAPI&nbsp;· Python</p></div>
-        </li>
-        <li data-skill="data">
-          <img width="42" height="42" src="icons/data.svg" alt="" loading="lazy">
-          <div><h3 data-zh="資料庫">Databases</h3><p>SQL&nbsp;Server&nbsp;· PostgreSQL&nbsp;· MySQL&nbsp;· MariaDB</p></div>
-        </li>
-        <li data-skill="cloud">
-          <img width="42" height="42" src="icons/cloud.svg" alt="" loading="lazy">
-          <div><h3 data-zh="雲端與部署">Cloud &amp; DevOps</h3><p>AWS&nbsp;EC2&nbsp;· KMS&nbsp;· RDS&nbsp;· Docker&nbsp;· GitLab&nbsp;· Playwright</p></div>
-        </li>
-        <li data-skill="ai">
-          <img width="42" height="42" src="icons/ai.svg" alt="" loading="lazy">
-          <div><h3 data-zh="AI 開發與自動化">AI &amp; automation</h3><p>Codex&nbsp;· Cursor&nbsp;· Claude&nbsp;Code&nbsp;· VS&nbsp;Code&nbsp;· n8n&nbsp;· Python</p></div>
-        </li>
-        <li data-skill="model">
-          <img width="42" height="42" src="icons/model.svg" alt="" loading="lazy">
-          <div><h3 data-zh="3D 建模與創作">3D &amp; creative tools</h3><p>Blender&nbsp;· Live2D&nbsp;· VTube&nbsp;Studio&nbsp;· ComfyUI&nbsp;· ControlNet&nbsp;· Figma</p></div>
-        </li>
-        <li data-skill="systems">
-          <img width="42" height="42" src="icons/systems.svg" alt="" loading="lazy">
-          <div><h3 data-zh="系統與硬件">Systems &amp; hardware</h3><p>Rust&nbsp;· C++&nbsp;· Raspberry&nbsp;Pi&nbsp;· LoRa&nbsp;· Sigfox&nbsp;· AVR&nbsp;· ARM</p></div>
-        </li>
-      </ul>
+      <p data-zh="我在香港任職系統分析程式員，為零售前線和後勤團隊開發中英雙語手機應用及網頁系統。">I’m a Hong Kong–based Analyst Programmer. I build bilingual mobile apps and web applications for retail teams.</p>
+      <p data-zh="我先了解同事如何處理預約、訂單和庫存，再把這些流程轉化成介面、API 和資料庫設計。我也負責整合 ERP 與 CRM 系統、編寫自動化測試，以及在 AWS 部署服務。">I work with staff to understand how they manage bookings, orders and stock. Those conversations shape the screens, APIs and databases I design. I also integrate ERP and CRM systems, write automated tests and deploy services on AWS.</p>
     </div>
   </section>
   <section id="projects" class="wrap lower">
-    <h2 data-zh="精選工程作品">Featured projects</h2>
+    <h2 data-zh="精選工程作品">Featured Projects</h2>
     <article id="observatory">
       <div class="feature-text">
         <h3 id="observatory-title">System Observatory</h3>
         <p data-zh="觀察六個模擬服務如何處理請求。試着讓 Postgres 查詢變慢，看看哪些服務會受影響，再打開儀表板追蹤每個請求的耗時。">Explore a system of six simulated services. Slow down Postgres to see which services are affected, then open the dashboard to trace an individual request.</p>
         <a class="project-entry launch" href="system-observatory/" target="_blank" rel="noopener noreferrer" aria-labelledby="observatory-title dashboard-label opens-tab" data-terms="System Observatory 系統監控 系統觀測 儀表板 Postgres Redis traces monitoring latency">
-          <span id="dashboard-label" data-zh="開啟儀表板">Open dashboard</span>
+          <span id="dashboard-label" data-zh="互動示範">Live Demo</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="13" height="13" rx="2"/><path d="M15 19v1a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2v-9a1 1 0 0 1 1-1h1"/></svg>
         </a>
+        <div class="project-guide" data-for="system-observatory">
+          <a href="system-observatory/#guide" target="_blank" rel="noopener noreferrer" data-zh="故障導覽">Guided tour</a>
+          <a href="#system-observatory-architecture" data-zh="系統架構">Architecture</a>
+          <a href="#system-observatory-notes" data-zh="開發筆記">Engineering Notes</a>
+        </div>
         <span id="opens-tab" hidden data-zh="在新分頁開啟">Opens in a new tab</span>
       </div>
       <div class="monitor">
@@ -153,46 +121,107 @@
       </div>
     </article>
     <div class="project-list">
-      <a class="project-entry secondary" href="booking-engine/" target="_blank" rel="noopener noreferrer" aria-labelledby="booking-title opens-tab" aria-describedby="booking-description" data-terms="Booking Engine 預約系統 行事曆 分店 appointments schedule calendar">
+      <article>
+        <a class="project-entry secondary" href="booking-engine/" target="_blank" rel="noopener noreferrer" aria-labelledby="booking-title opens-tab" aria-describedby="booking-description" data-terms="Booking Engine 預約系統 行事曆 分店 appointments schedule calendar">
         <svg class="project-icon" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="7" width="32" height="29" rx="5"/><path d="M12 3v8m16-8v8M4 16h32M13 25l5 5 9-9"/></svg>
-        <span><strong id="booking-title">Booking Engine</strong><span id="booking-description" data-zh="模擬兩位顧客同時預約，看看誰能成功訂位。">Watch two guests compete for the same time slot.</span></span>
+        <span><strong id="booking-title">Booking Engine</strong><span id="booking-description" data-zh="暫留時段、加入候補，或在工作室日曆拖曳預約改期。">Hold a time slot, join the waitlist or move a booking on the studio calendar.</span></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="13" height="13" rx="2"/><path d="M15 19v1a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2v-9a1 1 0 0 1 1-1h1"/></svg>
       </a>
-      <a class="project-entry secondary" href="model-viewer/" target="_blank" rel="noopener noreferrer" aria-labelledby="model-title opens-tab" aria-describedby="model-description" data-terms="3D Model Viewer 模型檢視器 鍵軸 鍵盤 OBJ GLB glTF keyboard switch 3D modelling">
+        <div class="project-guide" data-for="booking-engine"><a href="booking-engine/" target="_blank" rel="noopener noreferrer"><span data-zh="互動示範">Live Demo</span><span aria-hidden="true"> ↗</span></a>
+          <a href="#booking-engine-architecture" data-zh="系統架構">Architecture</a>
+          <a href="#booking-engine-notes" data-zh="開發筆記">Engineering Notes</a>
+        </div>
+      </article>
+      <article>
+        <a class="project-entry secondary" href="model-viewer/" target="_blank" rel="noopener noreferrer" aria-labelledby="model-title opens-tab" aria-describedby="model-description" data-terms="3D Model Viewer 模型檢視器 鍵軸 鍵盤 OBJ GLB glTF keyboard switch 3D modelling">
         <svg class="project-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="m20 3 16 8-16 8-16-8zM4 18l16 8 16-8M4 25l16 9 16-9M20 19v15"/></svg>
-        <span><strong id="model-title">3D Model Viewer</strong><span id="model-description" data-zh="拆解機械鍵軸，或匯入 OBJ、GLB 和 glTF 模型。">Explore a key switch or open an OBJ, GLB or glTF file.</span></span>
+        <span><strong id="model-title">3D Model Viewer</strong><span id="model-description" data-zh="剖開機械鍵軸，或載入自己的 3D 模型比較材質。">Inspect a key switch in cross-section or compare finishes on your own 3D model.</span></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="13" height="13" rx="2"/><path d="M15 19v1a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2v-9a1 1 0 0 1 1-1h1"/></svg>
       </a>
+        <div class="project-guide" data-for="model-viewer"><a href="model-viewer/" target="_blank" rel="noopener noreferrer"><span data-zh="互動示範">Live Demo</span><span aria-hidden="true"> ↗</span></a>
+          <a href="#model-viewer-architecture" data-zh="系統架構">Architecture</a>
+          <a href="#model-viewer-notes" data-zh="開發筆記">Engineering Notes</a>
+        </div>
+      </article>
     </div>
+  </section>
+  <section class="wrap toolbox lower" id="expertise">
+      <h2 data-zh="技術專長">Technical Expertise</h2>
+      <ul class="skills">
+        <li data-skill="mobile">
+          <img width="42" height="42" src="icons/mobile.svg" alt="" loading="lazy">
+          <div><h3 data-zh="流動應用開發">Mobile development</h3><p>React&nbsp;Native&nbsp;· Expo&nbsp;· TypeScript&nbsp;· Expo&nbsp;Router&nbsp;· Xcode&nbsp;· Google&nbsp;Play</p></div>
+        </li>
+        <li data-skill="web">
+          <img width="42" height="42" src="icons/web.svg" alt="" loading="lazy">
+          <div><h3 data-zh="前端開發">Frontend</h3><p>React&nbsp;· Vue&nbsp;· Vite&nbsp;· JavaScript&nbsp;· HTML&nbsp;· CSS</p></div>
+        </li>
+        <li data-skill="backend">
+          <img width="42" height="42" src="icons/backend.svg" alt="" loading="lazy">
+          <div><h3 data-zh="後端與 API">Backend &amp; APIs</h3><p>Node.js&nbsp;· PHP&nbsp;· Laravel&nbsp;· CodeIgniter&nbsp;· FastAPI&nbsp;· Python</p></div>
+        </li>
+        <li data-skill="data">
+          <img width="42" height="42" src="icons/data.svg" alt="" loading="lazy">
+          <div><h3 data-zh="資料庫">Databases</h3><p>SQL&nbsp;Server&nbsp;· PostgreSQL&nbsp;· MySQL&nbsp;· MariaDB</p></div>
+        </li>
+        <li data-skill="cloud">
+          <img width="42" height="42" src="icons/cloud.svg" alt="" loading="lazy">
+          <div><h3 data-zh="雲端與部署">Cloud &amp; DevOps</h3><p>AWS&nbsp;EC2&nbsp;· KMS&nbsp;· RDS&nbsp;· Docker&nbsp;· GitLab&nbsp;· GitHub</p></div>
+        </li>
+        <li data-skill="ai">
+          <img width="42" height="42" src="icons/ai.svg" alt="" loading="lazy">
+          <div><h3 data-zh="AI 開發與自動化">AI &amp; automation</h3><p>Codex&nbsp;· Cursor&nbsp;· Claude&nbsp;Code&nbsp;· VS&nbsp;Code&nbsp;· n8n&nbsp;· Python</p></div>
+        </li>
+        <li data-skill="model">
+          <img width="42" height="42" src="icons/model.svg" alt="" loading="lazy">
+          <div><h3 data-zh="3D 建模與創作">3D &amp; creative tools</h3><p>Blender&nbsp;· Live2D&nbsp;· VTube&nbsp;Studio&nbsp;· ComfyUI&nbsp;· ControlNet&nbsp;· Figma</p></div>
+        </li>
+        <li data-skill="systems">
+          <img width="42" height="42" src="icons/systems.svg" alt="" loading="lazy">
+          <div><h3 data-zh="系統與硬件">Systems &amp; hardware</h3><p>Rust&nbsp;· C++&nbsp;· Raspberry&nbsp;Pi&nbsp;· LoRa&nbsp;· Sigfox&nbsp;· AVR&nbsp;· ARM</p></div>
+        </li>
+        <li data-skill="testing">
+          <img width="42" height="42" src="icons/testing.svg" alt="" loading="lazy">
+          <div><h3 data-zh="測試與品質保證">Testing &amp; QA</h3><p>Playwright&nbsp;· Android&nbsp;· iOS Simulator&nbsp;· Jira</p></div>
+        </li>
+      </ul>
   </section>
   <section class="wrap" id="lab">
     <div class="sectionhead">
       <h2 data-zh="互動實驗室">Harbour Lab</h2>
     </div>
     <div class="gallery">
-      <a class="demo" href="colour.html">
-        <div class="cover"><img src="covers/colour.svg" width="480" height="336" alt=""></div>
-        <h3 data-zh="色卡索引">Colour Index</h3><p data-zh="比較 50 個色階，複製 CSS 色碼。">Compare 50 shades and copy CSS colours.</p>
+      <a class="demo" href="rain.html" data-terms="ferry weather rain sound lightning screensaver 渡輪 時鐘 閃電 雨聲">
+        <div class="cover"><img src="covers/rain.png" width="480" height="336" alt="" loading="lazy"></div>
+        <h3 data-zh="維港雨景">Harbour Rain</h3><p data-zh="看渡輪駛過雨夜的維港，迎接晨光。">Watch the ferry cross the harbour as night gives way to dawn.</p>
       </a>
-      <a class="demo" href="motion.html">
-        <div class="cover"><img src="covers/motion.svg" width="480" height="336" alt=""></div>
-        <h3 data-zh="微互動">Motion Studies</h3><p data-zh="試按、拖動 16 款彈性控制元件。">Tap and drag 16 playful controls.</p>
+      <a class="demo" href="shader.html" data-terms="webgl glsl light fluid noise particle 光影 流體 粒子 雜訊">
+        <div class="cover"><img src="covers/shader.png" width="480" height="336" alt="" loading="lazy"></div>
+        <h3 data-zh="光影實驗室">Shader Lab</h3><p data-zh="用 WebGL 調整光影、流體紋理與粒子。">Shape light, fluid patterns and particles with WebGL.</p>
       </a>
-      <a class="demo" href="rain.html">
-        <div class="cover"><img src="covers/rain.png" width="480" height="336" alt=""></div>
-        <h3 data-zh="維港風雨">Harbour Rain</h3><p data-zh="切換晨昏、薄霧與風雨，聽維港的雨聲。">Change the light, wind and rain over Victoria Harbour.</p>
+      <a class="demo" href="pixel.html" data-terms="pixel art palette dither photo 像素 動畫 抖色">
+        <div class="cover"><img src="covers/pixel.png" width="480" height="336" alt="" loading="lazy"></div>
+        <h3 data-zh="像素工房">Pixel Studio</h3><p data-zh="把本機圖片轉成像素畫，再匯出動畫。">Turn a local image into pixel art and export an animation.</p>
       </a>
-      <a class="demo" href="material.html">
-        <div class="cover"><img src="covers/material.svg" width="480" height="336" alt=""></div>
-        <h3 data-zh="介面材質">Material Studies</h3><p data-zh="同一個專注計時器，四種介面風格。">Try one focus timer in four visual styles.</p>
+      <a class="demo" href="voice.html" data-terms="cat miso speech synth 語音">
+        <div class="cover"><img src="covers/voice.png" width="480" height="336" alt="" loading="lazy"></div>
+        <h3 data-zh="角色語音實驗室">AI Character Lab</h3><p data-zh="與像素貓 Miso 聊天，試聽預設對白和裝置語音。">Chat with Miso, a pixel cat with scripted replies and optional speech.</p>
       </a>
-      <a class="demo" href="type.html">
-        <div class="cover"><img src="covers/type.svg" width="480" height="336" alt=""></div>
+      <a class="demo" href="colour.html" data-terms="colour index color colours colors tokens oklch hex rgb 色卡 色彩">
+        <div class="cover"><img src="covers/colour.svg" width="480" height="336" alt="" loading="lazy"></div>
+        <h3 data-zh="調色工房">Palette Studio</h3><p data-zh="比較 200 個色階，匯出 CSS、Tailwind 或 JSON。">Explore 200 shades and export CSS, Tailwind or JSON.</p>
+      </a>
+      <a class="demo" href="motion.html" data-terms="motion spring animation physics 彈簧 動畫">
+        <div class="cover"><img src="covers/motion.svg" width="480" height="336" alt="" loading="lazy"></div>
+        <h3 data-zh="微互動">Motion Studies</h3><p data-zh="體驗 36 種互動，調校彈力和阻尼。">Tune stiffness and damping across 36 interactions.</p>
+      </a>
+      <a class="demo" href="material.html" data-terms="material studies glass opal paper editorial timer 字體 材質 計時器">
+        <div class="cover"><img src="covers/material.svg" width="480" height="336" alt="" loading="lazy"></div>
+        <h3 data-zh="設計基因">Design DNA</h3><p data-zh="在同一個專注計時器比較六種介面風格。">Compare six visual styles on one running focus timer.</p>
+      </a>
+      <a class="demo" href="type.html" data-terms="font poster type typography png 字型 海報">
+        <div class="cover"><img src="covers/type.svg" width="480" height="336" alt="" loading="lazy"></div>
         <h3 data-zh="點陣字工房">Dot Foundry</h3><p data-zh="自訂文字、編排動態，匯出點陣海報。">Animate a line of type and save it as a poster.</p>
-      </a>
-      <a class="demo" href="voice.html">
-        <div class="cover"><img src="covers/voice.png" width="480" height="336" alt=""></div>
-        <h3 data-zh="角色語音實驗室">AI Character Lab</h3><p data-zh="跟像素貓 Miso 聊天，試試表情和語音。">Chat with Miso, switch expressions and play a reply.</p>
       </a>
     </div>
   </section>
@@ -206,9 +235,18 @@
   <img width="56" height="56" alt=""><h2 id="skillname"></h2><p></p><div></div>
   <a class="related" target="_blank" rel="noopener noreferrer"></a>
 </dialog>
+<dialog id="guide" aria-labelledby="guide-name">
+  <div class="guide-top"><h2 id="guide-name"></h2><button type="button" class="guide-close" aria-label="Close">×</button></div>
+  <div class="guide-nav">
+    <a target="_blank" rel="noopener noreferrer"><span data-zh="互動示範">Live Demo</span> ↗</a>
+    <a data-zh="系統架構">Architecture</a>
+    <a data-zh="開發筆記">Engineering Notes</a>
+  </div>
+  <div class="guide-body"></div>
+</dialog>
 <footer class="wrap"><a class="brand" href="./"><img src="icon.svg" alt="">NC-s</a><a href="#top" data-zh="返回頁首">Back to top</a></footer>
-<script src="harbour.js?v=5"></script>
-<script src="rain.js?v=5"></script>
+<script src="harbour.js?v=6"></script>
+<script src="rain.js?v=6"></script>
 <script>
 const hk=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Hong_Kong',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 function showTime(){by('clock').textContent=hk.format(new Date())}
@@ -228,9 +266,12 @@ language.onclick=()=>{
  translate(zh);
  try{localStorage.setItem('language',zh?'zh':'en')}catch{}
 };
-try{translate(localStorage.getItem('language')==='zh')}catch{}
+const initialLang = new URLSearchParams(location.search).get('lang');
+try { translate(initialLang ? initialLang.startsWith('zh') : localStorage.getItem('language')==='zh') }
+catch { translate(initialLang?.startsWith('zh')) }
 </script>
 <script src="system-observatory/workload.min.js"></script>
-<script src="explore.js?v=4"></script>
+<script src="explore.js?v=5"></script>
+<script src="projects.js"></script>
 </body>
 </html>
