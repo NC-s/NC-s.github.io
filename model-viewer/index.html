@@ -1,18 +1,19 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8"><script src="../language.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f3f4f5">
 <meta name="description" content="Explore an interactive mechanical key switch or open a local OBJ, GLB or glTF file without uploading it.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Facet · 3D Model Viewer">
-<meta property="og:description" content="Explore a mechanical switch in 3D or inspect a local OBJ, GLB or glTF model. Adjust the materials, lighting and exploded view.">
+<meta property="og:description" content="Explore a mechanical switch in 3D or inspect a local OBJ, GLB or glTF model. Slice the mesh, measure parts and compare surface finishes.">
 <meta property="og:image" content="https://nc-s.github.io/covers/model-viewer.png">
 <meta property="og:url" content="https://nc-s.github.io/model-viewer/">
 <meta name="twitter:card" content="summary_large_image">
 <title>Facet · 3D Model Viewer · NC-s</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ff5c20' d='M16 0l15 8v16l-15 8L1 24V8z'/%3E%3Cpath fill='%232d3643' d='M16 16l15-8v16l-15 8z'/%3E%3C/svg%3E">
-<link href="style.min.css?v=2" rel="stylesheet">
-<script defer src="app.min.js?v=2"></script>
+<link href="style.min.css?v=3" rel="stylesheet">
+<script defer src="app.min.js?v=3"></script>
 </head>
 <body>
 <header>
@@ -30,6 +31,11 @@
 <section id="stage" aria-label="Model viewport">
 <div id="plate" aria-hidden="true"></div>
 <canvas id="view" tabindex="0" aria-label="Interactive model. Arrow keys orbit. Plus or minus zoom. F fits the view, space toggles rotation."></canvas>
+<div id="divider" hidden>
+<span>A</span><span>B</span>
+<button id="handle" aria-label="Move divider" title="Drag to compare" type="button">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4m8-8 4 4-4 4M12 5v14"/></svg>
+</button></div>
 <div class="model-name">
 <div id="kind" class="eyebrow">MECHANICAL SWITCH</div>
 <h1 id="model">Aster 01</h1><button id="restore" hidden>Load built-in switch</button>
@@ -55,6 +61,40 @@
 </section>
 <aside>
 <div class="title"><h2>Inspector</h2><button id="reset" title="Restore default settings"><i data-icon="reset"></i>Reset</button></div>
+<section id="analysis">
+<div class="inspector-tools">
+<button id="cut" aria-pressed="false" aria-controls="cut-tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-5 9 5-9 5-9-5zM3 7v10l9 5 9-5V7M12 12v10M2 15 12 9l10 6"/></svg>Section</button>
+<button id="measure" aria-pressed="false" aria-controls="measure-tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 15 13-13 7 7-13 13-7-7Zm4.5-4.5 3 3m.5-6.5 1.5 1.5M13.5 3.5l3 3"/></svg>Measure</button>
+<button id="compare" aria-pressed="false" aria-controls="compare-tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M9 5H4v14h5m6-14h5v14h-5M16 9l3-3m-3 7 4-4m-4 8 4-4"/></svg>Compare</button>
+</div>
+<div id="cut-tools" class="analysis-block" hidden>
+<div class="group-heading"><h3>Section plane</h3><button class="plain" id="flip" aria-pressed="false">Flip side</button></div>
+<div id="planes" class="segment" role="group" aria-label="Section axis">
+<button>X</button><button>Y</button><button>Z</button>
+</div>
+<label class="row" for="cutAt">Position<output id="cutAt-value" for="cutAt"></output></label>
+<input type="range" id="cutAt" min="0" max="100" value="50" step="0.5">
+<p id="slice-note" class="note" hidden></p>
+</div>
+<div id="measure-tools" class="analysis-block" hidden>
+<div class="group-heading"><h3>Dimensions</h3><button class="plain" id="collapse">Assemble</button></div>
+<div id="readings">
+<div><span>X</span><b></b></div><div><span>Y</span><b></b></div><div><span>Z</span><b></b></div>
+</div>
+<p class="note" id="bounds-caption"></p>
+</div>
+<div id="compare-tools" class="analysis-block" hidden>
+<div class="group-heading"><h3>Compare finishes</h3><button class="plain" id="swap">Swap</button></div>
+<div class="finish-pair">
+<label><span>A</span><select id="leftFinish" aria-label="Left finish"><option value="matte">Matte</option><option value="satin">Satin</option><option value="gloss">Gloss</option></select></label>
+<label><span>B</span><select id="rightFinish" aria-label="Right finish"><option value="matte">Matte</option><option value="satin">Satin</option><option value="gloss">Gloss</option></select></label>
+<div class="palette" id="paletteA" role="group"></div>
+<div class="palette" id="paletteB" role="group"></div>
+</div>
+<label class="row" for="splitAt">Divider<output for="splitAt" id="splitAt-value"></output></label>
+<input type="range" id="splitAt" min="5" max="95" value="50">
+</div>
+</section>
 <section>
 <h3>Appearance</h3>
 <div id="shading" class="segment" role="group" aria-label="Render style">
@@ -62,6 +102,9 @@
 <button data-mode="clay" aria-pressed="false">Clay</button>
 <button data-mode="wire" aria-pressed="false">Wireframe</button>
 </div>
+<div id="wire-tools" hidden>
+<label class="row" for="lineWidth">Line weight<output id="lineWidth-value" for="lineWidth"></output></label>
+<input type="range" id="lineWidth" value="100" min="25" max="225" step="5"></div>
 <div class="row" id="tone-row"><span id="tone-label">Keycap</span><div id="tones" role="group" aria-label="Colour"></div></div>
 <div id="finish" class="segment" role="group" aria-label="Surface finish">
 <button data-finish="matte">Matte</button><button data-finish="satin" aria-pressed="true">Satin</button><button data-finish="gloss">Gloss</button>

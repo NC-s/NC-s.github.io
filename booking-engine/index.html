@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="../language.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f6f5f0">
 <meta name="description" content="Book a studio, change the time and see how the calendar handles competing requests.">
@@ -14,8 +15,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>Sunroom · Booking Engine · NC-s</title>
 <link rel="icon" href="sun.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.min.css">
-<script defer src="app.min.js"></script>
+<link rel="stylesheet" href="style.min.css?v=3">
+<script defer src="app.min.js?v=3"></script>
 </head>
 <body>
 
@@ -37,7 +38,7 @@
 <div id="hero"><img src="studio.svg" alt="An orange sofa and studio lights in front of the Hong Kong skyline"><label class="branch"><svg viewBox="0 0 24 24"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg><select id="location" aria-label="Guest branch"></select><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></label></div>
 <div class="guest-body">
 <div class="venue"><div><h3 id="studio"></h3><p id="studioLabel">Private studio rental</p></div><div class="rate"><strong id="price"></strong><p id="duration">60 minutes</p></div></div>
-<div id="guest"></div>
+<div id="pending" hidden></div><div id="guest"></div>
 </div>
 </div>
 </section>
@@ -48,6 +49,7 @@
 <div class="week"><button data-week="-1" title="Previous week">‹</button><strong id="range"></strong><button data-week="1" title="Next week">›</button></div>
 <label class="branch"><select id="office" aria-label="Staff branch"></select><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></label>
 </div>
+<div id="moveTip" role="status"></div>
 <div id="tablewrap"><table id="week"></table></div>
 <div class="scenario"><span class="bolt"><svg viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7z"/></svg></span>
 <div class="scenario-label"><strong id="scenarioTitle">Test a booking conflict</strong><p id="hint"></p></div>
