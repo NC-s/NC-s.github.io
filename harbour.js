@@ -7,11 +7,13 @@ window.drawHarbour = function drawHarbour(canvas, seed, shadeTitle, phase, optio
 
 // The animation can prepare the next lighting pass in small batches.
 // Supplying a skyline mask lets it move one sun continuously behind the towers.
-function* paintHarbour(canvas, seed = 17, shadeTitle = true, phase = 'night', {occlusion, windows, lunar} = {}) {
+function* paintHarbour(canvas, seed = 17, shadeTitle = true, phase = 'night', {occlusion, windows, lunar, pier} = {}) {
   const W = canvas.width = 800, H = canvas.height = 340;
   const ctx = canvas.getContext('2d');
   const frame = ctx.createImageData(W, H), data = frame.data;
-  let recording = false, floor = 0;
+  let recording = false, floor = 0, onPier = false;
+  // The pier has a little overscan so its edge stays out of view as the camera moves.
+  const front = pier && !pier.width ? ctx.createImageData(W+12,H+6) : null;
   // When a nearer wall covers a window, remove that light from the dusk pass.
   if (windows) windows.fill(0);
   let state = seed | 0;
@@ -34,6 +36,17 @@ function* paintHarbour(canvas, seed = 17, shadeTitle = true, phase = 'night', {o
   }
   function dot(x,y,c,a=1) {
     x |= 0; y |= 0;
+    if (onPier) {
+      if (x<0||y<0||x>=front.width||y>=front.height) return;
+      const i=(x+y*front.width)*4, px=front.data;
+      const over=px[i+3]/255*(1-a), total=a+over;
+      if (total<=0) return;
+      px[i]=((c>>16)*a+px[i]*over)/total;
+      px[i+1]=(((c>>8)&255)*a+px[i+1]*over)/total;
+      px[i+2]=((c&255)*a+px[i+2]*over)/total;
+      px[i+3]=255*total;
+      return;
+    }
     if(x<0||y<0||x>=W||y>=H) return;
     const i = (x+y*W)*4;
     if (recording) {
@@ -72,7 +85,7 @@ function* paintHarbour(canvas, seed = 17, shadeTitle = true, phase = 'night', {o
     return (1-b)*((1-a)*lattice[k]+a*lattice[(k+1)&65535])+
       b*((1-a)*lattice[(k+256)&65535]+a*lattice[(k+257)&65535]);
   }
-  // Keep the same skyline and window pattern in all four lighting studies.
+  // Keep the same skyline and window pattern in all lighting studies.
   // Parameters change the sky, hills, glazing, and the colour of the reflected light.
   const sun = {
     dawn: { x:501, y:101, r:18, zenith:0x234879, horizon:0xffb89e, mist:0xffe0b2,
@@ -81,6 +94,9 @@ function* paintHarbour(canvas, seed = 17, shadeTitle = true, phase = 'night', {o
     day: { x:530, y:47, r:13, zenith:0x1068a0, horizon:0xa5e8ee, mist:0xfff4cd,
       cloud:0x599cbb, edge:0xf5fffb, hills:[0x77b0bd,0x5692a5,0x356e8a],
       front:0x295478, window:0xc4edff, rim:0xe3faff, water:0x23859e },
+    blue: { x:489, y:169, r:15, zenith:0x101e4b, horizon:0x496dd1, mist:0xff94a4,
+      cloud:0x2a3165, edge:0x6486e8, hills:[0x4e4686,0x3d366c,0x201f49],
+      front:0x131e42, window:0xabc1ff, rim:0x8da3ff, water:0x30497d },
     dusk: { x:497, y:125, r:23, zenith:0x291f59, horizon:0xff7a60, mist:0xffb049,
       cloud:0x532956, edge:0xf97980, hills:[0x96516e,0x663b68,0x472d57],
       front:0x271e46, window:0xb8b8ff, rim:0xff8560, water:0x614576 }
@@ -139,8 +155,8 @@ function* paintHarbour(canvas, seed = 17, shadeTitle = true, phase = 'night', {o
   if (sun) {
     const {x,y,r} = sun;
     glow(x,y,105,90,sun.mist,.56);
-    glow(x,y,r+17,r+17,0xfff0bf,.54);
-    if (!occlusion) for(let j=-r;j<=r;j++) {
+    if (phase!=='blue') glow(x,y,r+17,r+17,0xfff0bf,.54);
+    if (!occlusion && phase!=='blue') for(let j=-r;j<=r;j++) {
       const span = Math.floor(Math.sqrt(r*r-j*j));
       box(x-span,y+j,2*span+1,1,mix(0xffffe9,day?0xfffdda:0xffdd7b,(j+r)/(r*2)));
     }
@@ -379,46 +395,55 @@ function* paintHarbour(canvas, seed = 17, shadeTitle = true, phase = 'night', {o
   }
 
   // Foreground pier, guard rails, lamps, and mooring posts.
-  const ink=0x030c16;
-  for(let x=628;x<800;x++){
-    const top=337-Math.floor((x-628)*.128);
-    box(x,top,1,340-top,ink);
-    dot(x,top,0x1a4051);
-    if(random()<.3)box(x,top+1+int(5),2+int(3),1,0x1c4150,.46);
-  }
-  for(let i=0;i<6;i++){
-    const x=645+i*31,y=335-i*4;
-    box(x,y-24,3,25,ink); box(x-1,y-25,5,2,ink);box(x-1,y-26,5,1,0x376371);
-    if(i<5) {
-      line(x,y-21,x+31,y-25,ink);line(x,y-20,x+31,y-24,ink);
-      line(x,y-10,x+31,y-14,ink);
+  if (!pier || front) {
+    onPier=!!front;
+    const ink=0x030c16;
+    for(let x=628;x<(front?.width||800);x++){
+      const top=337-Math.floor((x-628)*.128);
+      box(x,top,1,(front?.height||340)-top,ink);
+      dot(x,top,0x1a4051);
+      if(random()<.3)box(x,top+1+int(5),2+int(3),1,0x1c4150,.46);
     }
-  }
-  box(750,201,4,123,ink); box(749,200,1,118,0x6f7063);
-  box(749,294,6,27,ink);box(747,315,10,8,ink);
-  line(751,225,734,209,ink);line(751,227,734,211,ink);
-  box(719,204,36,3,ink);
-  box(722,207,2,6,ink);
-  for(let j=0;j<4;j++)box(721-j*2,211+j,5+j*4,1,ink);
-  box(716,215,15,2,0xffad58);box(718,215,11,2,0xffefb9);
-  glow(723,219,40,49,0xff9d41,.29);glow(723,217,17,10,0xffc574,.53);
-  box(719,215,9,2,0xffffd9);
-  for(let j=0;j<20;j++) {
-    const x=705+int(42);
-    box(x,338-Math.floor((x-628)*.128)+int(10),1+int(6),1,amber,random()*.36);
-  }
-  // The lamp catches the top of the handrail and a patch of wet decking.
-  for (let y=217;y<328;y++) {
-    const r = 7+(y-217)*.37;
-    for (let x=680;x<767;x++) {
-      const light = sat(1-Math.abs(x-723)/r);
-      if (light>0) dot(x,y,0xffb464,(.11+.05*noise(x/6,y/9))*light);
+    for(let i=0;i<6;i++){
+      const x=645+i*31,y=335-i*4;
+      box(x,y-24,3,25,ink); box(x-1,y-25,5,2,ink);box(x-1,y-26,5,1,0x376371);
+      if(i<5) {
+        line(x,y-21,x+31,y-25,ink);line(x,y-20,x+31,y-24,ink);
+        line(x,y-10,x+31,y-14,ink);
+      }
     }
-  }
-  for(let i=0;i<5;i++) {
-    const x=645+i*31,y=335-i*4;
-    line(x+1,y-22,x+31,y-26,0xeab273,.58*sat(1-Math.abs(x-708)/63));
-    line(x+1,y-11,x+31,y-15,0xd99857,.32*sat(1-Math.abs(x-708)/63));
+    box(750,201,4,123,ink); box(749,200,1,118,0x6f7063);
+    box(749,294,6,27,ink);box(747,315,10,8,ink);
+    line(751,225,734,209,ink);line(751,227,734,211,ink);
+    box(719,204,36,3,ink);
+    box(722,207,2,6,ink);
+    for(let j=0;j<4;j++)box(721-j*2,211+j,5+j*4,1,ink);
+    box(716,215,15,2,0xffad58);box(718,215,11,2,0xffefb9);
+    glow(723,219,40,49,0xff9d41,.29);glow(723,217,17,10,0xffc574,.53);
+    box(719,215,9,2,0xffffd9);
+    for(let j=0;j<20;j++) {
+      const x=705+int(42);
+      box(x,338-Math.floor((x-628)*.128)+int(10),1+int(6),1,amber,random()*.36);
+    }
+    // The lamp catches the top of the handrail and a patch of wet decking.
+    for (let y=217;y<328;y++) {
+      const r = 7+(y-217)*.37;
+      for (let x=680;x<767;x++) {
+        const light = sat(1-Math.abs(x-723)/r);
+        if (light>0) dot(x,y,0xffb464,(.11+.05*noise(x/6,y/9))*light);
+      }
+    }
+    for(let i=0;i<5;i++) {
+      const x=645+i*31,y=335-i*4;
+      line(x+1,y-22,x+31,y-26,0xeab273,.58*sat(1-Math.abs(x-708)/63));
+      line(x+1,y-11,x+31,y-15,0xd99857,.32*sat(1-Math.abs(x-708)/63));
+    }
+    if (front) {
+      pier.width=front.width;
+      pier.height=front.height;
+      pier.getContext('2d').putImageData(front,0,0);
+    }
+    onPier=false;
   }
   // Fade to night behind the title without flattening the city on the right.
   if(shadeTitle) for(let x=0;x<572;x++){
