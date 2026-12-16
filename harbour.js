@@ -1,17 +1,19 @@
 // Victoria Harbour, a procedural pixel panorama. All coordinates are in scene pixels.
 window.drawHarbour = function drawHarbour(canvas, seed, shadeTitle, phase, options = {}) {
-  const painter = paintHarbour(canvas, seed, shadeTitle, phase, options.occlusion);
+  const painter = paintHarbour(canvas, seed, shadeTitle, phase, options);
   if (options.progressive) return painter;
   while (!painter.next().done) { /* paint the initial frame synchronously */ }
 };
 
 // The animation can prepare the next lighting pass in small batches.
 // Supplying a skyline mask lets it move one sun continuously behind the towers.
-function* paintHarbour(canvas, seed = 17, shadeTitle = true, phase = 'night', occlusion) {
+function* paintHarbour(canvas, seed = 17, shadeTitle = true, phase = 'night', {occlusion, windows, lunar} = {}) {
   const W = canvas.width = 800, H = canvas.height = 340;
   const ctx = canvas.getContext('2d');
   const frame = ctx.createImageData(W, H), data = frame.data;
-  let recording = false;
+  let recording = false, floor = 0;
+  // When a nearer wall covers a window, remove that light from the dusk pass.
+  if (windows) windows.fill(0);
   let state = seed | 0;
   function random() {
     state = (Math.imul(state, 1664525) + 1013904223) | 0;
@@ -34,7 +36,10 @@ function* paintHarbour(canvas, seed = 17, shadeTitle = true, phase = 'night', oc
     x |= 0; y |= 0;
     if(x<0||y<0||x>=W||y>=H) return;
     const i = (x+y*W)*4;
-    if (recording && a >= .85) occlusion[y*W+x] = 1;
+    if (recording) {
+      if (a >= .85) occlusion[y*W+x] = 1;
+      if (windows && (floor || a >= .85)) windows[y*W+x] = floor;
+    }
     if(a<1) c = mix(get(x,y),c,a);
     data[i]=c>>16; data[i+1]=(c>>8)&255; data[i+2]=c&255; data[i+3]=255;
   }
@@ -82,6 +87,8 @@ function* paintHarbour(canvas, seed = 17, shadeTitle = true, phase = 'night', oc
   }[phase];
   const day = phase === 'day';
   const moonX=514, moonY=54;
+  const moonLight=lunar==null ? .45 : .5-.5*Math.cos(lunar);
+  const lightScale=lunar==null ? 1 : .24+1.28*moonLight;
   for(let y=0;y<264;y++) {
     if (y%4===0) yield;
     for(let x=0;x<W;x++){
@@ -91,14 +98,14 @@ function* paintHarbour(canvas, seed = 17, shadeTitle = true, phase = 'night', oc
       const d = ((x+y)%2 ? .012 : -.012);
       let c = mix(0x050c19,0x123950,Math.floor(32*(y/290+f*.4+d))/32);
       c = mix(c,0x30889a, f*.87+g*.25);
-      c = mix(c,0x6ee8dc, h*.26);
+      c = mix(c,0x6ee8dc, h*.26*lightScale);
       const k = y+x*.108;
       const n = noise(x/98,k/35)*.51 + noise(x/46,k/18)*.23 + noise(x/20,k/8)*.15 +
         noise(x/9,k/4)*.075 + noise(x/4,k/2)*.035;
       const band = n + .16*Math.sin(k*.064+x*.011) - .06*Math.cos(x*.043);
       if(band>.43){
         const l = Math.floor(7*sat((band-.43)*2.56+d))/7;
-        const edge=mix(0x102a43,0x6bd3d2,f*.91+g*.24+h*.5);
+        const edge=mix(0x102a43,0x6bd3d2,f*.91+g*.24+h*.5*lightScale);
         const core=mix(0x081429,0x245569,f*.67+g*.1);
         c = mix(c,mix(edge,core,l),.22+Math.min(.57,l*2));
       }
@@ -144,10 +151,16 @@ function* paintHarbour(canvas, seed = 17, shadeTitle = true, phase = 'night', oc
       box(u,v,Math.floor(6+noise(j*5,14)*59),1,sun.edge,.34);
     }
   } else {
-  glow(moonX,moonY,38,38,0x66ffef,.29);
-  for(let i=-15;i<=15;i++)for(let j=-15;j<=15;j++){
-    if(i*i+j*j<208 && (i-6)**2+(j+4)**2>178) dot(moonX+i,moonY+j,i*i+j*j>175?0x8feee9:0xe5fff8);
-  }
+    glow(moonX,moonY,38,38,0x66ffef,.29*lightScale);
+    for(let j=-14;j<=14;j++)for(let i=-14;i<=14;i++){
+      const r2=i*i+j*j;
+      if(r2>=208)continue;
+      // Keep the opening crescent. In HKT mode light a sphere from the current lunar angle.
+      const lit=lunar==null ? (i-6)**2+(j+4)**2>178 :
+        i*Math.sin(lunar)-Math.sqrt(208-r2)*Math.cos(lunar)>0;
+      if(lit)dot(moonX+i,moonY+j,r2>175?0x8feee9:0xe5fff8);
+      else if(lunar!=null)dot(moonX+i,moonY+j,0x0c2139,.36);
+    }
   }
   for(let j=0;j<67;j++){
     const x=230+int(580), y=65+int(127);
@@ -180,6 +193,12 @@ function* paintHarbour(canvas, seed = 17, shadeTitle = true, phase = 'night', oc
     box(x-1,y-h*.5,3,Math.ceil(h*.5),0x133449);
     lamp(x,y-h,coral,5);
   }
+  function windowLight(x,y,w,h,c,opacity,building) {
+    // One circuit per floor. Neighbouring blocks switch at different times.
+    floor=1+((building*19+Math.floor(y/3)*7)%32);
+    box(x,y,w,h,c,opacity*(sun ? day ? .25 : .43 : 1));
+    floor=0;
+  }
   function tower(x,y,w,mode=0,accent=blue,near=false) {
     const base=260, side = Math.floor(w*.31), a=x+side;
     const front = sun
@@ -195,7 +214,7 @@ function* paintHarbour(canvas, seed = 17, shadeTitle = true, phase = 'night', oc
       for(let i=x+1;i<x+w-1;i+=mode===3?2:3){
         if(i===a||random()>occupancy)continue;
         const light=random()<.18?amber:random()<.36?frost:accent;
-        box(i,j,mode===3?1:2,random()<.28?2:1,light,(i < a ? .58 : .97)*(.1+random()));
+        windowLight(i,j,mode===3?1:2,random()<.28?2:1,light,(i < a ? .58 : .97)*(.1+random()),x);
       }
     }
     if(mode===3)for(let i=a;i<x+w;i+=4)box(i,y+1,1,base-y-1,accent,.41);
@@ -263,7 +282,7 @@ function* paintHarbour(canvas, seed = 17, shadeTitle = true, phase = 'night', oc
     box(l,y,r-l,1,sun?mix(sun.front,sun.window,day ? .28:.12):0x0e2d42);
     box(bx,y,r-bx,1,sun?sun.front:0x081d32);
     if(y%3===0)for(let x=l+1;x<r;x+=3)
-      box(x,y,2,1,pick([0x64e8f5,0x2a9eb6,0x5589ae,amber]),random()*.71);
+      windowLight(x,y,2,1,pick([0x64e8f5,0x2a9eb6,0x5589ae,amber]),random()*.71,bx);
   }
   function neon(x,y,u,v,c) {
     line(x-1,y,u-1,v,c,.25);line(x+1,y,u+1,v,c,.25);line(x,y,u,v,c);
@@ -287,7 +306,7 @@ function* paintHarbour(canvas, seed = 17, shadeTitle = true, phase = 'night', oc
     let y=228+int(22),w=24+int(26);
     box(x,y,w,261-y,0x061523);box(x+2,y-3,w-5,4,0x0c2532);
     let c=pick([amber,0x80efff,aqua,0x5c92bd]);
-    for(let j=y+2;j<259;j+=4)for(let i=x+1;i<x+w;i+=4)box(i,j,3,2,c,random()*.72);
+    for(let j=y+2;j<259;j+=4)for(let i=x+1;i<x+w;i+=4)windowLight(i,j,3,2,c,random()*.72,x);
     box(x,y,w,1,c,.7);
     if(random()<.6){
       const t=pick([coral,amber,aqua]);
@@ -351,24 +370,13 @@ function* paintHarbour(canvas, seed = 17, shadeTitle = true, phase = 'night', oc
         1+Math.floor(5*u),1,c,u*(1-(y-257)/93)*.92);
     }
   }
-  // Double-decker ferry, lit saloon, pilot house, and wake.
-  for(let i=0;i<97;i++)box(457-int(53),287+int(5),2+int(15),1,0xa7f5f0,.1+random()*.36);
-  for(let i=0;i<41;i++)box(460+int(55),292+int(13),2+int(8),1,amber,random()*.58);
-  for(let j=0;j<8;j++)box(444+j*2,284+j,82-j*4,1,j===1?0x3e8b7e:0x061826);
-  box(450,272,70,12,0x4a9791); box(448,271,74,2,0xadc9ba);
-  box(448,278,74,2,0xc2d5c1);box(448,284,74,1,0x9bd3c7);
-  for(let i=452;i<518;i+=5){
-    box(i,273,4,5,0x081721);box(i,280,4,4,0x17212b);
-    box(i,273,3,4,pick([amber,0xffefbd,0xffb34c,0x17425a]),.94);
-    box(i,280,3,3,pick([0x0a293d,0xfeaf46,0xf5c886]),.91);
+  if(!sun && lunar!=null) {
+    for(let y=264;y<H;y++){
+      const s=noise(y*.42,moonX), d=y-263;
+      const x=moonX+Math.round((s-.5)*(d*.52+9));
+      box(x,y,1+Math.round(s*6),1,frost,moonLight*s*(1-d/97)*.75);
+    }
   }
-  box(472,268,28,3,0x182836);box(479,264,8,6,0x0d2231);
-  box(480,267,6,1,0x9bbea8);box(506,266,12,5,0xafd6cd);box(505,265,14,1,0x0a1f31);
-  box(508,267,8,3,0x234852);box(513,267,3,3,0xfadd93);
-  box(492,256,1,15,0x123044);box(487,261,11,1,0x536d76);lamp(492,256,frost,5);
-  lamp(449,273,coral,5);lamp(521,273,aqua,5);
-  box(524,287,3,1,frost);box(519,289,6,1,0x79b8c9);
-  glow(480,279,48,12,amber,.14);
 
   // Foreground pier, guard rails, lamps, and mooring posts.
   const ink=0x030c16;
@@ -422,3 +430,62 @@ function* paintHarbour(canvas, seed = 17, shadeTitle = true, phase = 'night', oc
   }
   ctx.putImageData(frame,0,0);
 }
+
+// Tint cool glass and warm lights independently, keeping sunset highlights rose-coloured.
+window.violetHarbour = function violetHarbour(ctx) {
+  const image=ctx.getImageData(0,0,ctx.canvas.width,ctx.canvas.height);
+  const pixels=image.data;
+  for(let i=0;i<pixels.length;i+=4){
+    const r=pixels[i], g=pixels[i+1], b=pixels[i+2];
+    const value=.24*r+.6*g+.16*b, chroma=value*(1-value/255);
+    const cool=Math.max(0,b-r), warm=Math.max(0,r-b);
+    pixels[i]=value+.44*chroma+.36*warm-.055*cool;
+    pixels[i+1]=value-.35*chroma-.045*warm;
+    pixels[i+2]=value+.85*chroma-.14*warm+.30*cool;
+  }
+  ctx.putImageData(image,0,0);
+};
+
+// A separate sprite lets the twin-deck Star Ferry move independently of the skyline.
+// Its waterline is the bottom row. Reflections sample each deck in reverse order.
+window.harbourFerry = function harbourFerry(tone, mosaic) {
+  const boat=document.createElement('canvas');
+  boat.width=96;boat.height=42;
+  const c=boat.getContext('2d');
+  const paint=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+  const hull='#071826', jade='#388779', cream='#d6e4ca';
+  const lights=['#ffca6d','#fff2bf','#e7a851','#1a4754','#ffd382'];
+  // Black waterline, green hull and white timber trim.
+  for(let j=0;j<8;j++)paint(5+j*2,34+j,86-j*4,1,j===2?jade:hull);
+  paint(11,22,74,13,jade);
+  for(const y of [21,28,34])paint(9,y,78,y===34?1:2,cream);
+  for(let i=0;i<15;i++){
+    const x=11+i*5;
+    paint(x,23,4,5,hull);paint(x,30,4,4,hull);
+    paint(x,23,3,4,lights[(i*2+(i>>2))%5]);
+    paint(x,30,3,3,lights[(i+(i>>1)+1)%5]);
+  }
+  // Cabins at both ends, funnel and navigation lights.
+  for(const x of [13,71]){
+    paint(x,16,12,5,cream);paint(x-1,15,14,1,hull);
+    paint(x+2,17,8,3,'#1d4752');paint(x+7,17,3,3,'#ffda87');
+  }
+  paint(33,18,26,3,hull);paint(43,12,9,7,hull);paint(44,15,7,2,jade);
+  paint(46,15,3,2,cream);paint(47,14,1,4,cream);
+  paint(58,6,1,15,hull);paint(53,11,11,1,'#8ca5a0');
+  for(const [x,y,col] of [[58,6,'#f5ffff'],[10,23,'#ff7a4e'],[85,23,'#6afff2']]){
+    c.shadowColor=col;c.shadowBlur=4;paint(x-1,y-1,3,2,col);c.shadowBlur=0;
+  }
+  if(tone==='Lagoon' && !mosaic)return boat;
+  const result=boat.cloneNode();
+  const out=result.getContext('2d');
+  out.filter=tone==='Silver'?'saturate(.08) contrast(1.14)':'none';
+  out.drawImage(boat,0,0);
+  if(tone==='Violet')violetHarbour(out);
+  if(mosaic){
+    out.filter='none';
+    for(let i=2;i<96;i+=3)out.clearRect(i,0,1,42);
+    for(let j=2;j<42;j+=3)out.clearRect(0,j,96,1);
+  }
+  return result;
+};

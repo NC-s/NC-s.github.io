@@ -2,13 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="language.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
-<title>Colour Index · NC-s</title>
-<meta name="description" content="Compare 50 shades across five palettes, check text contrast and copy CSS variables.">
+<title>Palette Studio · NC-s</title>
+<meta name="description" content="Explore 200 shades, check contrast and export a palette as CSS, Tailwind CSS or JSON.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Colour Index · NC-s">
-<meta property="og:description" content="Compare 50 shades across five palettes, check text contrast and copy CSS variables.">
+<meta property="og:title" content="Palette Studio · NC-s">
+<meta property="og:description" content="Explore 200 shades, check contrast and export a palette as CSS, Tailwind CSS or JSON.">
 <meta property="og:url" content="https://nc-s.github.io/colour.html">
 <meta property="og:image" content="https://nc-s.github.io/covers/share-colour.png">
 <meta property="og:image:type" content="image/png">
@@ -16,8 +17,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Five overlapping swatches from Paper to Indigo.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Colour Index · NC-s">
-<meta name="twitter:description" content="Compare 50 shades across five palettes, check text contrast and copy CSS variables.">
+<meta name="twitter:title" content="Palette Studio · NC-s">
+<meta name="twitter:description" content="Explore 200 shades, check contrast and export a palette as CSS, Tailwind CSS or JSON.">
 <meta name="twitter:image" content="https://nc-s.github.io/covers/share-colour.png">
 <meta name="twitter:image:alt" content="Five overlapping swatches from Paper to Indigo.">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -107,21 +108,84 @@ textarea{width:100%;margin-top:14px;font:14px var(--mono)}
 @media(max-width:365px){h1{font-size:24px}.actions{gap:8px}#export{padding:0 10px}#export svg{display:none}}
 @media(prefers-reduced-motion:no-preference){.field{transition:background-color .18s;background:var(--paint)}}
 @media(prefers-reduced-motion:reduce){#notice{transition:none}}
+header{padding-block:clamp(19px,2.7vh,37px)}
+#lang{border:1px solid #deded9;border-radius:6px;font-size:13px;line-height:30px;min-width:44px}
+#lang:hover,#save:hover{background:#f3f2ee}
+.selector,#collections,#collections button,#collections i,#formats,#scope,#send,#send button{display:flex;align-items:center}
+.selector{padding:0 var(--space) 19px;justify-content:space-between;gap:12px;color:var(--meta)}
+#collections{gap:7px;flex-wrap:wrap}
+#collections button{font-size:14px;letter-spacing:-.02em;border:1px solid #deded8;border-radius:10px;min-height:40px;padding:0 16px;gap:11px}
+#collections button:hover{background:#faf9f6}
+#collections button[aria-pressed=true]{background:#f4f3ef;border-color:#353532;color:var(--ink);font-weight:600}
+#collections i{padding-left:4px}
+#collections i b{width:15px;height:15px;margin-left:-5px;border:1px solid white;border-radius:50%}
+#summary{font:12px var(--mono);letter-spacing:-.03em}
+#collections button:focus-visible{outline-offset:1px}
+html[lang=zh-Hant] h1,html[lang=zh-Hant] h2{letter-spacing:.015em}
+html[lang=zh-Hant] h2{font-size:17.7cqi;margin-bottom:4cqi}
+html[lang=zh-Hant] .role{font-size:clamp(11px,4.5cqi,15px);padding:.24em .68em}
+html[lang=zh-Hant] .row .role{letter-spacing:.08em}
+#sheet{width:min(94vw,478px);padding:24px;box-shadow:0 12px 66px #17172b24;color:var(--ink)}
+dialog::backdrop{background:#10101c50;backdrop-filter:blur(4px)}
+#sheet-name{font:500 26px/1.1 var(--sans);letter-spacing:-.04em;margin:0}
+#sheet #exit{border:none;padding:8px;display:grid;place-items:center;background:#f5f5f1}
+#scope{justify-content:space-between;margin:25px 0 18px;gap:10px;font-size:14px}
+#set{font:inherit;min-width:58%;color:inherit;border:1px solid #dadbd5;background:white;padding:8px;border-radius:8px}
+#formats{padding:4px;background:#f4f4f1;border-radius:10px}
+#formats button{flex:1;border:0;font:500 14px/1.1 var(--sans);padding:10px 0;border-radius:7px}
+#formats [aria-pressed=true]{background:white;box-shadow:0 1px 5px #14152020}
+#sheet textarea{resize:vertical;border:1px solid #deded8;background:#fbfbf9;color:#303559;padding:14px;line-height:1.5;border-radius:9px;display:block;max-height:39svh}
+#send{gap:12px;justify-content:flex-end;margin-top:19px}
+#send button{gap:7px;padding:11px 19px;font-size:14px;border-color:#d3d3cd}
+#send #copy-all{background:#191915;border-color:#191915;color:white}
+#send #copy-all:hover{background:#3a4fd1}
+#send #copy-all:focus-visible{outline-color:var(--ink)}
+@media(max-width:840px){#summary{display:none}}
+@media(max-width:640px){
+ #collections{width:100%;gap:5px;flex-wrap:nowrap}
+ #collections button{padding:6px 0;min-height:52px;flex:1;flex-direction:column;gap:4px;font-size:13px}
+ .selector{padding-bottom:10px}
+ header{gap:18px;align-items:stretch;display:grid;grid-template-columns:1fr 1fr;position:relative}
+ header>div.brand{display:contents}
+ header .brand a{grid-column:1;align-self:center;border:0}
+ h1{grid-column:1;grid-row:2;font-size:clamp(21px,5.9vw,33px);align-self:center;white-space:nowrap}
+ .actions{grid-column:2;grid-row:2;justify-content:flex-end;gap:11px}
+ #lang{position:absolute;top:16px;right:var(--space)}
+ #sheet{padding:19px}
+ .contrast{margin-top:3.5cqi}
+}
+@media(max-width:385px){#export svg{display:none}header{gap:16px 3px}.actions{gap:9px}#sheet{padding:16px}#send button{padding:10px 12px}.band{height:37px}}
+@media(min-width:1121px){.field{height:clamp(max(292px,108cqi),calc(55svh - 96px),535px)}.band{height:clamp(max(29px,10.5cqi),calc(4.5svh - 7px),54px)}}
+@media(min-width:1121px) and (max-width:1180px){.contrast{font-size:10px}.contrast small{font-size:8px}}
+
 </style>
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><symbol id="duplicate" viewBox="0 0 20 20"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M12.5 4V3.5A1.5 1.5 0 0 0 11 2H4a2 2 0 0 0-2 2v7A1.5 1.5 0 0 0 3.5 12.5H4"/></symbol></svg>
 <header>
- <div><a href="./index.html#lab">NC-s / Lab</a><h1>Colour Index</h1></div>
- <div class="actions"><button id="reset" disabled>Reset</button><button id="export" title="Copy all 50 shades and the five selected role tokens"><svg aria-hidden="true"><use href="#duplicate"/></svg>Copy CSS</button></div>
+ <div class="brand"><a href="./index.html#lab">NC-s / Lab</a><h1>Palette Studio</h1></div>
+ <div class="actions">
+   <button id="lang" lang="zh-Hant">繁中</button>
+   <button id="reset" disabled>Reset</button>
+   <button id="export" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 14v3h14v-3M10 2v10m-4-4 4 4 4-4"/></svg><span>Export</span></button>
+ </div>
 </header>
 <main>
+ <div class="selector"><div id="collections" role="group" aria-label="Collections"></div><span id="summary"></span></div>
  <nav aria-label="Jump to colour"></nav>
  <div class="track"></div>
 </main>
-<footer><p>Pick a shade to update its card. Select a value to copy it.</p><p>Contrast against white and black · AA 4.5 · AAA 7 · L for large text</p></footer>
+<footer><p></p><p></p></footer>
 <div id="notice" role="status"></div>
-<dialog aria-labelledby="copy-help"><div class="row"><strong id="copy-help">Copy selected text</strong><button onclick="this.closest('dialog').close()">Close</button></div><textarea readonly rows="7" aria-label="Text to copy"></textarea></dialog>
+<dialog id="manual" aria-labelledby="copy-help"><div class="row"><strong id="copy-help">Copy selected text</strong><button onclick="this.closest('dialog').close()">Close</button></div><textarea readonly rows="7" aria-label="Text to copy"></textarea></dialog>
+<dialog id="sheet" aria-labelledby="sheet-name">
+ <div class="row"><h3 id="sheet-name">Export palette</h3><button id="exit" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 3 10 10M3 13 13 3"/></svg></button></div>
+ <div id="scope"><label for="set">Collection</label><select id="set"><option value="group"></option><option value="all"></option></select></div>
+ <div id="formats" role="group" aria-label="Format"><button data-format="css" aria-pressed="true">CSS</button><button data-format="tailwind" aria-pressed="false">Tailwind v4</button><button data-format="json" aria-pressed="false">JSON</button></div>
+ <textarea id="output" rows="10" aria-label="Preview" readonly spellcheck="false"></textarea>
+ <div id="send"><button id="save">Download</button><button id="copy-all"><svg aria-hidden="true"><use href="#duplicate"/></svg><span>Copy CSS</span></button></div>
+</dialog>
+
 <script>
 'use strict';
 const scales = [
@@ -129,8 +193,24 @@ const scales = [
  ['Stone','Surface',200,'FBF6ED EFEBE2 DAD6CD C1BDB5 A5A199 89867E 6F6B63 56524B 3D3A33 27241D'],
  ['Slate','Muted',600,'F3F7FE E7EBF3 D3D8E0 B9BEC6 9DA2A9 82868E 6B6F76 4E5359 373B41 21242A'],
  ['Graphite','Ink',900,'F8F7F4 ECEBE8 D9D7D4 BFBDBB A3A19F 878683 6D6C69 535250 3B3A38 1F1E1C'],
- ['Indigo','Primary',600,'F4F7FF E4EBFE C9D6FE A5BBFF 7E9AFF 5B78FA 3A4FD1 3245AC 202E84 10175F']
+ ['Indigo','Primary',600,'F4F7FF E4EBFE C9D6FE A5BBFF 7E9AFF 5B78FA 3A4FD1 3245AC 202E84 10175F'],
+ ['Lagoon', 'Water', 400, 'EFFCFB D6F8F5 AAEFE9 6DE0D9 2BC9C5 12AFAE 088D90 0E7077 125860 12434B'],
+ ['Marine', 'Ocean', 700, 'F1F7FF E3EFFF C1DDFF 94C4FA 5B9FE7 347CD4 205DB4 1B478E 18376F 142B52'],
+ ['Sky', 'Info', 300, 'F0F9FF E0F3FF C0E9FE 7AD4FC 36BCF9 149FDF 087EB9 046394 0E5175 0E3851'],
+ ['Jade', 'Success', 600, 'ECFDF4 D1FAE5 A7F3D0 6DE8B8 36D39D 12B982 098661 047159 065844 043F31'],
+ ['Reed', 'Leaf', 500, 'F7FAEF EFF4D9 DEEAB6 C5D98D A5C167 84A446 678337 4F662D 3F5125 313D1E'],
+ ['Clay', 'Earth', 700, 'FDF7F3 F9E9DD F3D5C0 E9B597 DD9370 C56C48 A14B31 843923 6C2F1E 512217'],
+ ['Dune', 'Sand', 200, 'FDFAF5 F6EFE3 EAD9BE DCC39C C5A274 AE8255 90673E 745133 5C412D 413024'],
+ ['Honey', 'Highlight', 300, 'FFFCE7 FFF5BD FFEB88 FFDC50 FFC727 EEAB0D C38103 995A07 75420D 593311'],
+ ['Amber', 'Warning', 500, 'FFF7ED FFEBD1 FFD7A2 FFBC69 FF983B F87717 DD550B B63E0B 8D310E 6F2910'],
+ ['Ember', 'Danger', 600, 'FFF3F1 FFE3DF FFCAC4 FFA49A FF7969 F04A3D CA2E27 A6251E 872320 5D1D19'],
+ ['Cherry', 'Rose', 700, 'FFF0F3 FFDEE6 FFC3CE FF98AE FC6585 ED355C D51647 A70D39 860D32 5D0C27'],
+ ['Blush', 'Tint', 200, 'FFF4F7 FDE9EE FAD0DC F6B1C7 EA88A9 D7658C B9466F 953252 772843 5C2033'],
+ ['Orchid', 'Accent', 500, 'FEF4FF FBE5FF F7CBFE F0A8FC E375F5 C946DE AD2ABC 892193 711C77 56165A'],
+ ['Iris', 'Focus', 400, 'F8F5FF F0EAFF E3D8FF CCB7FC B49AFF 946DF1 7948DC 602FC0 4D2899 3A2272'],
+ ['Plum', 'Shadow', 900, 'FAF5FC F3EAF6 E7D6ED D6B9DF BE9BC9 A67AB1 895C93 6C4675 53395D 35233F']
 ];
+const chinese=[['紙白', '畫布'], ['石灰', '表面'], ['板岩', '次要'], ['石墨', '文字'], ['靛藍', '主色'], ['淺灣', '水色'], ['深海', '海藍'], ['晴空', '資訊'], ['翡翠', '成功'], ['蘆葦', '葉色'], ['陶土', '土色'], ['沙丘', '沙色'], ['蜂蜜', '強調'], ['琥珀', '警示'], ['餘燼', '危險'], ['櫻桃', '玫紅'], ['胭脂', '淡彩'], ['蘭花', '點綴'], ['鳶尾', '焦點'], ['紫梅', '陰影']]
 const weights = [50,100,200,300,400,500,600,700,800,900];
 function colour(code) {
  const rgb = code.match(/../g).map(c=>parseInt(c,16));
@@ -150,68 +230,178 @@ function colour(code) {
 function grade(ratio) {
  return ratio>=7 ? 'AAA' : ratio>=4.5 ? 'AA' : ratio>=3 ? 'AA L' : 'Fail';
 }
-function comparison(name,ratio) {
+const $ = s => document.querySelector(s);
+let zh = false;
+const preference = new URLSearchParams(location.search).get('lang');
+try { zh = localStorage.getItem('language') === 'zh' } catch {}
+if (preference === 'zh-Hant' || preference === 'en') zh = preference === 'zh-Hant';
+const tx = (en,cn) => zh ? cn : en;
+const sets = [['Core','基礎'],['Coast','海岸'],['Earth','大地'],['Bloom','花卉']];
+const groupFromURL=()=>Math.max(0,sets.findIndex(([name])=>name.toLowerCase()===location.hash.slice(1)));
+let page = groupFromURL(), format = 'css';
+window.addEventListener('hashchange',()=>{page=groupFromURL();renderCards()});
+const track = $('.track'), nav = $('nav'), reset = $('#reset'), notice = $('#notice'), sheet = $('#sheet');
+const cards = scales.map(([name,role,base,codes],i) => ({
+ i, name, key:name.toLowerCase(), role:role.toLowerCase(), base, colours:codes.split(' ').map(colour), weight:base
+}));
+const visible = () => cards.slice(page*5,page*5+5);
+function comparison(white,ratio) {
+ const name=white?tx('White','白色'):tx('Black','黑色');
  const score=ratio.toFixed(1), mark=grade(ratio);
- const style=name==='White'?'--test:#fff;--label:#161614':'--test:#000;--label:#fff';
- return '<div style="'+style+'"><span class="sr">'+name+' contrast </span><b aria-hidden="true">Aa</b>'+score+' <small>'+mark+'</small></div>';
+ const style=white?'--test:#fff;--label:#161614':'--test:#000;--label:#fff';
+ return '<div style="'+style+'"><span class="sr">'+name+tx(' contrast ','對比度 ')+'</span><b aria-hidden="true">Aa</b>'+score+' <small>'+(mark==='Fail'?tx(mark,'未達'):mark)+'</small></div>';
 }
-const track=document.querySelector('.track'), nav=document.querySelector('nav');
-const reset=document.querySelector('#reset'), notice=document.querySelector('#notice');
-const cards=scales.map(([name,role,base,codes],i)=>{
- const key=name.toLowerCase(), colours=codes.split(' ').map(colour);
- const root=document.createElement('article');
- root.setAttribute('aria-labelledby',key);
- root.innerHTML='<div class="field"><div class="row"><span>0'+(i+1)+'/05</span><span class="role">'+role.toUpperCase()+'</span></div>'+
- '<h2 id="'+key+'">'+name+'</h2><button class="token"><span></span><svg aria-hidden="true"><use href="#duplicate"/></svg></button>'+
- '<div class="spec">'+['HEX','RGB','OKLCH'].map(type=>'<button class="copy">'+type+'<span></span></button>').join('')+'</div>'+
- '<div class="contrast"></div></div><fieldset><legend class="sr">'+name+' shade</legend>'+
- colours.map(({hex,text},j)=>'<label><input type="radio" name="'+key+'" value="'+weights[j]+'"><span class="band" style="--bg:'+hex+';--fg:'+text+'">'+weights[j]+'<span>'+hex+'</span></span></label>').join('')+'</fieldset>';
- track.append(root);
- const card={root,key,role:role.toLowerCase(),base,colours,radios:[...root.querySelectorAll('input')]};
- const jump=document.createElement('button');
- jump.textContent=name;
- jump.style.setProperty('--sample',colours[weights.indexOf(base)].hex);
- jump.onclick=()=>{track.scrollTo({left:root.offsetLeft-track.firstElementChild.offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})};
- nav.append(jump);
- card.radios.forEach((radio,index)=>radio.onchange=()=>select(card,index));
- return card;
-});
-function select(card,index) {
- const {root,key,colours,radios}=card;
- card.weight=weights[index];
- card.token='--'+key+'-'+card.weight;
- radios[index].checked=true;
- const c=colours[index];
- root.style.setProperty('--paint',c.hex);
- root.style.setProperty('--text',c.text);
- const token=root.querySelector('.token');
- token.querySelector('span').textContent=card.token;
- token.setAttribute('aria-label','Copy variable reference var('+card.token+')');
- token.onclick=()=>copy('var('+card.token+')');
- root.querySelectorAll('.copy').forEach((button,i)=>{
-  const value=[c.hex,c.rgb,c.oklch][i];
-  const formatted=[value,'rgb('+value+')','oklch('+value+')'][i];
-  button.setAttribute('aria-label','Copy '+key+' '+formatted);
-  button.querySelector('span').textContent=value;
-  button.onclick=()=>copy(formatted);
+function render() {
+ document.documentElement.lang=zh?'zh-Hant':'en';
+ document.title=tx('Palette Studio','調色工房')+' · NC-s';
+ $('h1').textContent=tx('Palette Studio','調色工房');
+ $('.brand a').textContent=tx('NC-s / Lab','NC-s / 實驗室');
+ $('#lang').textContent=tx('繁中','EN');
+ $('#lang').lang=tx('zh-Hant','en');
+ $('#lang').setAttribute('aria-label',tx('切換到繁體中文','Switch to English'));
+ $('#summary').textContent=tx('20 palettes  /  200 shades','20 組色卡  /  200 個色階');
+ $('#export span').textContent=tx('Export','匯出');
+ reset.textContent=tx('Reset','重設');
+ reset.title=tx('Reset all palettes','重設所有色卡');
+ $('#copy-help').textContent=tx('Copy selected text','複製所選文字');
+ $('#manual button').textContent=tx('Close','關閉');
+ $('#manual textarea').setAttribute('aria-label',tx('Text to copy','要複製的文字'));
+ $('#sheet-name').textContent=tx('Export palette','匯出色卡');
+ $('#exit').setAttribute('aria-label',tx('Close','關閉'));
+ $('#scope label').textContent=tx('Collection','色卡組合');
+ $('#save').textContent=tx('Download','下載');
+ $('#output').setAttribute('aria-label',tx('Preview','預覽'));
+ $('#formats').setAttribute('aria-label',tx('Format','格式'));
+ $('#collections').setAttribute('aria-label',tx('Collections','色卡組合'));
+ nav.setAttribute('aria-label',tx('Jump to colour','跳至顏色'));
+ $('footer p').textContent=tx('Pick a shade to update its card. Select a value to copy it.','選取色階以更新色卡，按數值即可複製。');
+ $('footer p:last-child').textContent=tx('Contrast against white and black · AA 4.5 · AAA 7 · L for large text','黑白底文字對比度 · AA 4.5 · AAA 7 · L 代表大字');
+ $('#collections').replaceChildren();
+ sets.forEach((pair,i)=>{
+  const b=document.createElement('button');
+  const samples=cards.slice(i*5,i*5+5).map(card=>'<b style="background:'+card.colours[weights.indexOf(card.base)].hex+'"></b>').join('');
+  b.innerHTML='<i aria-hidden="true">'+samples+'</i>'+tx(...pair);
+  b.onclick=()=>{
+   page=i;renderCards();
+   try{history.replaceState(null,'','#'+pair[0].toLowerCase())}catch{}
+  };
+  $('#collections').append(b);
  });
- root.querySelector('.contrast').innerHTML=comparison('White',c.white)+comparison('Black',c.black);
- reset.disabled=cards.every(item=>item.base===item.weight);
+ renderCards();
 }
-function restore(){cards.forEach(card=>select(card,weights.indexOf(card.base)))}
-reset.onclick=restore;
-restore();
-function css() {
- const shades=cards.flatMap(({key,colours})=>colours.map(({hex},i)=>'  --'+key+'-'+weights[i]+': '+hex+';'));
- const roles=cards.map(({role,token})=>'  --'+role+': var('+token+');');
- return [':root {',...shades,'',...roles,'}'].join('\n');
+function renderCards(){
+ [...$('#collections').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===page));
+ track.replaceChildren();
+ nav.replaceChildren();
+ visible().forEach(card=>{
+  const {key,i,colours}=card;
+  const name=tx(card.name,chinese[i][0]), role=tx(card.role.toUpperCase(),chinese[i][1]);
+  const root=document.createElement('article');
+  root.setAttribute('aria-labelledby',key);
+  root.innerHTML='<div class="field"><div class="row"><span>'+String(i+1).padStart(2,'0')+'/20</span><span class="role">'+role+'</span></div>'+
+   '<h2 id="'+key+'">'+name+'</h2><button class="token"><span></span><svg aria-hidden="true"><use href="#duplicate"/></svg></button>'+
+   '<div class="spec">'+['HEX','RGB','OKLCH'].map(type=>'<button class="copy">'+type+'<span></span></button>').join('')+'</div>'+
+   '<div class="contrast"></div></div><fieldset><legend class="sr">'+name+tx(' shade','色階')+'</legend>'+
+   colours.map(({hex,text},j)=>'<label><input type="radio" name="'+key+'" value="'+weights[j]+'"><span class="band" style="--bg:'+hex+';--fg:'+text+'">'+weights[j]+'<span>'+hex+'</span></span></label>').join('')+'</fieldset>';
+  track.append(root);
+  const jump=document.createElement('button');
+  jump.textContent=name;
+  jump.onclick=()=>track.scrollTo({left:root.offsetLeft-track.firstElementChild.offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  nav.append(jump);
+  const radios=[...root.querySelectorAll('input')];
+  function select(index) {
+   card.weight=weights[index];
+   const token='--'+key+'-'+card.weight;
+   radios[index].checked=true;
+   const c=colours[index];
+   root.style.setProperty('--paint',c.hex);
+   root.style.setProperty('--text',c.text);
+   jump.style.setProperty('--sample',c.hex);
+   const ref=root.querySelector('.token');
+   ref.querySelector('span').textContent=token;
+   ref.setAttribute('aria-label',tx('Copy variable reference ','複製變數參照 ')+'var('+token+')');
+   ref.onclick=()=>copy('var('+token+')');
+   root.querySelectorAll('.copy').forEach((button,i)=>{
+    const value=[c.hex,c.rgb,c.oklch][i];
+    const formatted=[value,'rgb('+value+')','oklch('+value+')'][i];
+    button.setAttribute('aria-label',tx('Copy ','複製 ')+name+' '+formatted);
+    button.querySelector('span').textContent=value;
+    button.onclick=()=>copy(formatted);
+   });
+   root.querySelector('.contrast').innerHTML=comparison(true,c.white)+comparison(false,c.black);
+   reset.disabled=cards.every(item=>item.base===item.weight);
+  }
+  radios.forEach((radio,index)=>radio.onchange=()=>select(index));
+  select(weights.indexOf(card.weight));
+ });
+ track.scrollLeft=0;
 }
-document.querySelector('#export').onclick=()=>copy(css(),'Copied 50 shades and 5 roles');
+$('#lang').onclick=()=>{
+ zh=!zh;
+ try {localStorage.setItem('language',zh?'zh':'en')} catch {}
+ const url=new URL(location.href);
+ url.searchParams.set('lang',zh?'zh-Hant':'en');
+ history.replaceState(null,'',url);
+ const left=track.scrollLeft;
+ render();
+ track.scrollLeft=left;
+};
+reset.onclick=()=>{cards.forEach(card=>card.weight=card.base);renderCards()};
+render();
+
+function serialise(){
+ const items=$('#set').value==='all'?cards:visible();
+ if(format==='json'){
+  const palettes={}, roles={};
+  for(const card of items){
+   palettes[card.key]=Object.fromEntries(card.colours.map((c,j)=>[weights[j],c.hex]));
+   roles[card.role]=card.colours[weights.indexOf(card.weight)].hex;
+  }
+  return JSON.stringify({palettes,roles},null,2);
+ }
+ const tailwind=format==='tailwind', prefix=tailwind?'--color-':'--';
+ const shades=items.flatMap(({key,colours})=>colours.map(({hex},i)=>'  '+prefix+key+'-'+weights[i]+': '+hex+';'));
+ const roles=items.map(({role,key,weight})=>'  '+prefix+role+': var('+prefix+key+'-'+weight+');');
+ return [tailwind?'@theme {':':root {',...shades,'',...roles,'}'].join('\n');
+}
+function preview(){
+ const output=$('#output');
+ output.value=serialise();
+ output.scrollTop=0;
+ for(const b of document.querySelectorAll('[data-format]')) b.setAttribute('aria-pressed',b.dataset.format===format);
+ $('#copy-all span').textContent=tx('Copy ','複製 ')+(format==='json'?'JSON':'CSS');
+}
+$('#export').onclick=()=>{
+ $('#set option[value=group]').textContent=tx(...sets[page])+tx(' · 50 shades',' · 50 個色階');
+ $('#set option[value=all]').textContent=tx('All · 200 shades','全部 · 200 個色階');
+ preview();
+ sheet.showModal();
+};
+$('#exit').onclick=()=>sheet.close();
+$('#set').onchange=preview;
+for(const b of document.querySelectorAll('[data-format]')) b.onclick=()=>{format=b.dataset.format;preview()};
+$('#copy-all').onclick=()=>{
+ const n=$('#set').value==='all'?20:5;
+ const body=serialise();
+ sheet.close();
+ copy(body,tx('Copied '+n*10+' shades and '+n+' roles','已複製 '+n*10+' 個色階及 '+n+' 個用途色'));
+};
+$('#save').onclick=()=>{
+ const json=format==='json';
+ const url=URL.createObjectURL(new Blob([serialise()+'\n'],{type:json?'application/json':'text/css'}));
+ const a=document.createElement('a');
+ a.href=url;
+ a.download='palette-'+($('#set').value==='all'?'all':sets[page][0].toLowerCase())+(format==='tailwind'?'.tailwind':'')+(json?'.json':'.css');
+ document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),5000);
+};
+
 let noticeTimer;
-async function copy(text,message='Copied '+text){
+async function copy(text,message=tx('Copied ','已複製 ')+text){
  try{ await navigator.clipboard.writeText(text) }
  catch{
-  const dialog=document.querySelector('dialog'), field=dialog.querySelector('textarea');
+  const dialog=$('#manual'), field=dialog.querySelector('textarea');
+  if(sheet.open)sheet.close();
   field.value=text;
   dialog.showModal();
   field.focus();

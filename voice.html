@@ -117,6 +117,7 @@ form button:disabled{background:#203b42;color:#7fa39f;cursor:default}
 @media(max-width:410px){.chat{padding:0 14px}.prompt svg,.tabs svg{display:none}.prompt{justify-content:center}.tabs button{font-size:13px}.brand{gap:8px}.switches{gap:10px}.speak{padding:0 9px}}
 @media(max-width:345px){.switches .quiet span{display:none}.tabs button svg{display:none}}
 </style>
+<script src="language.js"></script>
 </head>
 <body>
 <svg aria-hidden="true" style="display:none"><symbol id="cat" viewBox="0 0 32 32"><path fill="#78f6cf" d="M2 4h4v3h4v3h12V7h4V4h4v21h-4v3H6v-3H2Z"/><path fill="#071016" d="M7 14h4v6H7zm14 0h4v6h-4zM14 20h4v3h-4z"/></symbol></svg>
@@ -361,25 +362,29 @@ function branches(){
   stack:{match:/tech|stack|toolkit|mobile|developer tools|development|programming|language|desktop|database|sql|react|typescript|laravel|前端|後端|手機|程式|技術|工具|開發工具/i,q:tr('What’s in the toolkit?','平時用哪些技術？'),
    a:tr('NC-s builds mobile interfaces with React Native and Expo. On the server side, the toolkit includes Node.js, Laravel, PostgreSQL and SQL Server.','NC-s 用 React Native 和 Expo 開發手機介面，後端則會用到 Node.js、Laravel、PostgreSQL 和 SQL Server。'),next:['cloud','owner','how']},
   owner:{match:/nc[ -]?s|built you|made you|creator|analyst|career|job|engineer|開發者|作者|工作|誰做/i,q:tr('Who is NC-s?','NC-s 是誰？'),
-   a:tr('NC-s is an Analyst Programmer in Hong Kong who builds applications for phones and desktops, from the interface to the APIs and databases behind it.','NC-s 是香港的程式分析員，開發手機及桌面應用程式，工作涵蓋介面、後端 API 和資料庫。'),next:['stack','cloud','demo'],url:'index.html#about',label:tr('About NC-s','關於 NC-s')},
+   a:tr('NC-s is an Analyst Programmer in Hong Kong who builds applications for phones and desktops, from the interface to the APIs and databases behind it.','NC-s 是香港的系統分析程式員，開發手機及桌面應用程式，工作涵蓋介面、後端 API 和資料庫。'),next:['stack','cloud','demo'],url:'index.html#about',label:tr('About NC-s','關於 NC-s')},
   voice:{match:/voice|talk|speak|audio|sound|listen|read aloud|語音|聲音|說話|朗讀|聽|發聲/i,q:tr('Can you speak?','可以聽聽你的聲音嗎？'),
    a:tr('Tap Read reply to hear me through an installed voice. If you see Silent preview, your browser hasn’t offered a local voice for this language.','按「朗讀回覆」可試聽裝置語音。如果只看到「無聲預覽」，表示瀏覽器未提供這種語言的本機語音。'),next:['how','cat','demo']},
   how:{match:/how.*work|built|made|model|\bai\b|bot|llm|privacy|data|規則|運作|怎麼做|如何做|隱私|模型|人工智能/i,q:tr('How do you work?','你怎樣運作？'),
    a:tr('I look for keywords and choose a hand-written reply. No language model is running here. A canvas draws my face, and a little timer moves my mouth as I speak.','我會找出關鍵字，選擇預先寫好的回答，沒有使用語言模型。Canvas 負責繪畫我的表情，朗讀時用計時器控制嘴形。'),next:['voice','cat','owner']},
   rain:{match:/rain|weather|hong kong|harbou?r|skyline|city|天氣|下雨|雨|維港|香港|夜景/i,q:tr('Take me to the harbour','帶我去維港'),
    a:tr('My favourite view is the Hong Kong skyline in the rain. Open the rain scene and turn on the sound for a little company while you work.','我最喜歡雨中的香港夜景。打開維港雨景，再開啟雨聲，讓它陪你工作吧。'),next:['colour','motion','cat'],url:'rain.html',label:tr('Visit the harbour','打開維港雨景')},
+  shader:{match:/webgl|shader|fluid|光影|著色器|流體/i,q:tr('Show me Shader Lab','看看光影實驗室'),
+   a:tr('Drag across the light in Shader Lab. You can change the colours and save a still when you like the movement.','打開光影實驗室，拖曳光帶、切換配色，遇上喜歡的一幀就可以儲存。'),next:['pixel','motion','rain'],url:'shader.html',label:tr('Open Shader Lab','打開光影實驗室')},
+  pixel:{match:/pixel studio|pixel art|dither|像素工房|抖色|像素畫/i,q:tr('Can I make pixel art?','可以做像素畫嗎？'),
+   a:tr('Try the lighthouse in Pixel Studio. Change the palette, then save a looping GIF or try a photo from your device.','在像素工房用燈塔範例試試不同配色，匯出循環 GIF，亦可載入自己裝置上的相片。'),next:['shader','colour','type'],url:'pixel.html',label:tr('Open Pixel Studio','打開像素工房')},
   colour:{match:/colou?r|palette|swatch|hex|色|配搭/i,q:tr('Show me colours','看看色卡'),
-   a:tr('I’d start with the colour cards. Try pairing a bright accent like my mint ears with a dark background like the harbour.','試試看色卡吧。挑一種像我耳朵的薄荷綠，搭配維港那樣的深藍色背景。'),next:['motion','type','material'],url:'colour.html',label:tr('Explore colour cards','瀏覽色卡')},
+   a:tr('I’d start with the colour cards. Try pairing a bright accent like my mint ears with a dark background like the harbour.','試試看色卡吧。挑一種像我耳朵的薄荷綠，搭配維港那樣的深藍色背景。'),next:['motion','type','material'],url:'colour.html',label:tr('Open Palette Studio','瀏覽色卡')},
   motion:{match:/motion|animat|interaction|button|動畫|動效|互動|按鈕/i,q:tr('Show me motion','看看互動動效'),
    a:tr('Try the motion demos. Watch what happens just after you let go of a control. A tiny bounce can make it feel like a real switch.','試試互動動效。留意放開按鈕的瞬間，輕輕回彈一下，就有了實體開關的手感。'),next:['rain','colour','type'],url:'motion.html',label:tr('Try the interactions','試玩互動動效')},
-  material:{match:/material|focus|timer|介面|材質|專注|計時/i,q:tr('Try a focus timer','試試專注計時器'),
-   a:tr('In Material Studies you can switch between four styles on the same timer. Try changing the style while counting down.','在介面材質實驗裡，同一個計時器有四種風格。試試在倒數時切換外觀。'),next:['motion','type','rain'],url:'material.html',label:tr('Open Material Studies','打開介面材質實驗')},
+  material:{match:/design dna|material|focus|timer|設計基因|介面|材質|專注|計時/i,q:tr('Try a focus timer','試試專注計時器'),
+   a:tr('In Design DNA you can compare six styles on the same timer. Try changing the style while counting down.','在設計基因裡，同一個計時器有六種風格。試試在倒數時切換外觀。'),next:['motion','type','rain'],url:'material.html',label:tr('Open Design DNA','打開設計基因實驗')},
   type:{match:/font|type|typo|letter|字體|文字|排版/i,q:tr('What about type?','有字體實驗嗎？'),
    a:tr('Try Dot Foundry. Turn a line of text into a field of moving dots, then save your favourite frame as a poster.','試試點陣字工房。把一行字變成動態點陣，再選最喜歡的一刻存成海報。'),next:['motion','colour','rain'],url:'type.html',label:tr('Explore type','瀏覽字體實驗')},
   cat:{match:/miso|cat|about yourself|介紹一下你自己|who are you|name|meow|pet|mood|happy|sleep|你的名字|你是誰|貓|喵|表情|開心|睡/i,q:tr('Tell me about yourself','介紹一下你自己'),
    a:tr('I’m a rooftop cat with a charging pad and a very long tail. Tap me for a wink, or try Sleepy to see what happens after the last ferry.','我是天台上的像素貓，有個充電座和一條長長的尾巴。點我一下，我會眨眨眼。試試「想睡」，看看尾班船開走後的我。'),next:['how','voice','rain']},
   demo:{match:/suggest|demo|help|show|lab|project|portfolio|recommend|what can|作品|幫|示範|推介|推薦|實驗|做什麼|做咩/i,q:tr('Pick a demo for me','推薦一個作品'),
-   a:tr('Start with the rain scene for a quiet minute over the harbour. If you’re building an interface, I’d go for the colour cards or the motion demos.','想放鬆一下，我推薦維港雨景。正在設計介面的話，試試色卡或互動動效吧。'),next:['rain','colour','motion'],url:'rain.html',label:tr('Open the rain scene','打開維港雨景')},
+   a:tr('Start with the rain scene for a quiet minute over the harbour. If you’re building an interface, I’d go for the colour cards or the motion demos.','想放鬆一下，我推薦維港雨景。正在設計介面的話，試試色卡或互動動效吧。'),next:['rain','shader','pixel'],url:'rain.html',label:tr('Open the rain scene','打開維港雨景')},
   hello:{match:/\b(hi|hello|hey|thanks|thank you|bye)\b|嗨|哈囉|你好|多謝|謝謝|再見/i,a:tr('Meow! There’s room on my rooftop. Want to hear about the person who made this lab?','喵！天台還有空位。想聽聽實驗室作者的故事嗎？'),next:['owner','cat','demo']},
   unknown:{a:tr('That’s outside my little rulebook. I can explain how my voice works, introduce NC-s or point you to a demo.','我的小手冊裡沒有這個答案。我可以解釋語音功能、介紹 NC-s，或推薦一個作品。'),next:['voice','owner','demo']}
  }

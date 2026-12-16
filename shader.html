@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="language.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shader Lab — NC-s</title>
+<meta name="theme-color" content="#0a0b10">
+<meta name="description" content="Shape light, currents, particles and noise in a live shader playground. Drag to bend the field and save a frame.">
+<meta property="og:title" content="Shader Lab — NC-s">
+<meta property="og:description" content="Shape light, currents, particles and noise.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nc-s.github.io/shader.html">
+<meta property="og:image" content="https://nc-s.github.io/covers/share-shader.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="studio-tools.css">
+<style>
+:root{color-scheme:dark;--paper:#0a0b10;--panel:#15161d;--ink:#f5f5fc;--muted:#a4a5b7;--line:#353640;--hover:#ffffff10;--r:10px;--accent:#d6cbff;--contrast:#181328;--rail:#cec1ff;--focus:#c7beff}
+body{width:min(93%,1440px)}
+header{border-bottom:1px solid #262631}
+.title{gap:14px;padding:clamp(20px,4vh,46px) 0}
+.title svg{width:40px;height:40px;color:#d3c8ff}
+h1{font-size:clamp(28px,3.5vw,42px);line-height:1.05;letter-spacing:-.065em;font-weight:550}
+.title p{margin-left:auto;letter-spacing:.05em}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,24%);gap:18px}
+#stage{position:relative;overflow:hidden;min-height:clamp(490px,66svh,880px);background:#141225;border-radius:18px;border:1px solid #ffffff17;isolation:isolate}
+canvas{position:absolute;inset:0;height:100%;width:100%;touch-action:none;cursor:crosshair;z-index:-1}
+#stage:fullscreen{border:none;border-radius:0}
+#stage.expanded{position:fixed;inset:0;height:100dvh;z-index:50;border-radius:0}
+#stage:focus-within .surface,#stage:hover .surface{opacity:1}
+.surface{position:absolute;left:22px;right:22px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
+.surface.top{top:20px}
+.surface.bottom{bottom:20px}
+.surface>*{border:1px solid #ffffff24;border-radius:11px;background:#10101c96;backdrop-filter:blur(16px);box-shadow:0 2px 10px #0803181e;display:flex;gap:6px;align-items:center}
+.surface button,.surface>.controls{pointer-events:auto}
+.surface .chip{padding:9px 12px;color:#fff;font:12px var(--mono)}
+#led{display:block;height:6px;width:6px;border-radius:50%;background:#92f4c5;box-shadow:0 0 8px #92f4c570;margin-right:3px}
+#led.paused{background:#fcda98;box-shadow:none}
+#hint{border:0;background:none;text-shadow:0 1px 6px #000;color:#fff}
+#time{font:12px var(--mono);padding-right:14px;min-width:75px}
+.controls .icon{border-right:1px solid #ffffff21;border-radius:10px 0 0 10px}
+aside{background:var(--panel);border:1px solid #282933;border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:22px;justify-content:space-between}
+fieldset{min-width:0}
+legend,.sub{font-size:14px;color:var(--muted);font-weight:500}
+legend{margin-bottom:13px}
+#modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#modes button{min-height:74px;display:flex;flex-direction:column;gap:7px;border:1px solid #30313b;border-radius:11px;background:#1c1d25;font-size:14px;font-weight:500}
+#modes button:hover{background:#24252e}
+#modes button svg{width:32px;height:26px;stroke-width:1.35}
+#modes button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:#282539}
+#colours{display:flex;gap:11px}
+#colours button{height:34px;flex:1;border-radius:9px;border:1px solid #fff2}
+#colours button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:3px}
+#params{border-block:1px solid #2d2d37;padding:22px 0 14px;display:grid;gap:13px}
+label{font-size:14px;font-weight:500}
+#reset{margin-right:-8px;color:var(--muted)}
+#reset:hover{color:var(--ink)}
+#grain{gap:10px;font-size:14px}
+#grain i{width:34px;height:19px;background:#4b4b57;border-radius:14px;padding:3px;transition:background .2s}
+#grain i:after{content:'';display:block;width:13px;height:13px;background:#161622;border-radius:100%;transition:transform .2s}
+#grain[aria-checked=true] i{background:var(--accent)}
+#grain[aria-checked=true] i:after{transform:translateX(15px)}
+#status{font-size:14px;color:var(--muted);margin:16px 0;text-align:center}
+@media(max-width:1030px){aside{padding:18px;gap:16px}main{grid-template-columns:minmax(0,1fr) 268px}}
+@media(max-width:790px){
+ main{display:flex;flex-direction:column;gap:12px}
+ #stage{height:clamp(325px,50svh,590px);min-height:0}
+ aside{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+ #params{grid-area:1/2/4/3;padding:0;border:none;align-content:center}
+ .surface{left:13px;right:13px}.surface.top{top:13px}.surface.bottom{bottom:13px}
+ #modes button{min-height:62px}
+}
+@media(max-width:560px){
+ .title{padding:18px 2px;gap:9px}.title svg{width:30px;height:30px}.title p{font-size:10px}
+ #hint{font-size:11px}#hint svg{display:none}
+ aside{display:flex;padding:16px;gap:20px}#modes{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ #modes button{font-size:13px}#params{gap:10px}#stage{height:clamp(330px,44svh,560px)}
+ #stage:fullscreen{height:100%}#colours button{height:30px}
+}
+@media(max-width:359px){#hint{max-width:122px}.title p{letter-spacing:0}}
+</style>
+<script type="module" src="shader.js"></script>
+</head>
+<body>
+<header>
+<a href="./index.html#lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span data-zh="維港實驗室">Harbour Lab</span></a>
+<nav><button class="quiet" id="lang">繁中</button><button id="save" class="action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v5h16v-5m-8-12v12m-5-5 5 5 5-5"/></svg><span data-zh="儲存 PNG">Save PNG</span></button></nav>
+</header>
+<div class="title row">
+<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><ellipse cx="20" cy="20" rx="8" ry="18"/><ellipse cx="20" cy="20" rx="8" ry="18" transform="rotate(45 20 20)"/><ellipse cx="20" cy="20" rx="8" ry="18" transform="rotate(90 20 20)"/><ellipse cx="20" cy="20" rx="8" ry="18" transform="rotate(135 20 20)"/></svg>
+<h1 data-zh="光影實驗室">Shader Lab</h1><p class="small"><span id="engine"></span> · <span id="size"></span></p>
+</div>
+<main>
+<div id="stage">
+<canvas id="field" tabindex="0" data-label="Live shader. Drag or use arrow keys to bend the field.|即時著色器。拖曳或使用方向鍵改變形態。"></canvas>
+<div class="surface top"><span class="chip"><i id="led"></i><span id="preset"></span></span><button id="expand" class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button></div>
+<div class="surface bottom">
+<div class="controls"><button id="play" class="icon"><svg viewBox="0 0 24 24" class="start" aria-hidden="true"><path d="M6 4v16l13-8Z" fill="currentColor"/></svg><svg viewBox="0 0 24 24" class="stop" aria-hidden="true"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg></button><span id="time">00:00.0</span></div>
+<span class="chip" id="hint"><svg viewBox="0 0 24 24" class="inline-icon" aria-hidden="true"><path d="m4 3 6 17 2-8 8-2zM13 13l7 7"/></svg><span data-zh="拖曳改變流向">Drag to shape</span></span>
+</div>
+</div>
+<aside>
+<fieldset><legend data-zh="著色模式">Shader</legend>
+<div id="modes">
+<button aria-pressed="true"><svg viewBox="0 0 34 26" aria-hidden="true"><path d="M2 12C14 -8 19 24 32 4M2 17C14 -3 19 29 32 9M2 22C14 2 19 34 32 14"/></svg><span data-zh="流體">Fluid</span></button>
+<button aria-pressed="false"><svg viewBox="0 0 34 26" aria-hidden="true"><path d="M17 1v24M5 13h24M8 4l18 18M8 22 26 4M13 2l8 22M6 17l22-8M6 9l22 8M13 24 21 2"/></svg><span data-zh="光線">Light</span></button>
+<button aria-pressed="false"><svg viewBox="0 0 34 26" stroke-width="3" aria-hidden="true"><path d="M6 15h.1M8 7h.1M12 11h.1M17 14h.1M13 20h.1M21 20h.1M16 5h.1M23 9h.1M26 15h.1M29 5h.1M5 22h.1" stroke-width="2.8"/></svg><span data-zh="粒子">Particles</span></button>
+<button aria-pressed="false"><svg viewBox="0 0 34 26" aria-hidden="true"><path d="M2 10C18 10 9 1 28 2M3 15C24 13 9 4 32 6M2 20C26 18 15 10 32 11M7 24C26 22 21 14 32 16M21 24q7-5 11-4"/></svg><span data-zh="雜訊">Noise</span></button>
+</div>
+</fieldset>
+<fieldset><legend data-zh="色調">Colourway</legend><div id="colours"></div></fieldset>
+<div id="params">
+<div><div class="spread"><label for="flow" data-zh="速度">Speed</label><output for="flow"></output></div><input type="range" id="flow" min="10" max="200" value="65"></div>
+<div><div class="spread"><label for="scale" data-zh="縮放">Scale</label><output for="scale"></output></div><input type="range" id="scale" min="45" max="235" value="100"></div>
+<div><div class="spread"><label for="glow" data-zh="光度">Intensity</label><output for="glow"></output></div><input type="range" id="glow" min="10" max="175" value="100"></div>
+</div>
+<div class="spread"><button id="grain" role="switch" aria-checked="true"><i></i><span data-zh="菲林顆粒">Film grain</span></button><button id="reset" class="quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg><span data-zh="重設">Reset</span></button></div>
+</aside>
+</main>
+<p id="status" role="status"></p>
+</body>
+</html>

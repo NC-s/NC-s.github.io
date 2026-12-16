@@ -2,13 +2,14 @@
 <html lang="en" data-theme="opal">
 <head>
 <meta charset="utf-8">
+<script src="language.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07070A">
-<title>Material Studies · NC-s</title>
-<meta name="description" content="Try a focus timer in glass, paper, opal and topographic styles. Compare typography, colours and controls.">
+<title>Design DNA · NC-s</title>
+<meta name="description" content="Compare six ways to style a focus timer, from iridescent glass to editorial typography. Explore colour, shape and motion.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Material Studies · NC-s">
-<meta property="og:description" content="Try a focus timer in glass, paper, opal and topographic styles. Compare typography, colours and controls.">
+<meta property="og:title" content="Design DNA · NC-s">
+<meta property="og:description" content="Compare six ways to style a focus timer, from iridescent glass to editorial typography. Explore colour, shape and motion.">
 <meta property="og:url" content="https://nc-s.github.io/material.html">
 <meta property="og:image" content="https://nc-s.github.io/covers/share-material.png">
 <meta property="og:image:type" content="image/png">
@@ -16,8 +17,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="An opalescent stone inside a ring of timer marks.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Material Studies · NC-s">
-<meta name="twitter:description" content="Try a focus timer in glass, paper, opal and topographic styles. Compare typography, colours and controls.">
+<meta name="twitter:title" content="Design DNA · NC-s">
+<meta name="twitter:description" content="Compare six ways to style a focus timer, from iridescent glass to editorial typography. Explore colour, shape and motion.">
 <meta name="twitter:image" content="https://nc-s.github.io/covers/share-material.png">
 <meta name="twitter:image:alt" content="An opalescent stone inside a ring of timer marks.">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -197,22 +198,111 @@ dd{margin:3px 0 0;color:var(--muted);font-size:.932rem;line-height:1.45}
 }
 @media(max-width:360px){.theme i{display:none}.swatch em{margin-left:3px}.swatch i{width:28px}.swatch{gap:7px}.swatch span{font-size:.77rem}.theme{padding-inline:2px}.presets button{font-size:.8rem}.swatches{gap:8px}.stage{padding-inline:13px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html[data-theme=midnight]{--canvas:#0e0e10;--surface:#161618;--ink:#ededf1;--accent:#8991ff;--radius:13px;--corner:7px}
+html[data-theme=editorial]{color-scheme:light;--canvas:#ffffff;--surface:#f4f2ee;--ink:#0a0a0a;--accent:#c4122f;--radius:0px;--corner:0px;--display:"Bodoni MT",Didot,"Times New Roman",serif}
+#lang{margin-left:auto;margin-right:12px;font:500 .86rem/1.3 var(--font);min-height:40px;padding:0 10px}
+#lang:hover{color:var(--muted)}
+.theme{padding-inline:clamp(9px,1.2vw,16px)}
+.theme[data-key=midnight] i{border-radius:5px;background:repeating-linear-gradient(45deg,#242532 0 2px,#727acf 2px 4px);outline:1px solid #777fb4}
+.theme[data-key=editorial] i{border:1px solid #777;border-radius:0;background:radial-gradient(circle at 77% 21%,#c4122f 13%,transparent 17%),linear-gradient(90deg,#111 45%,#fff 45%)}
+[data-theme=midnight] .midnight,[data-theme=editorial] .editorial{display:block;animation:unfold .42s ease-out}
+[data-theme=midnight] .stage{background:radial-gradient(ellipse at 50% 10%,#232439,transparent 69%),var(--surface)}
+[data-theme=midnight] .stage::before{background-image:radial-gradient(#fff2 .75px,transparent .8px);background-size:18px 18px;mask-image:linear-gradient(transparent 4%,black 45%,transparent 81%)}
+[data-theme=midnight] .tick{opacity:.17;stroke-width:2}
+[data-theme=midnight] .tick.major{opacity:.7}
+[data-theme=midnight] .tick.past{opacity:1}
+[data-theme=midnight] .time{top:50%;transform:translateY(-50%);font:500 17cqw/1 var(--mono);letter-spacing:-.075em}
+[data-theme=midnight] .go{background:#5c65bf;color:#fff;box-shadow:inset 0 1px 1px #fff4,0 3px 19px #5e6ad22d}
+.midnight svg{position:absolute;inset:0;width:100%;height:100%;stroke:var(--accent)}
+.midnight g{stroke-opacity:.33;animation:scan 4.8s ease-in-out infinite alternate}
+.midnight g+g{animation-delay:-2.4s}
+@keyframes scan{0%{transform:translateY(-8px);stroke-opacity:.18}100%{transform:translateY(6px);stroke-opacity:.66}}
+[data-theme=editorial] h1,[data-theme=editorial] h2{font-weight:400;letter-spacing:-.065em}
+[data-theme=editorial] .stage{border-color:var(--ink);background-color:var(--surface)}
+[data-theme=editorial] .state:before{box-shadow:none}
+[data-theme=editorial] .statusbar{padding-bottom:12px;border-bottom:1px solid}
+[data-theme=editorial] .dial{width:min(100%,460px)}
+[data-theme=editorial] .ticks{display:none}
+[data-theme=editorial] .time{font-size:35cqw;letter-spacing:-.085em;line-height:1;top:47%;left:-1%;transform:translateY(-50%);font-variant-numeric:lining-nums tabular-nums}
+.editorial{font:500 3cqw var(--mono);letter-spacing:.15em}
+.editorial .folio{display:flex;align-items:center;justify-content:space-between;position:absolute;left:0;top:20%;width:100%;border-top:3px solid #151514;padding:2.8cqw 0 0;text-transform:uppercase}
+.folio span+span{color:var(--accent);font-size:3.4cqw}
+.editorial .rule{height:1px;background:#111;position:absolute;top:73%;width:100%}
+.rule i{width:2.2cqw;height:2.2cqw;top:50%;left:clamp(1.1cqw,var(--progress,0%),98.9cqw);position:absolute;background:var(--accent);border-radius:100%;transform:translate(-50%,-50%)}
+.editorial em{font:italic 6.8cqw/1 var(--display);position:absolute;top:77%;left:0;letter-spacing:-.035em}
+[data-theme=editorial] .presets button[aria-pressed=true]{box-shadow:inset 0 -2px var(--ink);background:none}
+[data-theme=editorial] .reset{background:transparent;border-color:var(--ink)}
+[data-theme=editorial] .go:hover{box-shadow:none}
+[data-theme=editorial] .state:before,[data-theme=editorial] .path circle{animation:none}
+html[lang=zh-Hant] h1,html[lang=zh-Hant] h2,html[lang=zh-Hant] .kicker,html[lang=zh-Hant] p,html[lang=zh-Hant] button,html[lang=zh-Hant] dt{letter-spacing:.015em}
+html[lang=zh-Hant] .note,html[lang=zh-Hant] dd{line-height:1.7}
+html[lang=zh-Hant] .theme{padding-inline:clamp(11px,1.4vw,19px)}
+@media(max-width:1130px){
+ .themes{display:grid;grid-template-columns:repeat(3,1fr);border-radius:min(var(--corner),20px)}
+ .theme,html[lang=zh-Hant] .theme{padding-inline:16px}
+ [data-theme=glass] .themes{border-radius:20px}
+}
+@media(max-width:835px){
+ .theme,html[lang=zh-Hant] .theme{padding-inline:4px}
+ [data-theme=editorial] .dial{width:min(94%,360px)}
+}
+@media(max-width:550px){
+ .home{gap:6px;font-size:.8rem}
+ .home svg{width:15px}
+ #lang{padding:0 6px;margin-right:8px;font-size:.82rem}
+ .copy{font-size:.83rem;gap:6px}
+ .theme,html[lang=zh-Hant] .theme{padding-inline:1px;font-size:.86rem}
+ .dial{width:min(91%,340px);margin:11px auto 0}
+ [data-theme=editorial] .dial{width:100%;max-width:340px}
+ .heading h1{font-size:2.15rem}
+ .heading p{font-size:.9rem}
+}
+@media(max-width:361px){.copy svg{display:none}.theme,html[lang=zh-Hant] .theme{font-size:.81rem}.swatch i{width:24px}.swatch b{font-size:.8rem}}
+[data-theme=editorial] .time{letter-spacing:-.055em}
+#compare{padding:0 11px;min-height:40px;margin-right:12px;font-size:.88rem}
+#compare:hover{background:var(--wash);border-radius:var(--corner)}
+#comparison{color:var(--ink);background:var(--canvas);border:1px solid var(--line);width:min(94%,842px);border-radius:var(--radius);padding:clamp(15px,3vw,32px);max-height:93dvh}
+#comparison::backdrop{background:#08081080;backdrop-filter:blur(7px)}
+#comparison header{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:20px}
+#comparison h2{font-size:clamp(1.6rem,4vw,2.25rem);margin:0}
+#dismiss{width:34px;height:34px;background:var(--wash);border-radius:50%;flex:none}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,2vw,22px)}
+.pair select{cursor:pointer;border-radius:var(--corner);border:1px solid var(--line);padding:10px;color:var(--ink);background:var(--surface);font:inherit;display:block;width:100%;font-weight:550}
+.specimen{display:block;margin:12px 0}
+.pair dl>div{display:block;padding:14px 0 10px}
+.pair dt{font-size:.94rem}
+.pair dd{font-size:.9rem}
+.pair .proportion{height:11px;display:flex;margin:8px 0 16px;outline:1px solid var(--line)}
+.pair .proportion i{height:100%}
+@media(max-width:565px){#compare{padding:0 3px;gap:5px;margin-right:10px;font-size:.82rem}#compare svg{display:none}.pair dd,.pair dt{font-size:.85rem}.pair dl>div{padding:11px 0 8px}}
+@media(max-width:398px){.copy svg{display:none}#lang{padding:0 4px;margin-right:5px}#compare{margin-right:7px}.copy{padding:0 9px}}
+@media(max-width:348px){.home svg{display:none}.copy{padding:0 6px}.copy,#lang,#compare{font-size:.75rem}.home{font-size:.74rem}}
+@supports(grid-template-rows:subgrid){
+ .pair{grid-template-rows:auto auto auto auto auto auto;row-gap:0}
+ .pair section{display:grid;grid-row:1/7;grid-template-rows:subgrid}
+ .pair dl{display:grid;grid-row:4/7;grid-template-rows:subgrid}
+}
+
 </style>
 </head>
 <body>
 <div class="wrap">
   <nav aria-label="Lab">
     <a class="home" href="./index.html#lab"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="7.5" height="7.5" rx="1.5"/><rect x="11.5" y="1" width="7.5" height="7.5" rx="1.5"/><rect x="1" y="11.5" width="7.5" height="7.5" rx="1.5"/><rect x="11.5" y="11.5" width="7.5" height="7.5" rx="1.5"/></svg>NC-s / Lab</a>
+    <button id="lang" lang="zh-Hant">繁中</button>
+    <button id="compare" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="1" y="2" width="14" height="12" rx="2"/><path d="M8 2v12"/></svg>Compare</button>
     <button class="copy" id="copy"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M13 4V3.5a1 1 0 0 0-1-1H4a1.5 1.5 0 0 0-1.5 1.5v8a1 1 0 0 0 1 1H4"/></svg>Copy CSS</button>
   </nav>
   <main>
     <header class="heading">
-      <div><h1>Material Studies</h1><p>One focus timer, four visual languages.</p></div>
+      <div><h1>Design DNA</h1><p>One focus timer, six visual languages.</p></div>
       <div class="themes" role="group" aria-label="Visual theme">
         <button class="theme" data-key="opal" aria-pressed="true"><i></i>Opal</button>
         <button class="theme" data-key="glass" aria-pressed="false"><i></i>Glass</button>
         <button class="theme" data-key="paper" aria-pressed="false"><i></i>Paper</button>
         <button class="theme" data-key="topo" aria-pressed="false"><i></i>Topo</button>
+        <button class="theme" data-key="midnight" aria-pressed="false"><i></i>Midnight</button>
+        <button class="theme" data-key="editorial" aria-pressed="false"><i></i>Editorial</button>
       </div>
     </header>
     <div class="study">
@@ -231,6 +321,16 @@ dd{margin:3px 0 0;color:var(--muted);font-size:.932rem;line-height:1.45}
                 <path d="M112 89q7-2 11 5q3-9 10-11M91 111q5-2 10 2q2-6 7-8" stroke="#181411" stroke-width="1.5" stroke-linecap="round"/>
               </g>
             </svg>
+          </div>
+          <div class="art midnight" aria-hidden="true">
+            <svg id="raster" viewBox="0 0 400 400" stroke-width="3" stroke-linecap="round">
+              <g id="upper"></g><g id="lower"></g>
+            </svg>
+          </div>
+          <div class="art editorial" aria-hidden="true">
+            <div class="folio"><span>Focus</span><span>№ 06</span></div>
+            <div class="rule"><i></i></div>
+            <em>Time remaining</em>
           </div>
           <svg class="ticks" aria-hidden="true" viewBox="0 0 400 400"><g id="markers"></g><circle id="needle" cx="200" cy="8" r="4.4"/></svg>
           <time class="time" id="time" role="timer" datetime="PT25M">25:00</time>
@@ -265,21 +365,40 @@ dd{margin:3px 0 0;color:var(--muted);font-size:.932rem;line-height:1.45}
     </div>
   </main>
 </div>
+<dialog id="comparison" aria-labelledby="comparison-name">
+ <header><h2 id="comparison-name"></h2><button id="dismiss" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 3 10 10M3 13 13 3"/></svg></button></header>
+ <div class="pair"><section><select></select><div class="specimen" aria-hidden="true"></div><div class="proportion" aria-hidden="true"></div><dl><div><dt></dt><dd></dd></div><div><dt></dt><dd></dd></div><div><dt></dt><dd></dd></div></dl></section><section><select></select><div class="specimen" aria-hidden="true"></div><div class="proportion" aria-hidden="true"></div><dl><div><dt></dt><dd></dd></div><div><dt></dt><dd></dd></div><div><dt></dt><dd></dd></div></dl></section></div>
+</dialog>
 <div id="notice" role="status"></div>
 <script>
 const $=id=>document.getElementById(id)
+let zh=false
+const preference=new URLSearchParams(location.search).get('lang')
+try{zh=localStorage.getItem('language')==='zh'}catch{}
+if(preference==='en'||preference==='zh-Hant')zh=preference==='zh-Hant'
+const tx=(en,cn)=>zh?cn:en
 const themes={
   opal:['Opal','A single luminous stone floats over a dark dial. Its shifting colour draws the eye to the time remaining.',[62,22,11,5],'Light sans serif with evenly spaced numerals.','A soft, uneven silhouette inside a precise circle.','The stone drifts on an eleven-second loop.'],
   glass:['Glass','A mint wash shows through translucent layers. Light catches the edges of the dial and the active controls.',[60,23,12,5],'Medium-weight numerals against a pale field.','Concentric lenses and rounded, frosted controls.','Two bubbles travel around the rim in 22 seconds.'],
   paper:['Paper','A terracotta sun rests above fine ink contours. Warm whites soften the space between the lines.',[62,20,14,4],'Italic serif numerals with compact sans serif labels.','A narrow inset border frames the landscape.','The sun rises and settles in a nine-second cycle.'],
-  topo:['Topo','A yellow frame holds a field of contour lines. The centre stays dark so the timer remains legible.',[65,18,10,7],'Bold monospaced digits and tight tracking.','Square corners and a five-pixel yellow perimeter.','Contours drift over 28 seconds, then reverse.']
+  topo:['Topo','A yellow frame holds a field of contour lines. The centre stays dark so the timer remains legible.',[65,18,10,7],'Bold monospaced digits and tight tracking.','Square corners and a five-pixel yellow perimeter.','Contours drift over 28 seconds, then reverse.'],
+  midnight:['Midnight','A finely dotted grid and indigo strokes sit behind a monospaced display. The violet start button picks up the colour of the dial.',[62,22,12,4],'Fixed-width numerals keep the time perfectly still.','Small corner radii and fine borders group the controls.','Two sets of strokes rise and fall out of phase.'],
+  editorial:['Editorial','Oversized figures fill a page of warm newsprint. One red dot tracks the session along a hairline rule.',[62,11,24,3],'High-contrast serif numerals and a small italic caption.','Straight dividers frame an open page with square corners.','A red marker moves one step each second.']
+}
+const chinese={
+  opal:['歐泊','一顆微亮的寶石浮在深色錶盤上，光澤隨角度流轉，讓視線自然落在剩餘時間。',null,'細身無襯線體，數字等寬排列。','圓形錶盤襯托柔和而不規則的輪廓。','寶石每十一秒完成一次飄移。'],
+  glass:['玻璃','薄荷綠透過半透明的錶面，微光勾勒出錶盤和已選按鈕的邊緣。',null,'淺色背景配中等粗細的數字。','同心透鏡與圓潤的磨砂按鈕。','兩顆氣泡沿錶盤邊緣移動，二十二秒繞行一圈。'],
+  paper:['紙張','陶紅色的太陽懸在細緻的墨線之上，暖白紙色讓層層山巒顯得柔和。',null,'斜體襯線數字配緊湊的無襯線標籤。','細窄的內框圍繞山景。','太陽每九秒升落一次。'],
+  topo:['地形','黃色外框圍着起伏的等高線，中心留黑，讓時間清晰易讀。',null,'粗體等寬數字，字距緊密。','直角外框配五像素寬的黃色邊線。','等高線緩慢飄移二十八秒，然後反向移動。'],
+  midnight:['靜夜','細小的點陣與靛藍色線條襯托等寬數字。開始按鈕的藍紫色與錶盤互相呼應。',null,'固定字寬，時間跳動時數字仍然對齊。','小圓角與細邊線劃分不同的操作區域。','兩組線條交錯起伏，形成波浪。'],
+  editorial:['刊物','特大的數字鋪滿暖白書頁，一點深紅沿着細線標示專注進度。',null,'粗細對比鮮明的襯線數字，配上細小的斜體圖說。','直線與方角劃分版面，保留充足留白。','紅色的進度點每秒向前移動一步。']
 }
 const labels=['Canvas','Surface','Ink','Accent']
 const swatches=labels.map(label=>{
   const b=document.createElement('button')
   b.className='swatch'
   b.innerHTML='<i></i><div><b></b><span>'+label+'<em></em></span></div>'
-  b.onclick=()=>copy(b.dataset.hex,b.dataset.hex+' copied')
+  b.onclick=()=>copy(b.dataset.hex,tx(b.dataset.hex+' copied','已複製 '+b.dataset.hex))
   $('swatches').append(b)
   return b
 })
@@ -288,7 +407,8 @@ function choose(key){
   if(!Object.hasOwn(themes,key)) key='opal'
   document.documentElement.dataset.theme=key
   buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.key===key))
-  const [name,description,ratio,type,form,motion]=themes[key]
+  const [name,description,,type,form,motion]=(zh?chinese:themes)[key]
+  const ratio=themes[key][2]
   Object.entries({name,description,type,form,motion}).forEach(([id,value])=>$(id).textContent=value)
   const css=getComputedStyle(document.documentElement)
   labels.forEach((label,i)=>{
@@ -298,8 +418,10 @@ function choose(key){
     sw.querySelector('i').style.background=part.style.backgroundColor=hex
     part.style.width=percentage
     sw.querySelector('b').textContent=hex
+    const swatchLabel=tx(label,['背景','表面','文字','點綴'][i])
+    sw.querySelector('span').firstChild.textContent=swatchLabel
     sw.querySelector('em').textContent=percentage
-    sw.setAttribute('aria-label','Copy '+label+' '+hex+', '+percentage)
+    sw.setAttribute('aria-label',tx('Copy ','複製 ')+swatchLabel+' '+hex+', '+percentage)
   })
   document.querySelector('meta[name=theme-color]').content=swatches[0].dataset.hex
 }
@@ -319,7 +441,7 @@ async function copy(value,message){
     try{ok=document.execCommand('copy')}catch{}
     input.remove()
     old?.focus({preventScroll:true})
-    if(!ok){window.prompt('Copy selection',value);return}
+    if(!ok){window.prompt(tx('Copy selection','複製所選文字'),value);return}
   }
   $('notice').textContent=message
   $('notice').classList.add('show')
@@ -329,13 +451,19 @@ async function copy(value,message){
 $('copy').onclick=()=>{
   const css=getComputedStyle(document.documentElement)
   const lines=labels.map(l=>l.toLowerCase()).concat(['font','display','radius','corner']).map(k=>'  --'+k+': '+css.getPropertyValue('--'+k).trim()+';')
-  copy(':root {\n'+lines.join('\n')+'\n}', $('name').textContent+' CSS tokens copied')
+  copy(':root {\n'+lines.join('\n')+'\n}', $('name').textContent+tx(' CSS tokens copied',' CSS 變數已複製'))
 }
 function add(parent,tag,attrs){
   const e=document.createElementNS('http://www.w3.org/2000/svg',tag)
   for(const [key,v] of Object.entries(attrs))e.setAttribute(key,v)
   $(parent).append(e)
   return e
+}
+for(let i=0;i<31;i++){
+  const offset=i-15,x=200+7*offset,height=Math.sqrt(1-(offset/16)**2)
+  const y=73+26*(1-height)
+  add('upper','line',{x1:x,x2:x,y1:y,y2:y+height*(32+14*Math.sin(offset*.35)+6*Math.cos(offset*.7))})
+  add('lower','line',{x1:x,x2:x,y1:400-y,y2:400-y-height*(32-14*Math.sin(offset*.35)+6*Math.cos(offset*.7))})
 }
 const ticks=Array.from({length:60},(_,i)=>add('markers','line',{x1:200,x2:200,y1:8,y2:i%5?18:26,transform:'rotate('+i*6+' 200 200)',class:'tick'+(i%5?'':' major')}))
 for(let i=0;i<12;i++){
@@ -344,7 +472,7 @@ for(let i=0;i<12;i++){
     const y=159+5.7*i+(27-i*1.9)*Math.sin(x/52+i*.36)+9*Math.cos(x/28-i*.15)+1.6*Math.sin(x/7+i*.21)
     d+='L'+x+' '+y.toFixed(1)
   }
-  add('hills','path',{d:d+'V360H20Z','stroke-width':i%4?.75:1.3})
+  add('hills','path',{d:d+'V405H20Z','stroke-width':i%4?.75:1.3})
 }
 for(const [cx,cy,step] of [[70,72,34],[604,506,30]]){
   for(let i=0;i<step;i++){
@@ -359,6 +487,76 @@ for(const [cx,cy,step] of [[70,72,34],[604,506,30]]){
     add('relief','path',{d:d+'Z',opacity:i%5?.24:.53})
   }
 }
+// Render the six skins against the same clock, in isolated style scopes.
+const comparison=$('comparison')
+const pair=[...comparison.querySelectorAll('.pair section')]
+const previewStyle=document.querySelector('style').textContent.replace(/html\[data-theme/g,'[data-theme').replace(':root{',':host{')+
+ ':host{display:block}.stage{min-height:0;aspect-ratio:1;padding:0;justify-content:center;background-color:var(--surface);color:var(--ink)}.stage .dial{width:88%;margin:0}.stage .ticks{width:100%}[data-theme=editorial] .stage .dial{width:91%}.editorial .rule i{transition:none}'
+function syncExamples(){
+ if(!comparison.open)return
+ for(const section of pair){
+   const preview=section.querySelector('.specimen').shadowRoot
+   if(!preview)continue
+   preview.querySelector('.time').textContent=$('time').textContent
+   preview.querySelector('.time').dateTime=$('time').dateTime
+   preview.querySelector('.dial').style.setProperty('--progress',$('time').parentElement.style.getPropertyValue('--progress'))
+   preview.getElementById('needle').setAttribute('transform',$('needle').getAttribute('transform'))
+   preview.querySelectorAll('.tick').forEach((el,i)=>el.classList.toggle('past',ticks[i].classList.contains('past')))
+ }
+}
+function drawExample(section,key){
+ const host=section.querySelector('.specimen')
+ const preview=host.shadowRoot||host.attachShadow({mode:'open'})
+ const style=document.createElement('style')
+ style.textContent=previewStyle
+ const wrapper=document.createElement('div')
+ wrapper.dataset.theme=key
+ const stage=document.querySelector('.stage').cloneNode(true)
+ stage.querySelector('.controls').remove()
+ stage.querySelector('.time').removeAttribute('id')
+ stage.querySelector('.time').removeAttribute('role')
+ stage.querySelector('.statusbar').remove()
+ wrapper.append(stage)
+ preview.replaceChildren(style,wrapper)
+ const css=getComputedStyle(wrapper)
+ const balance=section.querySelector('.proportion')
+ balance.replaceChildren()
+ labels.forEach((l,i)=>{
+   const el=document.createElement('i')
+   el.style.background=css.getPropertyValue('--'+l.toLowerCase())
+   el.style.width=themes[key][2][i]+'%'
+   balance.append(el)
+ })
+ section.querySelectorAll('dt').forEach((el,i)=>el.textContent=document.querySelectorAll('.notes dt')[i].textContent)
+ section.querySelectorAll('dd').forEach((el,i)=>el.textContent=(zh?chinese:themes)[key][i+3])
+}
+function distinctChoices(){
+ pair.forEach((section,i)=>{
+   const other=pair[1-i].querySelector('select').value
+   for(const o of section.querySelector('select').options)o.disabled=o.value===other
+ })
+}
+$('compare').onclick=()=>{
+ const active=document.documentElement.dataset.theme
+ const keys=Object.keys(themes)
+ $('comparison-name').textContent=tx('Compare styles','比較風格')
+ $('dismiss').setAttribute('aria-label',tx('Close','關閉'))
+ pair.forEach((section,i)=>{
+   const select=section.querySelector('select')
+   select.setAttribute('aria-label',i?tx('Right style','右側風格'):tx('Left style','左側風格'))
+   select.replaceChildren(...keys.map(k=>new Option((zh?chinese:themes)[k][0],k)))
+   select.value=i?keys[(keys.indexOf(active)+1)%keys.length]:active
+   select.onchange=()=>{drawExample(section,select.value);distinctChoices();syncExamples()}
+   drawExample(section,select.value)
+ })
+ distinctChoices()
+ comparison.showModal()
+ comparison.scrollTop=0
+ syncExamples()
+}
+$('dismiss').onclick=()=>comparison.close()
+comparison.onclose=()=>pair.forEach(section=>section.querySelector('.specimen').shadowRoot?.replaceChildren())
+
 const presets=[...document.querySelectorAll('[data-min]')]
 let minutes=25,remaining=minutes*60000,end=0,job,last=-1
 function paint(){
@@ -370,15 +568,20 @@ function paint(){
   const display=[Math.floor(sec/60),sec%60].map(x=>String(x).padStart(2,'0')).join(':')
   $('time').textContent=display
   $('time').dateTime='PT'+sec+'S'
-  document.title=(end?display+' · ':sec?'':'Complete · ')+'Material Studies · NC-s'
+  document.title=(end?display+' · ':sec?'':tx('Complete · ','已完成 · '))+tx('Design DNA','設計基因')+' · NC-s'
+  $('time').parentElement.style.setProperty('--progress',ratio*100+'%')
   $('needle').setAttribute('transform','rotate('+ratio*360+' 200 200)')
   ticks.forEach((t,i)=>t.classList.toggle('past',i<Math.floor(ratio*60)))
+  syncExamples()
 }
+let statusWords
+const words={'Ready':'準備就緒','Start focus':'開始專注','Complete':'已完成','Start again':'再來一次','In focus':'專注中','Pause':'暫停','Paused':'已暫停','Resume':'繼續'}
 function statusUI(state,verb){
+  statusWords=[state,verb]
   document.body.classList.toggle('running',!!end)
-  $('state').textContent=state
-  $('verb').textContent=verb
-  $('until').textContent=end?'Ends '+new Date(end).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):minutes+' min session'
+  $('state').textContent=tx(state,words[state])
+  $('verb').textContent=tx(verb,words[verb])
+  $('until').textContent=end?tx('Ends ','')+new Date(end).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+tx('',' 結束'):minutes+tx(' min session',' 分鐘')
   presets.forEach(b=>{b.disabled=!!end;b.setAttribute('aria-pressed',Number(b.dataset.min)===minutes)})
 }
 function reset(){
@@ -396,6 +599,7 @@ $('toggle').onclick=()=>{
     clearInterval(job)
     end=0
     statusUI('Paused','Resume')
+    last=-1;paint()
   }else{
     if(!remaining)reset()
     end=Date.now()+remaining
@@ -409,6 +613,46 @@ presets.forEach(b=>b.onclick=()=>{minutes=Number(b.dataset.min);reset()})
 $('reset').onclick=reset
 document.addEventListener('visibilitychange',paint)
 reset()
+function translate(){
+ document.documentElement.lang=zh?'zh-Hant':'en'
+ document.querySelector('h1').textContent=tx('Design DNA','設計基因')
+ document.querySelector('nav').setAttribute('aria-label',tx('Lab','實驗室'))
+ document.querySelector('.home').lastChild.textContent=tx('NC-s / Lab','NC-s / 實驗室')
+ $('lang').textContent=tx('繁中','EN')
+ $('lang').lang=tx('zh-Hant','en')
+ $('lang').setAttribute('aria-label',tx('切換到繁體中文','Switch to English'))
+ $('compare').lastChild.textContent=tx('Compare','比較')
+ $('copy').lastChild.textContent=tx('Copy CSS','複製 CSS')
+ document.querySelector('.heading p').textContent=tx('One focus timer, six visual languages.','同一個專注計時器，六種設計風格。')
+ document.querySelector('.themes').setAttribute('aria-label',tx('Visual theme','設計風格'))
+ buttons.forEach(b=>b.lastChild.textContent=(zh?chinese:themes)[b.dataset.key][0])
+ document.querySelector('.stage').setAttribute('aria-label',tx('Focus timer','專注計時器'))
+ document.querySelector('.presets').setAttribute('aria-label',tx('Session length','專注時長'))
+ document.querySelector('.folio span').textContent=tx('Focus','專注')
+ document.querySelector('.editorial em').textContent=tx('Time remaining','剩餘時間')
+ presets.forEach(b=>b.textContent=b.dataset.min+tx(' min',' 分鐘'))
+ $('reset').title=tx('Reset timer','重設計時器')
+ $('reset').setAttribute('aria-label',$('reset').title)
+ document.querySelector('.notes').setAttribute('aria-label',tx('Design notes','設計筆記'))
+ document.querySelector('.kicker').textContent=tx('Design notes','設計筆記')
+ document.querySelector('.palette h3').firstChild.textContent=tx('Colour balance','色彩比例')
+ document.querySelector('.palette small').textContent=tx('Tap a swatch to copy','按色塊複製色碼')
+ document.querySelectorAll('dt').forEach((dt,i)=>dt.textContent=tx(['Typography','Shape','Motion'][i],['字體','形態','動態'][i]))
+ choose(location.hash.slice(1))
+ statusUI(...statusWords)
+ last=-1
+ paint()
+}
+$('lang').onclick=()=>{
+ zh=!zh
+ try{localStorage.setItem('language',zh?'zh':'en')}catch{}
+ const u=new URL(location.href)
+ u.searchParams.set('lang',zh?'zh-Hant':'en')
+ history.replaceState(null,'',u)
+ translate()
+}
+translate()
+
 </script>
 </body>
 </html>
