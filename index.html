@@ -10,7 +10,7 @@
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="preload" href="./pixel.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="shared.css">
-<link rel="stylesheet" href="home.css?v=3">
+<link rel="stylesheet" href="home.css?v=4">
 </head>
 <body>
 <header>
@@ -22,6 +22,7 @@
       <a href="#about" data-zh="關於我">About</a>
     </nav>
     <div class="links">
+      <button type="button" class="finder" aria-label="Search portfolio" aria-keyshortcuts="Control+K Meta+K" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><kbd>Ctrl K</kbd></button>
       <button id="lang" type="button" lang="zh-Hant" aria-label="切換到繁體中文">繁中</button>
       <a href="https://github.com/NC-s" class="github" aria-label="GitHub">
         <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="M12 .8A11.45 11.45 0 0 0 8.38 23.1c.57.1.78-.25.78-.55v-2.16c-3.18.7-3.86-1.35-3.86-1.35-.52-1.32-1.27-1.67-1.27-1.67-1.04-.7.08-.69.08-.69 1.15.08 1.75 1.18 1.75 1.18 1.03 1.75 2.68 1.25 3.33.96.1-.74.4-1.24.73-1.53-2.54-.28-5.21-1.27-5.21-5.65 0-1.25.45-2.27 1.18-3.07-.12-.29-.5-1.45.11-3.03 0 0 .97-.3 3.15 1.18a10.96 10.96 0 0 1 5.72 0c2.19-1.48 3.15-1.18 3.15-1.18.62 1.58.23 2.74.12 3.03a4.4 4.4 0 0 1 1.17 3.07c0 4.39-2.68 5.36-5.23 5.64.42.36.78 1.05.78 2.12v3.15c0 .3.21.65.79.54A11.45 11.45 0 0 0 12 .8Z"/></svg>
@@ -32,20 +33,20 @@
 </header>
 <main>
   <section class="hero" aria-labelledby="name">
-    <div class="sky"><canvas id="weather" width="800" height="340" aria-label="Pixel art of the Hong Kong skyline under a crescent moon"></canvas></div>
+    <div class="sky"><canvas id="weather" width="800" height="340" aria-label="Pixel art of the Hong Kong skyline over Victoria Harbour"></canvas></div>
     <div class="wrap">
       <div class="intro">
         <div class="location"><span class="light"></span><span data-zh="香港">Hong Kong</span><time id="clock"></time></div>
         <h1 id="name"><img src="wordmark.svg?v=3" width="310" height="90" alt="NC-s"><span class="cursor" aria-hidden="true"></span></h1>
         <p class="role" data-zh="系統分析程式員">Analyst Programmer</p>
-        <p class="introcopy" data-zh="我開發手機應用、網頁平台，以及連接兩者的雲端服務。">I build mobile apps, web platforms and the cloud services that connect them.</p>
+        <p class="introcopy" data-zh="我為零售團隊開發手機應用和網頁系統，從前端介面到雲端服務都有實作經驗。">I build mobile and web apps for retail teams, from the front-end interfaces to the cloud services behind them.</p>
         <a class="cta" href="#lab">
           <svg viewBox="0 0 20 20" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="M2 2h7v7H2zm9 0h7v7h-7zM2 11h7v7H2zm9 0h7v7h-7z"/></svg>
           <span data-zh="探索實驗室">Explore the lab</span>
         </a>
       </div>
       <div class="ambient">
-        <a href="rain.html" data-zh="維港雨夜">Harbour Rain</a>
+        <a href="rain.html" data-zh="維港風雨">Harbour Rain</a>
 <div class="switches">
   <button type="button" id="sound" title="Rain sound" aria-label="Rain sound" aria-pressed="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 9q3 3 0 6M19 5q6 7 0 14"/></svg>
@@ -72,7 +73,7 @@
       </a>
       <a class="demo" href="rain.html">
         <div class="cover"><img src="covers/rain.png" width="480" height="336" alt=""></div>
-        <h3 data-zh="維港雨夜">Harbour Rain</h3><p data-zh="調節風向和雨量，切換點陣夜景。">Change the wind and rain over Victoria Harbour.</p>
+        <h3 data-zh="維港風雨">Harbour Rain</h3><p data-zh="切換晨昏、薄霧與風雨，聽維港的雨聲。">Change the light, wind and rain over Victoria Harbour.</p>
       </a>
       <a class="demo" href="material.html">
         <div class="cover"><img src="covers/material.svg" width="480" height="336" alt=""></div>
@@ -82,18 +83,37 @@
         <div class="cover"><img src="covers/type.svg" width="480" height="336" alt=""></div>
         <h3 data-zh="點陣字工房">Dot Foundry</h3><p data-zh="自訂文字、編排動態，匯出點陣海報。">Animate a line of type and save it as a poster.</p>
       </a>
+      <a class="demo" href="voice.html">
+        <div class="cover"><img src="covers/voice.png" width="480" height="336" alt=""></div>
+        <h3 data-zh="角色語音實驗室">AI Character Lab</h3><p data-zh="跟像素貓 Miso 聊天，試試表情和語音。">Chat with Miso, switch expressions and play a reply.</p>
+      </a>
     </div>
   </section>
     <section id="projects" class="wrap lower">
-      <h2 data-zh="資料視覺化作品">Data projects</h2>
+      <h2 data-zh="精選工程作品">Featured projects</h2>
+      <article id="telemetry">
+        <div class="feature-text">
+          <h3 data-zh="交易系統監測">Trading telemetry</h3>
+          <p data-zh="用 Python 模擬交易流量，經 Express API 送到 Vue 儀表板。我把四個服務的延遲和處理量並列，方便找出延遲最高的服務。">I built a dashboard that traces simulated orders across four services. Python generates the traffic, Express serves the data and Vue charts latency alongside throughput.</p>
+          <p data-zh="選取時間點查看延遲，或切換到服務比較。">Select a point in time or compare the four services.</p>
+        </div>
+        <div class="plot">
+          <div class="plotnav"><button type="button" aria-pressed="true" data-zh="延遲趨勢">Latency</button><button type="button" aria-pressed="false" data-zh="服務比較">Services</button><span data-zh="模擬數據">Simulated</span></div>
+          <div id="trend">
+            <div class="readout"><output for="sample"></output><time></time></div>
+            <div class="trace">
+              <svg viewBox="0 0 600 112" preserveAspectRatio="none" aria-hidden="true">
+                <defs><linearGradient id="water" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#68f5c9" stop-opacity=".22"/><stop offset="1" stop-color="#68f5c9" stop-opacity="0"/></linearGradient></defs>
+                <path id="area" fill="url(#water)"/><path id="line" stroke="#68f5c9" stroke-width="2.2" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+              </svg>
+              <i aria-hidden="true"></i><input id="sample" type="range" min="0" max="11" step="1" value="6" aria-label="Select a time">
+            </div>
+            <div class="ticks"><span>14:04</span><span>14:29</span><span>14:59</span></div>
+          </div>
+          <div id="services" hidden></div>
+        </div>
+      </article>
       <div class="project-list">
-      <details>
-        <summary>
-          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M2 25h10l5-12 7 25 5-29 6 16h11"/></svg>
-          <span><strong data-zh="交易系統監測">Trading telemetry</strong><span data-zh="比較四個模擬服務的延遲和處理量。">Trace latency and throughput across four simulated services.</span></span>
-        </summary>
-        <p data-zh="Python 產生測試數據，Express API 把數據傳到 Vue 圖表。可以沿時間軸查看延遲高峰，再比較四個服務的處理量。">A Python script generates simulated traffic. An Express API feeds the Vue charts so you can match a latency spike to the throughput of each service.</p>
-      </details>
       <details>
         <summary>
           <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 31V17m9 21V9m9 22V17m9 8V14m9 24V11" stroke-width="4"/></svg>
@@ -114,8 +134,8 @@
     <div class="bio">
       <h2 data-zh="關於我">About me</h2>
       <p data-zh="我在香港任職系統分析程式員。">I’m an Analyst Programmer based in Hong Kong.</p>
-      <p data-zh="我負責分析業務需求，開發手機應用及網頁版 ERP 和 CRM 系統。">I turn business requirements into mobile apps and web-based ERP and CRM systems.</p>
-      <p data-zh="從設計手機和電腦的前端介面，到開發後端 API、設計資料庫及在 AWS 部署服務，我都有實作經驗。">I design interfaces for mobile and desktop, build back-end APIs and databases, and deploy services on AWS.</p>
+      <p data-zh="我為前線和後勤團隊開發手機應用及網頁系統。">I develop mobile apps and web applications for retail teams.</p>
+      <p data-zh="我負責分析需求、設計 ERP 和 CRM 系統的操作流程、開發 API 和資料庫，並在 AWS 部署服務。">I translate business requirements into ERP and CRM features, design APIs and databases, and deploy services on AWS.</p>
     </div>
     <ul class="skills">
       <li>
@@ -132,7 +152,7 @@
       </li>
       <li>
         <img width="46" height="46" src="icons/data.svg" alt="" loading="lazy">
-        <div><h3 data-zh="資料庫與部署">Data &amp; delivery</h3><p>PostgreSQL&nbsp;· SQL&nbsp;Server&nbsp;· MySQL&nbsp;· AWS&nbsp;EC2&nbsp;&amp;&nbsp;RDS&nbsp;· Docker&nbsp;· GitLab&nbsp;· Playwright</p></div>
+        <div><h3 data-zh="資料庫與部署">Data &amp; delivery</h3><p>PostgreSQL&nbsp;· SQL&nbsp;Server&nbsp;· MySQL&nbsp;· AWS&nbsp;EC2,&nbsp;KMS&nbsp;&amp;&nbsp;RDS&nbsp;· Docker&nbsp;· GitLab&nbsp;· Playwright</p></div>
       </li>
       <li>
         <img width="46" height="46" src="icons/model.svg" alt="" loading="lazy">
@@ -145,9 +165,17 @@
     </ul>
   </section>
 </main>
+<dialog id="search" aria-label="Search portfolio">
+  <div class="query"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" autofocus autocomplete="off" aria-label="Search" role="combobox" aria-expanded="true" aria-controls="results" aria-autocomplete="list"><button type="button" aria-label="Close">Esc</button></div>
+  <div id="results" role="listbox"></div>
+</dialog>
+<dialog id="experience" aria-labelledby="skillname">
+  <button type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  <img width="56" height="56" alt=""><h2 id="skillname"></h2><p></p><div></div>
+</dialog>
 <footer class="wrap"><a class="brand" href="./"><img src="icon.svg" alt="">NC-s</a><a href="https://github.com/NC-s">github.com/NC-s</a></footer>
-<script src="harbour.js"></script>
-<script src="rain.js"></script>
+<script src="harbour.js?v=4"></script>
+<script src="rain.js?v=4"></script>
 <script>
 const hk=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Hong_Kong',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 function showTime(){by('clock').textContent=hk.format(new Date())}
@@ -169,5 +197,6 @@ language.onclick=()=>{
 };
 try{translate(localStorage.getItem('language')==='zh')}catch{}
 </script>
+<script src="explore.js?v=1"></script>
 </body>
 </html>

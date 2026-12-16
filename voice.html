@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070e16">
+<title>AI Character Lab · NC-s</title>
+<style>
+:root{color-scheme:dark;--mint:#79f6cf;--accent:#ffb581;--muted:#a6b9ca;--edge:#223444;--card:#0e1925;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body,h1,p,h2{margin:0}
+body{font:16px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#070e16;color:#f1f7fc;-webkit-font-smoothing:antialiased}
+header,main{width:min(92vw,1160px);margin:auto}
+header,.row,.tabs,.tray,form,.speak,.bubblehead,.prompt,.switches,.brand{display:flex;align-items:center}
+header,.row,.tray,.bubblehead,.prompt{justify-content:space-between}
+header{padding:22px 0}
+.brand{gap:12px;font:15px var(--mono);color:inherit;text-decoration:none}
+.brand svg{width:27px;height:27px;stroke:none}
+.brand:hover,.quiet:hover{color:var(--mint)}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+button,input{background:none;color:inherit;border:0;padding:0;font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.switches{gap:20px}
+.switches button{min-height:40px;font-size:14px;color:#d6e3ed}
+.switches .quiet{display:flex;align-items:center;gap:7px}
+.switches hr{width:1px;height:17px;margin:0;border:0;background:#304052}
+.switches svg{height:17px;width:17px}
+h1{font-size:clamp(35px,4.3vw,58px);line-height:1.12;letter-spacing:-.048em;font-weight:650}
+:lang(zh-Hant) h1{letter-spacing:0}
+.sub{color:var(--muted);margin-top:10px;font-size:17px}
+.layout{display:grid;grid-template-columns:1.12fr 1fr;gap:20px;margin:30px 0 24px}
+.stage,.chat{background:var(--card);border:1px solid var(--edge);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.stage{justify-content:space-between}
+#scene{display:block;position:relative;flex:1;width:100%;min-height:360px;aspect-ratio:1.32;overflow:hidden;text-align:left;isolation:isolate;cursor:crosshair;background:#112e4c}
+#scene:focus-visible{outline-offset:-4px}
+canvas{image-rendering:pixelated;width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.id,.state{position:absolute;top:21px;display:flex;gap:10px;align-items:center;text-shadow:0 2px 3px #05111f}
+.id{left:24px;font:700 22px var(--mono);letter-spacing:-1px}
+.state{right:24px;color:#c4e3fc;font:14px var(--mono)}
+.state:before{content:"";width:7px;height:7px;background:var(--mint);box-shadow:0 0 12px #79f6cfa8;border-radius:50%}
+#scene.playing .state{color:var(--accent)}
+#scene.playing .state:before{background:var(--accent)}
+.tray{padding:16px 22px;border-top:1px solid var(--edge);gap:12px}
+.tabs{padding:4px;border-radius:12px;background:#060f18;gap:2px;flex:1}
+.tabs button{border-radius:9px;font-size:14px;font-weight:500;min-height:41px;flex:1;display:flex;align-items:center;gap:7px;justify-content:center;color:var(--muted);white-space:nowrap}
+.tabs button svg{width:18px;height:18px}
+.tabs button:hover{color:white}
+.tabs button[aria-pressed=true]{background:#1a3839;color:var(--mint)}
+.chat{padding:0 24px;height:100%}
+.chat>.row{padding:19px 0 16px;border-bottom:1px solid var(--edge)}
+h2{font-size:20px;letter-spacing:-.025em}
+:lang(zh-Hant) h2{letter-spacing:0}
+.speak{gap:7px;min-height:38px;justify-content:center;padding:0 12px;border:1px solid #33555d;border-radius:10px;background:#132a31;color:var(--mint);font-size:14px;font-weight:550}
+.speak:hover{border-color:var(--mint)}
+.speak svg{width:17px;height:17px}
+.speak[aria-pressed=true]{background:var(--mint);color:#0c2831}
+.speak[aria-pressed=true] .off,.speak[aria-pressed=false] .on{display:none}
+.stream{flex:1;position:relative;min-height:170px}
+#messages{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;padding:18px 3px 10px 0;scrollbar-width:thin;scrollbar-color:#355267 transparent;overflow-wrap:anywhere}
+.bubblehead{font-weight:600;font-size:14px;color:var(--mint);justify-content:flex-start;gap:8px;margin-bottom:5px}
+.bubblehead svg{width:19px;height:19px;stroke:none}
+.bot{line-height:1.58;color:#e6f1f9;max-width:44ch}
+.bot + .user{margin-top:17px}
+.user{background:#20364b;color:#e5f2ff;padding:8px 14px;border-radius:15px 15px 4px 15px;width:fit-content;max-width:88%;margin:0 0 17px auto}
+.bot a{display:block;width:fit-content;line-height:1.7;color:var(--mint);text-underline-offset:4px;font-weight:550;margin-top:8px}
+#suggestions{margin:10px 0 15px;display:grid;gap:7px}
+.prompt{width:100%;gap:8px;border:1px solid #2b3f50;background:#101f2f;color:#cbdcea;text-align:left;padding:9px 13px;min-height:42px;border-radius:10px;font-size:15px}
+.prompt:hover{background:#162b38;color:var(--mint);border-color:#40706a}
+.prompt svg{color:#83a8bd;width:17px;height:17px}
+form{padding:5px 5px 5px 14px;border:1px solid #334857;border-radius:13px;background:#070f19;gap:8px;margin-bottom:21px}
+form:focus-within{border-color:var(--mint)}
+input{min-width:0;flex:1}
+input:focus-visible{outline:none}
+input::placeholder{color:#8096a9}
+form button{display:grid;place-items:center;width:42px;height:42px;border-radius:9px;background:var(--mint);color:#04191d}
+form button:hover{background:#a1ffe3}
+form button:disabled{background:#203b42;color:#7fa39f;cursor:default}
+#notice{font-size:14px;color:var(--muted);line-height:1.6;margin:0 0 32px;max-width:82ch}
+@media(min-width:921px){h1{margin-top:clamp(6px,3vh,40px)}}
+@media(max-width:1000px){.layout{gap:14px;grid-template-columns:1fr 1fr}.chat{padding:0 18px}.tray{padding:14px 12px}.tray>span{display:none}.tabs button{font-size:14px}canvas{object-position:center}}
+@media(max-width:790px){
+ header,main{width:min(92vw,580px)}
+ header{padding:11px 0 17px}
+ .switches{gap:12px}
+ .layout{display:flex;flex-direction:column;margin:18px 0 12px;gap:14px}
+ .sub{font-size:15px;margin-top:8px}
+ #scene{min-height:0;flex:none;aspect-ratio:1.57}
+ .id,.state{top:13px;font-size:12px}
+ .id{left:16px;font-size:18px}.state{right:16px}
+ .tray{padding:9px}.tabs button{min-height:36px;gap:5px}
+ .chat>.row{padding:12px 0}
+ h2{font-size:18px}
+ .stage,.chat{border-radius:15px}
+ .stream{min-height:147px}
+ #messages{padding-top:14px}
+ #suggestions{display:flex;flex-wrap:wrap;margin-top:6px;gap:6px}
+ .prompt{width:auto;flex:auto;font-size:14px;padding:7px 10px;min-height:37px}
+ .prompt svg{width:14px;height:14px}
+ form{margin-bottom:16px}
+}
+@media(max-width:410px){.chat{padding:0 14px}.prompt svg,.tabs svg{display:none}.prompt{justify-content:center}.tabs button{font-size:13px}.brand{gap:8px}.switches{gap:10px}.speak{padding:0 9px}}
+@media(max-width:345px){.switches .quiet span{display:none}.tabs button svg{display:none}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="display:none"><symbol id="cat" viewBox="0 0 32 32"><path fill="#78f6cf" d="M2 4h4v3h4v3h12V7h4V4h4v21h-4v3H6v-3H2Z"/><path fill="#071016" d="M7 14h4v6H7zm14 0h4v6h-4zM14 20h4v3h-4z"/></symbol></svg>
+<header>
+<a class="brand" href="./index.html#lab"><svg aria-hidden="true"><use href="#cat"/></svg>NC-s / Lab</a>
+<div class="switches">
+<button id="reset" class="quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg><span data-zh="重新開始">Reset</span></button>
+<hr><button id="lang">繁中</button>
+</div>
+</header>
+<main>
+<h1 data-zh="角色語音實驗室">AI Character Lab</h1>
+<p class="sub" data-zh="跟像素貓 Miso 聊天，切換表情，再試聽裝置上的語音。">Chat with Miso, change the expression and play a reply in your device’s voice.</p>
+<div class="layout">
+<section class="stage">
+<button id="scene" type="button"><canvas width="274" height="210" aria-hidden="true"></canvas><span class="id">Miso</span><span class="state" id="state"></span></button>
+<div class="tray"><span data-zh="表情">Expression</span>
+<div class="tabs" role="group">
+<button data-mood="curious" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M7 8v2m6-3v3m-5 3h4"/></svg><span data-zh="好奇">Curious</span></button>
+<button data-mood="happy" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="m6 9 1-1 1 1m4 0 1-1 1 1M7 12q3 4 6 0"/></svg><span data-zh="開心">Happy</span></button>
+<button data-mood="sleepy" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="m6 9 1 1 1-1m4 0 1 1 1-1m-4 4h.1"/></svg><span data-zh="想睡">Sleepy</span></button>
+</div></div>
+</section>
+<section class="chat">
+<div class="row"><h2 data-zh="跟 Miso 聊天">Ask Miso</h2>
+<button id="speak" class="speak" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="off" d="M2 8h3l5-5v14l-5-5H2ZM13 7q3 3 0 6m3-9q5 6 0 12"/><path class="on" fill="currentColor" d="M4 4h12v12H4z"/></svg><span></span></button></div>
+<div class="stream"><div id="messages" role="log" aria-live="polite" tabindex="0"></div></div>
+<div id="suggestions"></div>
+<form><input autocomplete="off" maxlength="200" required>
+<button type="submit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-6 4Zm5 6h.2m3.8 0h.2m3.8 0h.2" stroke-width="2.2"/></svg></button></form>
+</section>
+</div>
+<p id="notice" role="status"></p>
+</main>
+<script>
+'use strict';
+// The skyline is painted once. Coordinates below are scene pixels.
+function harbour(create){
+ const bg=create(),g=bg.getContext('2d');
+ function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+ function halo(x,y,r,c){const f=g.createRadialGradient(x,y,0,x,y,r);f.addColorStop(0,c);f.addColorStop(1,'#00000000');rect(x-r,y-r,r*2,r*2,f)}
+ let seed=723;
+ const rnd=n=>Math.floor(((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)*n);
+ const sky=g.createLinearGradient(0,0,0,210);
+ ['#061326','#15355c','#3d5586','#d38593','#202c46','#071525'].forEach((c,i)=>sky.addColorStop([0,.31,.52,.67,.75,1][i],c));
+ rect(0,0,274,210,sky);halo(133,87,112,'#0eacc87f');halo(220,45,28,'#8adfff66');
+ for(let i=0;i<180;i++)rect(rnd(274),rnd(113),1,1,['#8eceff','#bdd7e9','#3878aa','#36557a'][rnd(4)]);
+ for(let i=0;i<23;i++){
+   const x=rnd(280)-10,y=54+rnd(68);
+   for(let j=0;j<5;j++)rect(x+rnd(29),y+rnd(4),8+rnd(35),1+rnd(3),'#d6adf116')
+ }
+ for(let y=-10;y<=10;y++)for(let x=-10;x<=10;x++)
+   if(x*x+y*y<106&&(x-5)**2+(y+4)**2>92)rect(x+221,y+46,1,1,'#fff9dd');
+ for(let i=0;i<2;i++)for(let x=-8;x<274;){
+   const h=10+rnd(33)+i*rnd(16),w=6+rnd(9),y=151-h;
+   rect(x,y,w,h,i?'#172d4b':'#385078');rect(x,y,2,h,i?'#283c64':'#465687');rect(x+2,y-2,w-5,2,'#1f3457');
+   if(!rnd(3))rect(x+4,y-7,1,6,'#28476b');
+   for(let a=x+2;a<x+w-1;a+=3)for(let b=y+2;b<148;b+=3)if(rnd(5)<2)rect(a,b,2,1,['#586a92','#87bcce','#f6c293','#668cc6'][rnd(4)]);
+   x+=w+1
+ }
+ // Angular glass tower, striped residential blocks and a crown lit by the moon.
+ rect(22,77,22,74,'#0f253e');rect(26,60,1,18,'#719cb5');rect(39,66,1,14,'#719cb5');
+ for(let y=0;y<77;y++){
+   rect(23,77+y,1,1,'#5f92b6');rect(43,77+y,1,1,'#38678b');
+   const x=y%36<18?y%18:18-y%18;
+   if(y>6)rect(24+x,77+y,1,1,'#7fc0dd');
+   if(y>18)rect(42-x,77+y,1,1,'#5095bf');
+   if(!rnd(3))rect(26+rnd(12),77+y,3,1,'#4570a1');
+ }
+ for(let j=0;j<7;j++){let x=230+j*3,y=73+Math.abs(3-j)*2;rect(x,y,3,76,'#101e35');rect(x,y,1,63,'#4582aa');rect(x,y,1,10,'#a4d6f9')}
+ for(let y=89;y<=142;y+=4)rect(230,y,20,1,'#365374');
+ for(let i=0;i<21;i++){
+   let x=i*14-4,w=8+rnd(13),y=110+rnd(29);
+   rect(x,y,w,154-y,'#0c192c');rect(x+2,y-4,w-5,4,'#182944');rect(x,y,w,1,'#5c728d');
+   for(let j=x+2;j<x+w-2;j+=4)for(let k=y+3;k<152;k+=4)rect(j,k,2,2,['#15334c','#36597d','#2c5073','#ae8475','#78b3de','#fac397'][rnd(6)])
+ }
+ rect(0,150,274,60,'#092035');rect(0,150,274,1,'#ffa38c');
+ for(let i=0;i<370;i++)rect(rnd(274),151+rnd(32),2+rnd(9),1,['#16426c','#2b577e','#ba727466','#c1c9fb33'][rnd(4)]);
+ // Rooftop rail and landing pad.
+ rect(0,178,274,32,'#071727');rect(0,177,274,2,'#355570');
+ for(let i=0;i<25;i++)rect(11*i,178,1,3,'#091524');
+ for(let x=-6;x<274;x+=28){rect(x,161,4,16,'#071421');rect(x,160,3,2,'#446282')}
+ rect(0,161,274,2,'#14223d');rect(0,161,274,1,'#587192');
+ for(let y=180;y<210;y+=7)rect(0,y,274,1,'#0d253d')
+ function disc(w,h,y,color){for(let i=-h;i<=h;i++){const r=Math.round(w*Math.sqrt(1-i*i/(h*h)));rect(139-r,y+i,2*r,1,color)}}
+ halo(139,176,73,'#147885aa');disc(61,9,185,'#07111f');disc(61,9,182,'#206073');disc(60,9,181,'#081725');disc(57,8,180,'#60ddcd');disc(55,7,180,'#112942');disc(39,5,180,'#226375');disc(36,4,180,'#13253b');halo(139,166,40,'#4fffdca6');
+ return bg
+}
+function sprite(g,t,mood,dx,dy,say,wink){
+ const ink='#071525',deep='#164863',shade='#237583',mid='#48b39d',mint='#87f1c8',hi='#caffec',white='#f1fffa',glow='#76ffdc',peach='#ffb978',red='#be5432',orange='#f88342';
+ const happy=mood==='happy',tired=mood==='sleepy';
+ const bob=Math.round((tired?1.5:2.4)*Math.sin(t*(happy?4:2.25)));
+ const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+ function round(x,y,w,h,d,c){r(x+d,y,w-2*d,h,c);r(x,y+d,w,h-2*d,c);if(d>1)r(x+1,y+1,w-2,h-2,c);if(d>3){r(x+1,y+1,1,1,ink);r(x+w-2,y+1,1,1,ink)}}
+ function pair(fn){for(let a of [-1,1]){g.save();g.scale(a,1);fn(a);g.restore()}}
+ g.save();g.translate(136,99+bob*2);g.scale(2,2);
+ // Curved striped tail.
+ const tail=[[10,24],[16,24],[21,22],[26,19],[30,15],[31,10],[31,5],[34,1],[38,-1]].map(([x,y],i)=>[x+Math.round(i*i*.065*Math.sin(t*2)),y]);
+ for(const d of [5,3])tail.forEach(([x,y],i)=>round(x-d,y-d,2*d,2*d,2,d===5?ink:i===8?peach:i%3?mid:shade));
+ let [tx,ty]=tail.at(-1);round(tx-4,ty-4,8,8,2,orange);r(tx-3,ty-3,5,3,peach);r(tx-2,ty-3,2,1,white);
+ // Feet, compact metal body and paws.
+ pair(()=>{round(3,24,11,10,2,ink);round(4,25,9,7,2,deep);r(6,28,5,2,mint)});
+ round(-14,7,28,23,4,ink);round(-12,9,24,19,3,shade);round(-10,13,18,14,3,mid);
+ round(-7,15,14,12,2,hi);round(-6,16,12,10,2,deep);r(-4,18,8,5,ink);r(-3,19,2,3,mint);r(0,19,2,3,mint);r(3,19,1,3,orange);
+ pair(a=>{const arm=Math.round(Math.sin(t*3+a))-(happy?3:0);round(10,14+arm,10,13,3,ink);round(11,15+arm,8,10,2,shade);round(11,15+arm,7,8,2,mint);r(12,16+arm,4,2,hi);r(13,23+arm,2,2,deep);r(16,23+arm,1,2,deep)});
+ // Scarf, fluttering to the left.
+ for(let i=0;i<16;i++){
+  const y=10+Math.round(i*.4+Math.sin(i*.5+t*3)*1.5);
+  r(-15-i,y,3,6,ink);r(-14-i,y+1,2,4,i===12?peach:red)
+ }
+ round(-16,8,32,8,2,ink);round(-15,9,30,6,2,red);r(-13,11,24,3,orange);r(-9,12,10,1,peach);
+ round(-16,11,7,6,1,orange);r(-15,12,5,2,peach);
+ // Feline head, recessed glass screen, glowing ears and receiver fins.
+ g.translate(Math.round(dx*1.2),Math.round(dy*1.25)+(tired?2:0));
+ pair(a=>{
+  for(let i=0;i<22;i++){
+   const w=Math.min(21,Math.floor(i*.85)+3),x=22-Math.floor(i/6);
+   let y=-30+i+(tired?4:0)+(a===1&&wink?2:0);
+   r(x-w,y,w+2,1,ink);
+   if(i>=2)r(x-w+2,y,w-2,1,a<0?hi:mint);
+   if(i>=6)r(x-w+5,y,Math.max(0,w-7),1,shade);
+   if(i>=9)r(x-w+7,y,w-10,1,i<13?peach:orange)
+  }
+ });
+ round(-25,-17,50,29,4,ink);r(-20,-18,40,30,ink);r(-15,-19,30,4,ink);
+ round(-23,-16,46,26,3,shade);round(-23,-16,45,24,3,mid);round(-22,-16,42,22,3,mint);
+ r(-16,-17,32,3,mint);r(-16,-17,29,1,hi);r(-21,-15,14,2,hi);r(-20,-15,7,1,white);r(-22,-12,2,6,hi);
+ r(-4,-17,2,4,mid);r(0,-17,2,4,mid);r(4,-17,2,4,mid);
+ pair(()=>{round(22,-10,6,16,2,ink);r(23,-8,4,12,shade);r(24,-8,2,9,mid);r(24,-6,2,4,hi);r(24,2,2,1,peach)});
+ round(-21,-12,42,21,3,deep);round(-20,-11,40,19,3,ink);r(-18,-9,36,3,'#0b2034');r(-17,-9,15,1,'#17344e');r(-17,-8,4,1,'#183952');
+ let blink=(t%3.9>3.72);
+ pair(a=>{
+   let x=10+Math.round(dx*2)*a,y=-3+Math.round(dy*1.5);
+   if(blink||wink&&a<0||tired){r(x-4,y+1,8,2,glow);if(tired){r(x-4,y,1,2,glow);r(x+3,y,1,2,glow)}}
+   else if(happy){r(x-4,y,2,3,glow);r(x-3,y-2,2,3,glow);r(x-2,y-3,4,2,glow);r(x+1,y-2,2,3,glow);r(x+2,y,2,3,glow)}
+   else {round(x-3,y-4,6,9,2,'#19665e');round(x-2,y-4,4,8,1,glow);r(x-1,y-3,2,3,white);r(x-1,y+2,2,2,'#42cbbd')}
+   r(13,3,4,1,happy?'#ff997f':'#c36c63');r(14,4,2,1,'#904956');
+ });
+ if(say){const h=1+Math.floor(Math.abs(Math.sin(say*10))*4);round(-3,1,6,h+1,1,glow);r(-2,1+h,4,1,'#ff9272')}
+ else if(tired)r(-1,3,2,2,glow);
+ else {r(-4,1,1,2,glow);r(-3,3,2,1,glow);r(-1,2,2,1,glow);r(1,3,2,1,glow);r(3,1,1,2,glow)}
+ if(tired){for(let i=0;i<2;i++){const x=-34+6*i,y=-17-8*i+Math.round(Math.sin(t*2));r(x,y,5,1,hi);r(x,y+4,5,1,hi);for(let j=1;j<4;j++)r(x+4-j,y+j,1,1,hi)}}
+ if(happy||wink){for(let s=0;s<2;s++){let x=-35+s*6,y=-12-s*9+Math.round(2*Math.sin(t*3+s));['0110110','1111111','1111111','0111110','0011100','0001000'].forEach((row,j)=>[...row].forEach((bit,k)=>{if(bit==='1')r(x+k,y+j,1,1,s?'#ffc078':'#fa8886')}))}}
+ g.restore()
+}
+// UI wiring.
+const $=id=>document.getElementById(id), scene=$('scene'), log=$('messages'), play=$('speak');
+const form=document.querySelector('form'), input=form.querySelector('input'), send=form.querySelector('button');
+let zh=false;
+try{zh=localStorage.getItem('language')==='zh'}catch{}
+const tr=(en,tw)=>zh?tw:en;
+const renderer=scene.querySelector('canvas').getContext('2d');
+const backdrop=harbour(()=>{const c=document.createElement('canvas');c.width=274;c.height=210;return c});
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let mood='curious', tapUntil=0, x=0,y=0,tx=0,ty=0, lastFrame=-99;
+let sound='', started=0, timer=0, current=null, lastReply='', silentOnly=false;
+function paint(now){
+ if(document.hidden)return;
+ if(now-lastFrame>=40){
+  lastFrame=now;
+  let t=reduced.matches?0:now/1000;
+  x+=(tx-x)*.3;y+=(ty-y)*.3;
+  renderer.drawImage(backdrop,0,0);
+  for(let i=0;i<15;i++){
+   renderer.fillStyle='rgba(198,237,255,'+(.45+.45*Math.sin(t*2.7+i*12))+')';
+   renderer.fillRect(12+i*18,29+i*31%59,1,1)
+  }
+  sprite(renderer,t,mood,reduced.matches?0:x,reduced.matches?0:y,
+         started?(reduced.matches ? .15:Math.max(.001,(now-started)/1000)):0,now<tapUntil)
+ }
+ requestAnimationFrame(paint)
+}
+scene.onpointermove=e=>{
+ const box=scene.getBoundingClientRect();
+ tx=(e.clientX-box.left)*2/box.width-1;ty=(e.clientY-box.top)*2/box.height-1
+};
+scene.onpointerleave=()=>{tx=0;ty=0};
+scene.onclick=()=>{tapUntil=performance.now()+1200;updateSound();setTimeout(updateSound,1210)};
+const moods=[...document.querySelectorAll('[data-mood]')];
+function setMood(choice){
+ mood=choice;
+ for(const el of moods)el.setAttribute('aria-pressed',String(el.dataset.mood===mood))
+}
+for(const el of moods)el.onclick=()=>setMood(el.dataset.mood);
+
+// Only installed voices are eligible. Speech input is always a prepared reply.
+const synth=window.speechSynthesis;
+function voice(){
+ if(!synth||!window.SpeechSynthesisUtterance||silentOnly)return;
+ const list=synth.getVoices().filter(v=>v.localService&&(zh?/^(zh|yue)/i:/^en/i).test(v.lang));
+ return list.find(v=>zh?/^(yue|zh[-_]HK)/i.test(v.lang):v.default)||list[0]
+}
+function updateSound(){
+ const silent=sound==='preview'||!voice();
+ play.querySelector('span').textContent=sound?tr('Stop','停止'):silent?tr('Silent preview','無聲預覽'):tr('Read reply','朗讀回覆');
+ play.setAttribute('aria-pressed',String(!!sound));
+ scene.classList.toggle('playing',!!sound);
+ $('state').textContent=sound==='voice'?tr('Speaking','朗讀中'):sound==='preview'?tr('Preview','預覽中'):performance.now()<tapUntil?tr('Purr!','呼嚕！'):tr('Ready','待命中');
+ $('notice').textContent=tr('Miso uses local rules. Messages stay in this tab. ','Miso 按內建規則回覆，訊息只留在這個分頁。')+
+  (silent?tr('No matching device voice is available. Preview the mouth animation without audio.','找不到相符的裝置語音，可無聲預覽嘴形。'):tr('Only the latest reply is read aloud, using an on-device voice.','裝置語音只會朗讀 Miso 最新的回覆。'))
+}
+function stop(){
+ const cancel=current;current=null;
+ clearTimeout(timer);started=0;sound='';
+ if(cancel)synth.cancel();
+ updateSound()
+}
+function preview(){
+ sound='preview';started=performance.now();updateSound();
+ timer=setTimeout(stop,Math.min(11000,1100+lastReply.length*(zh?140:47)))
+}
+play.onclick=()=>{
+ if(sound){stop();return}
+ const selected=voice();
+ if(!selected){preview();return}
+ const line=new SpeechSynthesisUtterance(lastReply);
+ line.lang=selected.lang;line.voice=selected;line.rate=mood==='sleepy' ? .8:mood==='happy'?1.08:.98;
+ line.pitch=mood==='sleepy' ? .88:mood==='happy'?1.25:1.06;
+ current=line;sound='voice';updateSound();
+ line.onstart=()=>{
+  if(current!==line)return;
+  clearTimeout(timer);started=performance.now();timer=setTimeout(stop,35000)
+ };
+ line.onend=()=>{if(current===line)stop()};
+ line.onerror=()=>{
+  if(current!==line)return;
+  silentOnly=true;stop();preview()
+ };
+ timer=setTimeout(line.onerror,2600);
+ try{synth.speak(line)}catch{line.onerror()}
+};
+if(synth)synth.addEventListener?.('voiceschanged',()=>{silentOnly=false;updateSound()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else requestAnimationFrame(paint)});
+window.addEventListener('pagehide',stop);
+
+// Each branch has a short answer and three related paths through the portfolio.
+function branches(){
+ return {
+  welcome:{a:tr('Hi, I’m Miso. I keep watch over Victoria Harbour. Ask me about NC-s, or let me show you around the lab.','嗨，我是 Miso，負責看守維港夜景。想認識 NC-s，還是讓我帶你逛逛實驗室？'),next:['demo','owner','how']},
+  cloud:{match:/\b(?:aws|amazon|ec2|kms|rds|cloud)\b|雲端/i,q:tr('Which AWS services?','用過哪些 AWS 服務？'),
+   a:tr('NC-s has worked with EC2 for compute, RDS for relational databases and KMS for managing encryption keys.','NC-s 使用過 EC2 運行應用程式、RDS 管理關聯式資料庫和 KMS 管理加密金鑰。'),next:['stack','owner','demo']},
+  stack:{match:/tech|stack|toolkit|mobile|developer tools|development|programming|language|desktop|database|sql|react|typescript|laravel|前端|後端|手機|程式|技術|工具|開發工具/i,q:tr('What’s in the toolkit?','平時用哪些技術？'),
+   a:tr('NC-s builds mobile interfaces with React Native and Expo. On the server side, the toolkit includes Node.js, Laravel, PostgreSQL and SQL Server.','NC-s 用 React Native 和 Expo 開發手機介面，後端則會用到 Node.js、Laravel、PostgreSQL 和 SQL Server。'),next:['cloud','owner','how']},
+  owner:{match:/nc[ -]?s|built you|made you|creator|analyst|career|job|engineer|開發者|作者|工作|誰做/i,q:tr('Who is NC-s?','NC-s 是誰？'),
+   a:tr('NC-s is an Analyst Programmer in Hong Kong who builds applications for phones and desktops, from the interface to the APIs and databases behind it.','NC-s 是香港的程式分析員，開發手機及桌面應用程式，工作涵蓋介面、後端 API 和資料庫。'),next:['stack','cloud','demo'],url:'index.html#about',label:tr('About NC-s','關於 NC-s')},
+  voice:{match:/voice|talk|speak|audio|sound|listen|read aloud|語音|聲音|說話|朗讀|聽|發聲/i,q:tr('Can you speak?','可以聽聽你的聲音嗎？'),
+   a:tr('Tap Read reply to hear me through an installed voice. If you see Silent preview, your browser hasn’t offered a local voice for this language.','按「朗讀回覆」可試聽裝置語音。如果只看到「無聲預覽」，表示瀏覽器未提供這種語言的本機語音。'),next:['how','cat','demo']},
+  how:{match:/how.*work|built|made|model|\bai\b|bot|llm|privacy|data|規則|運作|怎麼做|如何做|隱私|模型|人工智能/i,q:tr('How do you work?','你怎樣運作？'),
+   a:tr('I look for keywords and choose a hand-written reply. No language model is running here. A canvas draws my face, and a little timer moves my mouth as I speak.','我會找出關鍵字，選擇預先寫好的回答，沒有使用語言模型。Canvas 負責繪畫我的表情，朗讀時用計時器控制嘴形。'),next:['voice','cat','owner']},
+  rain:{match:/rain|weather|hong kong|harbou?r|skyline|city|天氣|下雨|雨|維港|香港|夜景/i,q:tr('Take me to the harbour','帶我去維港'),
+   a:tr('My favourite view is the Hong Kong skyline in the rain. Open the rain scene and turn on the sound for a little company while you work.','我最喜歡雨中的香港夜景。打開維港雨景，再開啟雨聲，讓它陪你工作吧。'),next:['colour','motion','cat'],url:'rain.html',label:tr('Visit the harbour','打開維港雨景')},
+  colour:{match:/colou?r|palette|swatch|hex|色|配搭/i,q:tr('Show me colours','看看色卡'),
+   a:tr('I’d start with the colour cards. Try pairing a bright accent like my mint ears with a dark background like the harbour.','試試看色卡吧。挑一種像我耳朵的薄荷綠，搭配維港那樣的深藍色背景。'),next:['motion','type','material'],url:'colour.html',label:tr('Explore colour cards','瀏覽色卡')},
+  motion:{match:/motion|animat|interaction|button|動畫|動效|互動|按鈕/i,q:tr('Show me motion','看看互動動效'),
+   a:tr('Try the motion demos. Watch what happens just after you let go of a control. A tiny bounce can make it feel like a real switch.','試試互動動效。留意放開按鈕的瞬間，輕輕回彈一下，就有了實體開關的手感。'),next:['rain','colour','type'],url:'motion.html',label:tr('Try the interactions','試玩互動動效')},
+  material:{match:/material|focus|timer|介面|材質|專注|計時/i,q:tr('Try a focus timer','試試專注計時器'),
+   a:tr('In Material Studies you can switch between four styles on the same timer. Try changing the style while counting down.','在介面材質實驗裡，同一個計時器有四種風格。試試在倒數時切換外觀。'),next:['motion','type','rain'],url:'material.html',label:tr('Open Material Studies','打開介面材質實驗')},
+  type:{match:/font|type|typo|letter|字體|文字|排版/i,q:tr('What about type?','有字體實驗嗎？'),
+   a:tr('Try Dot Foundry. Turn a line of text into a field of moving dots, then save your favourite frame as a poster.','試試點陣字工房。把一行字變成動態點陣，再選最喜歡的一刻存成海報。'),next:['motion','colour','rain'],url:'type.html',label:tr('Explore type','瀏覽字體實驗')},
+  cat:{match:/miso|cat|about yourself|介紹一下你自己|who are you|name|meow|pet|mood|happy|sleep|你的名字|你是誰|貓|喵|表情|開心|睡/i,q:tr('Tell me about yourself','介紹一下你自己'),
+   a:tr('I’m a rooftop cat with a charging pad and a very long tail. Tap me for a wink, or try Sleepy to see what happens after the last ferry.','我是天台上的像素貓，有個充電座和一條長長的尾巴。點我一下，我會眨眨眼。試試「想睡」，看看尾班船開走後的我。'),next:['how','voice','rain']},
+  demo:{match:/suggest|demo|help|show|lab|project|portfolio|recommend|what can|作品|幫|示範|推介|推薦|實驗|做什麼|做咩/i,q:tr('Pick a demo for me','推薦一個作品'),
+   a:tr('Start with the rain scene for a quiet minute over the harbour. If you’re building an interface, I’d go for the colour cards or the motion demos.','想放鬆一下，我推薦維港雨景。正在設計介面的話，試試色卡或互動動效吧。'),next:['rain','colour','motion'],url:'rain.html',label:tr('Open the rain scene','打開維港雨景')},
+  hello:{match:/\b(hi|hello|hey|thanks|thank you|bye)\b|嗨|哈囉|你好|多謝|謝謝|再見/i,a:tr('Meow! There’s room on my rooftop. Want to hear about the person who made this lab?','喵！天台還有空位。想聽聽實驗室作者的故事嗎？'),next:['owner','cat','demo']},
+  unknown:{a:tr('That’s outside my little rulebook. I can explain how my voice works, introduce NC-s or point you to a demo.','我的小手冊裡沒有這個答案。我可以解釋語音功能、介紹 NC-s，或推薦一個作品。'),next:['voice','owner','demo']}
+ }
+}
+let topics;
+function matchTopic(text){return Object.values(topics).find(item=>item.match?.test(text))||topics.unknown}
+function reply(item,userText){
+ stop();
+ if(userText){
+  const msg=document.createElement('div');msg.className='user';msg.textContent=userText;log.append(msg)
+ }
+ const response=document.createElement('div');response.className='bot';
+ response.innerHTML='<div class="bubblehead"><svg aria-hidden="true"><use href="#cat"/></svg>Miso</div>';
+ lastReply=item.a;response.append(item.a);
+ if(item.url){const link=document.createElement('a');link.href='./'+item.url;link.textContent=item.label;response.append(link)}
+ log.append(response);
+ while(log.childElementCount>31){log.firstElementChild.remove();log.firstElementChild.remove()}
+ $('suggestions').replaceChildren(...item.next.map(key=>{
+  const option=topics[key],button=document.createElement('button');
+  button.className='prompt';button.textContent=option.q;
+  button.onclick=()=>reply(option,option.q);return button
+ }));
+ log.scrollTop=Math.max(0,Math.min(log.scrollHeight-log.clientHeight,response.offsetTop-10))
+}
+input.oninput=()=>{send.disabled=!input.value.trim()};
+form.onsubmit=e=>{
+ e.preventDefault();const text=input.value.trim();
+ if(!text)return;
+ reply(matchTopic(text),text);input.value='';send.disabled=true;input.focus()
+};
+function reset(){
+ setMood('curious');tapUntil=0;input.value='';send.disabled=true;
+ log.replaceChildren();topics=branches();reply(topics.welcome)
+}
+function applyLanguage(){
+ document.documentElement.lang=zh?'zh-Hant':'en';
+ $('lang').textContent=tr('繁中','EN');
+ document.querySelectorAll('[data-zh]').forEach(el=>{
+  if(!el.dataset.en)el.dataset.en=el.textContent;
+  el.textContent=tr(el.dataset.en,el.dataset.zh)
+ });
+ $('reset').setAttribute('aria-label',tr('Reset conversation','重新開始對話'));
+ $('lang').setAttribute('aria-label',tr('切換至繁體中文並重新開始對話','Switch to English and restart chat'));
+ scene.setAttribute('aria-label',tr('Pet Miso the pixel cat','摸摸像素貓 Miso'));
+ document.querySelector('.tabs').setAttribute('aria-label',tr('Expression','表情'));
+ send.setAttribute('aria-label',tr('Send message','送出訊息'));
+ log.setAttribute('aria-label',tr('Conversation','對話紀錄'));
+ input.placeholder=tr('Ask about the lab…','問問實驗室的作品…');
+ input.setAttribute('aria-label',tr('Message Miso','傳訊息給 Miso'));
+ silentOnly=false;reset()
+}
+$('reset').onclick=reset;
+$('lang').onclick=()=>{
+ zh=!zh;try{localStorage.setItem('language',zh?'zh':'en')}catch{}
+ applyLanguage()
+};
+applyLanguage();requestAnimationFrame(paint)
+</script>
+</body>
+</html>

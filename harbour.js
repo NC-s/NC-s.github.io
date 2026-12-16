@@ -1,5 +1,5 @@
 // Victoria Harbour, a procedural pixel panorama. All coordinates are in scene pixels.
-window.drawHarbour = function drawHarbour(canvas, seed = 17, shadeTitle = true) {
+window.drawHarbour = function drawHarbour(canvas, seed = 17, shadeTitle = true, phase = 'night') {
   const W = canvas.width = 800, H = canvas.height = 340;
   const ctx = canvas.getContext('2d');
   const frame = ctx.createImageData(W, H), data = frame.data;
@@ -57,6 +57,20 @@ window.drawHarbour = function drawHarbour(canvas, seed = 17, shadeTitle = true) 
     return (1-b)*((1-a)*lattice[k]+a*lattice[(k+1)&65535])+
       b*((1-a)*lattice[(k+256)&65535]+a*lattice[(k+257)&65535]);
   }
+  // Keep the same skyline and window pattern in all four lighting studies.
+  // Parameters change the sky, hills, glazing, and the colour of the reflected light.
+  const sun = {
+    dawn: { x:501, y:101, r:18, zenith:0x234879, horizon:0xffb89e, mist:0xffe0b2,
+      cloud:0x75638f, edge:0xffd5bb, hills:[0xaf8292,0x876989,0x574c71],
+      front:0x283959, window:0xc3eef5, rim:0xffbc8a, water:0x417894 },
+    day: { x:530, y:47, r:13, zenith:0x1068a0, horizon:0xa5e8ee, mist:0xfff4cd,
+      cloud:0x599cbb, edge:0xf5fffb, hills:[0x77b0bd,0x5692a5,0x356e8a],
+      front:0x295478, window:0xc4edff, rim:0xe3faff, water:0x23859e },
+    dusk: { x:497, y:125, r:23, zenith:0x291f59, horizon:0xff7a60, mist:0xffb049,
+      cloud:0x532956, edge:0xf97980, hills:[0x96516e,0x663b68,0x472d57],
+      front:0x271e46, window:0xb8b8ff, rim:0xff8560, water:0x614576 }
+  }[phase];
+  const day = phase === 'day';
   const moonX=514, moonY=54;
   for(let y=0;y<264;y++) for(let x=0;x<W;x++){
     const f = Math.exp(-((x-562)**2/73000+(y-158)**2/15900));
@@ -76,21 +90,50 @@ window.drawHarbour = function drawHarbour(canvas, seed = 17, shadeTitle = true) 
       const core=mix(0x081429,0x245569,f*.67+g*.1);
       c = mix(c,mix(edge,core,l),.22+Math.min(.57,l*2));
     }
+    if (sun) {
+      const elevation = sat(y/160);
+      const haze = Math.exp(-((x-sun.x)**2/57000+(y-sun.y)**2/7400));
+      c = mix(sun.zenith, sun.horizon, Math.floor(44*(elevation+.23*haze+d))/44);
+      c = mix(c,sun.mist,haze*(day ? .43:.74));
+      const feather = Math.floor(7*sat((band-.43)*2.6+d))/7;
+      const light = mix(sun.edge,sun.mist,haze*.65);
+      if (band>.43) {
+        const layer = mix(light,sun.cloud,feather*(1-haze*.54));
+        c = mix(c,layer,(.22+Math.min(.61,feather*2))*(1-.46*haze));
+      }
+    }
     dot(x,y,c);
   }
-  glow(550,190,225,117,0x7de5d0,.69);
+  if (!sun) glow(550,190,225,117,0x7de5d0,.69);
   for(let j=0;j<330;j++){
     let x=int(W),y=int(151);
     if(y>105 && random()<.75) continue;
     let c=pick([aqua,frost,0x52a5bd]);
-    dot(x,y,c,random()*.65+.14);
-    if(random()<.065) {
+    const strength = random()*.65+.14;
+    if(!sun) dot(x,y,c,strength);
+    if(random()<.065 && !sun) {
       box(x-1,y,3,1,c,.46);box(x,y-1,1,3,c,.46);lamp(x,y,frost,5);
     }
   }
+  if (sun) {
+    const {x,y,r} = sun;
+    glow(x,y,105,90,sun.mist,.56);
+    glow(x,y,r+17,r+17,0xfff0bf,.54);
+    for(let j=-r;j<=r;j++) {
+      const span = Math.floor(Math.sqrt(r*r-j*j));
+      box(x-span,y+j,2*span+1,1,mix(0xffffe9,day?0xfffdda:0xffdd7b,(j+r)/(r*2)));
+    }
+    // Sunlit edges of thin clouds pass in front of the disc.
+    for(let j=0;j<26;j++) {
+      const v=y-7+Math.floor(noise(j*8,6)*33);
+      const u=x-115+Math.floor(noise(j*6,1)*179);
+      box(u,v,Math.floor(6+noise(j*5,14)*59),1,sun.edge,.34);
+    }
+  } else {
   glow(moonX,moonY,38,38,0x66ffef,.29);
   for(let i=-15;i<=15;i++)for(let j=-15;j<=15;j++){
     if(i*i+j*j<208 && (i-6)**2+(j+4)**2>178) dot(moonX+i,moonY+j,i*i+j*j>175?0x8feee9:0xe5fff8);
+  }
   }
   for(let j=0;j<67;j++){
     const x=230+int(580), y=65+int(127);
@@ -99,23 +142,23 @@ window.drawHarbour = function drawHarbour(canvas, seed = 17, shadeTitle = true) 
 
   // Hills and the distant, misty buildings on the far shore.
   for(let z=0;z<3;z++){
-    const col=[0x25566d,0x193d55,0x10293e][z];
+    const col=(sun ? sun.hills : [0x25566d,0x193d55,0x10293e])[z];
     for(let x=0;x<W;x++) {
       const y = 185+z*19 - 29*Math.cos((x-365)*.015+z*.39) - 31*noise(x/85,z+33)
         -7*noise(x/21,z+30) - 4*noise(x/6,z+67);
-      for(let j=y|0;j<264;j++) dot(x,j,mix(col,0x5cbdc6,(j-y)/157));
+      for(let j=y|0;j<264;j++) dot(x,j,mix(col,sun?sun.mist:0x5cbdc6,(j-y)/157));
       if(random()<.22)dot(x,y+2+int(11),pick([amber,0xa7e2e8]),random()*.72);
     }
   }
   for(let x=0;x<W;x+=4+int(6)){
     const w=5+int(10), y=159+int(65)+Math.round(18*Math.cos(x/58));
-    const c=mix(0x183f55,0x508b99,random()*.63);
+    const c=sun?mix(sun.hills[2],sun.mist,random()*.37):mix(0x183f55,0x508b99,random()*.63);
     box(x,y,w,260-y,c);box(x+1,y-3,w-3,3,c);
     box(x,y,1,256-y,0x54a8ac,.48);
     for(let i=x+1;i<x+w-1;i+=2)for(let j=y+1;j<252;j+=3)
       if(random()<.37)dot(i,j,pick([frost,aqua,amber]),.15+random()*.52);
   }
-  glow(542,218,215,105,0x6fffe9,.22);
+  glow(542,218,215,105,sun?sun.rim:0x6fffe9,.22);
   function mast(x,y,h){
     box(x,y-h,1,h,0x152c3a);
     box(x-1,y-h*.5,3,Math.ceil(h*.5),0x133449);
@@ -123,7 +166,9 @@ window.drawHarbour = function drawHarbour(canvas, seed = 17, shadeTitle = true) 
   }
   function tower(x,y,w,mode=0,accent=blue,near=false) {
     const base=260, side = Math.floor(w*.31), a=x+side;
-    const front = mix(near?0x071625:0x0d293e,0x185170,random()*(near ? .19 : .45));
+    const front = sun
+      ? mix(sun.front,near?0x041626:sun.window,random()*(near ? .62:day ? .35:.13))
+      : mix(near?0x071625:0x0d293e,0x185170,random()*(near ? .19 : .45));
     const shade = mix(front,0x020a15,.5);
     box(x,y,w,base-y,front); box(x,y,side,base-y,shade);
     box(x,y,w,1,accent,.28);box(x+w-1,y,1,base-y,accent,.33);
@@ -139,6 +184,14 @@ window.drawHarbour = function drawHarbour(canvas, seed = 17, shadeTitle = true) 
     }
     if(mode===3)for(let i=a;i<x+w;i+=4)box(i,y+1,1,base-y-1,accent,.41);
     box(a,y,1,base-y,accent,.38);
+    if (sun) {
+      box(x<sun.x?x+w-1:x,y,1,base-y,sun.rim,near ? .26:.64);
+      box(a,y,w-side,1,sun.rim,.69);
+      for(let z=1;z<base-y;z++) {
+        const gleam = (1-z/(base-y))*(.55+noise((y+z)/9,x)*.45);
+        box(a,y+z,w-side-1,1,sun.window,(day ? .43:.17)*gleam);
+      }
+    }
     const top = int(w*.42);
     box(x+2,y-3,w-5,3,shade);box(x+2+top,y-5,Math.max(2,w-top-7),2,front);
     if(random()<.63)mast(x+3+int(w-6),y-3,6+int(16));
@@ -167,10 +220,11 @@ window.drawHarbour = function drawHarbour(canvas, seed = 17, shadeTitle = true) 
     for(let u=-w;u<w;u++){
       let c = u<0?0x154264:0x0f2f45;
       if(y%3===0 && random()<.4) c=pick([0x2d7997,0x56bbbd,0x27506e,0x90beb5]);
-      if(u%3===0)c=mix(c,0x73ecef,u<0?.38:.21);
+      if(u%3===0)c=mix(c,0x73ecef,u<0 ? .38:.21);
       if(u===-w||u===w-1)c=0x4eb8c9;
       if(y<89 && u%3===0)c=mix(0x44aec4,0xbbfffb,random());
       if(y%27===0)c=0x091b2d;
+      if (sun) c=mix(c,u<0?sun.rim:sun.window,(day ? .49:.25)*(1-(y-56)/271));
       dot(628+u,y,c);
     }
   }
@@ -180,7 +234,7 @@ window.drawHarbour = function drawHarbour(canvas, seed = 17, shadeTitle = true) 
     if(Math.abs(u)===12)lamp(628+u,y-1,coral,5);
   }
   for(let y=86;y<=200;y+=54)box(612,y,32,1,0x7aeced,.74);
-  glow(625,73,36,46,aqua,.21);
+  glow(625,73,36,46,sun?sun.rim:aqua,.21);
 
   // Bank of China Tower, light-traced diagonal braces and twin spires.
   const bx=548;
@@ -188,7 +242,8 @@ window.drawHarbour = function drawHarbour(canvas, seed = 17, shadeTitle = true) 
   for(let y=95;y<243;y++){
     const k=Math.min(21,Math.floor((y-95)*.68));
     const l=y<126?bx-k:bx-21, r=y<115?bx+3:y<150?bx+10:bx+21;
-    box(l,y,r-l,1,0x0e2d42);box(bx,y,r-bx,1,0x081d32);
+    box(l,y,r-l,1,sun?mix(sun.front,sun.window,day ? .28:.12):0x0e2d42);
+    box(bx,y,r-bx,1,sun?sun.front:0x081d32);
     if(y%3===0)for(let x=l+1;x<r;x+=3)
       box(x,y,2,1,pick([0x64e8f5,0x2a9eb6,0x5589ae,amber]),random()*.71);
   }
@@ -241,7 +296,7 @@ window.drawHarbour = function drawHarbour(canvas, seed = 17, shadeTitle = true) 
   // Reflected light is sampled from the skyline and broken up by wavelets.
   for(let y=263;y<H;y++) {
     const d=y-263;
-    const base=mix(0x0c3547,0x061120,d/66);
+    const base=sun ? mix(sun.water,sun.front,d/99) : mix(0x0c3547,0x061120,d/66);
     box(0,y,W,1,base);
     for(let x=0;x<W;) {
       const w=1+int(4+d*.16);
@@ -251,6 +306,12 @@ window.drawHarbour = function drawHarbour(canvas, seed = 17, shadeTitle = true) 
       const soft = Math.max(0,1-Math.abs(i-628)/24)+Math.max(0,1-Math.abs(i-548)/18)*.5;
       c=mix(c,0x53d7e0,soft*random()*.64);
       if(random()<.08)c=mix(c,0x4aaac5,random()*.48);
+      if(sun) {
+        const path=sat(1-Math.abs(i-sun.x)/(20+.59*d));
+        const highlight=noise(x*.18,y*.46);
+        c=mix(c,sun.rim,.13*(1-d/80)+path*highlight*.95);
+        if (path>.43 && highlight>.61) c=mix(c,0xfff7cc,highlight);
+      }
       box(x,y,w,1,c);x+=w;
     }
   }
@@ -331,7 +392,9 @@ window.drawHarbour = function drawHarbour(canvas, seed = 17, shadeTitle = true) 
   }
   // Fade to night behind the title without flattening the city on the right.
   if(shadeTitle) for(let x=0;x<572;x++){
-    const strength = .98-.12*smooth(sat(x/420))-.86*smooth(sat((x-288)/235));
+    const strength = sun
+      ? .98-.17*smooth(sat(x/393))-.81*smooth(sat((x-311)/214))
+      : .98-.12*smooth(sat(x/420))-.86*smooth(sat((x-288)/235));
     for(let y=0;y<H;y++) dot(x,y,0x060d16,strength);
   }
   ctx.putImageData(frame,0,0);
