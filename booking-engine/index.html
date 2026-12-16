@@ -2,21 +2,22 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="../language.js"></script>
+<script src="../language.js?v=2"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f6f5f0">
 <meta name="description" content="Book a studio, change the time and see how the calendar handles competing requests.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Sunroom · Booking Engine · NC-s">
-<meta property="og:description" content="Book a Hong Kong studio and see how two simultaneous requests resolve in one shared calendar.">
+<meta property="og:description" content="Book a Hong Kong studio and see how a shared calendar handles conflicts, retries and rollbacks.">
 <meta property="og:image" content="https://nc-s.github.io/covers/booking-engine.png">
 <meta property="og:image:alt" content="Sunroom guest booking form and staff calendar">
 <meta property="og:url" content="https://nc-s.github.io/booking-engine/">
 <meta name="twitter:card" content="summary_large_image">
 <title>Sunroom · Booking Engine · NC-s</title>
 <link rel="icon" href="sun.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.min.css?v=3">
-<script defer src="app.min.js?v=3"></script>
+<link rel="stylesheet" href="style.css?v=4">
+<script defer src="engine.js?v=4"></script>
+<script defer src="main.js?v=4"></script>
 </head>
 <body>
 
@@ -30,6 +31,33 @@
 </div></header>
 <noscript><style>main{display:none!important}</style><p class="js-note">Book a studio, change the time and see how the calendar handles competing requests. Enable JavaScript to use this demo.</p></noscript>
 <main class="wrap">
+<section class="console card" aria-labelledby="scenarioTitle">
+  <div class="shelf">
+    <h2 id="scenarioTitle">Test a booking conflict</h2>
+    <div class="modes" role="group" aria-label="Booking tools" id="modePicker">
+      <button id="showConflict" aria-controls="scenarioPanel" aria-pressed="true">Conflict test</button>
+      <button id="showAudit" aria-controls="auditPanel" aria-pressed="false">Audit log</button>
+      <button id="showSchema" aria-controls="schemaPanel" aria-pressed="false">Data model</button>
+    </div>
+  </div>
+  <div id="scenarioPanel">
+    <div class="scenario">
+      <div class="scenario-label"><strong id="slotLabel"></strong><p id="hint"></p></div>
+      <div class="controls">
+        <label class="branch"><select id="guests" aria-label="Guests">
+          <option value="2">2 guests</option><option value="3">3 guests</option>
+          <option value="5">5 guests</option><option value="8">8 guests</option>
+        </select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>
+        <label class="branch order"><select id="order" aria-label="First request"></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>
+        <label class="inject"><input type="checkbox" id="inject"><span id="injectText">Fail first write</span></label>
+        <button id="race" aria-controls="outcome">Run test</button>
+      </div>
+    </div>
+    <div id="outcome" aria-live="polite" aria-atomic="true" hidden></div>
+  </div>
+  <div id="auditPanel" hidden></div>
+  <div id="schemaPanel" hidden></div>
+</section>
 <div class="panels">
 <section aria-labelledby="guestTitle">
 <div class="section-title"><h2 id="guestTitle"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18h4"/></svg><span id="guestLabel">Guest booking</span></h2>
@@ -51,15 +79,6 @@
 </div>
 <div id="moveTip" role="status"></div>
 <div id="tablewrap"><table id="week"></table></div>
-<div class="scenario"><span class="bolt"><svg viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7z"/></svg></span>
-<div class="scenario-label"><strong id="scenarioTitle">Test a booking conflict</strong><p id="hint"></p></div>
-<div class="controls">
-<label class="branch order"><select id="order" aria-label="First request"><option value="robin">Robin first</option><option value="guest">Alex first</option></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>
-<button id="race" aria-controls="outcome">Run test</button>
-</div>
-</div>
-<div id="outcome" aria-live="polite" aria-atomic="true" hidden>
-</div>
 </div>
 </section>
 </div>
