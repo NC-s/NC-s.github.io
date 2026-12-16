@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="language.js"></script>
+<script src="language.js?v=2"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
 <title>Palette Studio · NC-s</title>
-<meta name="description" content="Explore 200 shades, check contrast and export a palette as CSS, Tailwind CSS or JSON.">
+<meta name="description" content="Extract colours from a local image, build custom shade ramps, preview colour vision differences and export CSS, Tailwind CSS or JSON.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Palette Studio · NC-s">
-<meta property="og:description" content="Explore 200 shades, check contrast and export a palette as CSS, Tailwind CSS or JSON.">
+<meta property="og:description" content="Extract colours from a local image, build custom shade ramps, preview colour vision differences and export CSS, Tailwind CSS or JSON.">
 <meta property="og:url" content="https://nc-s.github.io/colour.html">
 <meta property="og:image" content="https://nc-s.github.io/covers/share-colour.png">
 <meta property="og:image:type" content="image/png">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Five overlapping swatches from Paper to Indigo.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Palette Studio · NC-s">
-<meta name="twitter:description" content="Explore 200 shades, check contrast and export a palette as CSS, Tailwind CSS or JSON.">
+<meta name="twitter:description" content="Extract colours from a local image, build custom shade ramps, preview colour vision differences and export CSS, Tailwind CSS or JSON.">
 <meta name="twitter:image" content="https://nc-s.github.io/covers/share-colour.png">
 <meta name="twitter:image:alt" content="Five overlapping swatches from Paper to Indigo.">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -159,6 +159,7 @@ dialog::backdrop{background:#10101c50;backdrop-filter:blur(4px)}
 @media(min-width:1121px) and (max-width:1180px){.contrast{font-size:10px}.contrast small{font-size:8px}}
 
 </style>
+<link rel="stylesheet" href="palette-tools.css">
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><symbol id="duplicate" viewBox="0 0 20 20"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M12.5 4V3.5A1.5 1.5 0 0 0 11 2H4a2 2 0 0 0-2 2v7A1.5 1.5 0 0 0 3.5 12.5H4"/></symbol></svg>
@@ -171,11 +172,32 @@ dialog::backdrop{background:#10101c50;backdrop-filter:blur(4px)}
  </div>
 </header>
 <main>
- <div class="selector"><div id="collections" role="group" aria-label="Collections"></div><span id="summary"></span></div>
+ <div class="selector"><div id="collections" role="group" aria-label="Collections"></div><div class="studio-tools">
+  <button id="create" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v14M3 10h14"/></svg><span></span></button>
+  <label class="vision-tool">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+    <select id="vision" aria-describedby="vision-note"><option value="normal"></option><option value="protan"></option><option value="deutan"></option><option value="tritan"></option><option value="mono"></option></select>
+  </label>
+ </div></div>
+ <p id="vision-note" role="status" hidden></p>
  <nav aria-label="Jump to colour"></nav>
  <div class="track"></div>
 </main>
-<footer><p></p><p></p></footer>
+<footer><p></p><span id="summary"></span><p></p></footer>
+<dialog id="designer" aria-labelledby="designer-title">
+ <div class="row"><h3 id="designer-title"></h3><button id="dismiss" type="button">×</button></div>
+ <form id="builder">
+  <input type="file" id="source" accept="image/png,image/jpeg,image/webp" hidden>
+  <button type="button" id="local-photo">
+   <canvas width="128" height="128" hidden></canvas>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="M4 18l5-5 3 3 5-6 4 5"/></svg>
+   <span><b></b><small></small></span>
+  </button>
+  <p id="extract-note" role="status"></p>
+  <div id="seeds"></div>
+  <div class="builder-end"><p id="builder-note"></p><button id="generate"></button></div>
+ </form>
+</dialog>
 <div id="notice" role="status"></div>
 <dialog id="manual" aria-labelledby="copy-help"><div class="row"><strong id="copy-help">Copy selected text</strong><button onclick="this.closest('dialog').close()">Close</button></div><textarea readonly rows="7" aria-label="Text to copy"></textarea></dialog>
 <dialog id="sheet" aria-labelledby="sheet-name">
@@ -186,6 +208,7 @@ dialog::backdrop{background:#10101c50;backdrop-filter:blur(4px)}
  <div id="send"><button id="save">Download</button><button id="copy-all"><svg aria-hidden="true"><use href="#duplicate"/></svg><span>Copy CSS</span></button></div>
 </dialog>
 
+<script src="palette-tools.js"></script>
 <script>
 'use strict';
 const scales = [
@@ -225,7 +248,7 @@ function colour(code) {
  const B = .0259040371*l+.7827717662*m-.808675766*s;
  const C = Math.hypot(A,B), H = (Math.atan2(B,A)*180/Math.PI+360)%360;
  const oklch = (L*100).toFixed(1)+'% '+C.toFixed(3)+' '+(C<.00001?'none':Math.round(H)%360);
- return {hex:'#'+code, text:white>black?'#fff':'#000', rgb:rgb.join(' '), oklch, white, black};
+ return {lab:[L,A,B],hex:'#'+code, text:white>black?'#fff':'#000', rgb:rgb.join(' '), oklch, white, black};
 }
 function grade(ratio) {
  return ratio>=7 ? 'AAA' : ratio>=4.5 ? 'AA' : ratio>=3 ? 'AA L' : 'Fail';
@@ -259,7 +282,8 @@ function render() {
  $('#lang').textContent=tx('繁中','EN');
  $('#lang').lang=tx('zh-Hant','en');
  $('#lang').setAttribute('aria-label',tx('切換到繁體中文','Switch to English'));
- $('#summary').textContent=tx('20 palettes  /  200 shades','20 組色卡  /  200 個色階');
+ $('#summary').textContent=tx(cards.length+' palettes  /  '+cards.length*10+' shades',cards.length+' 組色卡  /  '+cards.length*10+' 個色階');
+ tools.translate();
  $('#export span').textContent=tx('Export','匯出');
  reset.textContent=tx('Reset','重設');
  reset.title=tx('Reset all palettes','重設所有色卡');
@@ -279,11 +303,11 @@ function render() {
  $('#collections').replaceChildren();
  sets.forEach((pair,i)=>{
   const b=document.createElement('button');
-  const samples=cards.slice(i*5,i*5+5).map(card=>'<b style="background:'+card.colours[weights.indexOf(card.base)].hex+'"></b>').join('');
+  const samples=cards.slice(i*5,i*5+5).map(card=>'<b style="background:'+tools.preview(card.colours[weights.indexOf(card.base)]).hex+'"></b>').join('');
   b.innerHTML='<i aria-hidden="true">'+samples+'</i>'+tx(...pair);
   b.onclick=()=>{
    page=i;renderCards();
-   try{history.replaceState(null,'','#'+pair[0].toLowerCase())}catch{}
+   try{history.replaceState(null,'',i===4?location.pathname+location.search:'#'+pair[0].toLowerCase())}catch{}
   };
   $('#collections').append(b);
  });
@@ -298,11 +322,11 @@ function renderCards(){
   const name=tx(card.name,chinese[i][0]), role=tx(card.role.toUpperCase(),chinese[i][1]);
   const root=document.createElement('article');
   root.setAttribute('aria-labelledby',key);
-  root.innerHTML='<div class="field"><div class="row"><span>'+String(i+1).padStart(2,'0')+'/20</span><span class="role">'+role+'</span></div>'+
+  root.innerHTML='<div class="field"><div class="row"><span>'+String(i+1).padStart(2,'0')+'/'+cards.length+'</span><span class="role">'+role+'</span></div>'+
    '<h2 id="'+key+'">'+name+'</h2><button class="token"><span></span><svg aria-hidden="true"><use href="#duplicate"/></svg></button>'+
    '<div class="spec">'+['HEX','RGB','OKLCH'].map(type=>'<button class="copy">'+type+'<span></span></button>').join('')+'</div>'+
    '<div class="contrast"></div></div><fieldset><legend class="sr">'+name+tx(' shade','色階')+'</legend>'+
-   colours.map(({hex,text},j)=>'<label><input type="radio" name="'+key+'" value="'+weights[j]+'"><span class="band" style="--bg:'+hex+';--fg:'+text+'">'+weights[j]+'<span>'+hex+'</span></span></label>').join('')+'</fieldset>';
+   colours.map(tools.preview).map(({hex,text},j)=>'<label><input type="radio" name="'+key+'" value="'+weights[j]+'"><span class="band" style="--bg:'+hex+';--fg:'+text+'">'+weights[j]+'<span>'+colours[j].hex+'</span></span></label>').join('')+'</fieldset>';
   track.append(root);
   const jump=document.createElement('button');
   jump.textContent=name;
@@ -313,10 +337,10 @@ function renderCards(){
    card.weight=weights[index];
    const token='--'+key+'-'+card.weight;
    radios[index].checked=true;
-   const c=colours[index];
-   root.style.setProperty('--paint',c.hex);
-   root.style.setProperty('--text',c.text);
-   jump.style.setProperty('--sample',c.hex);
+   const c=colours[index], paint=tools.preview(c);
+   root.style.setProperty('--paint',paint.hex);
+   root.style.setProperty('--text',paint.text);
+   jump.style.setProperty('--sample',paint.hex);
    const ref=root.querySelector('.token');
    ref.querySelector('span').textContent=token;
    ref.setAttribute('aria-label',tx('Copy variable reference ','複製變數參照 ')+'var('+token+')');
@@ -347,6 +371,7 @@ $('#lang').onclick=()=>{
  track.scrollLeft=left;
 };
 reset.onclick=()=>{cards.forEach(card=>card.weight=card.base);renderCards()};
+const tools=setupPaletteTools();
 render();
 
 function serialise(){
@@ -373,7 +398,7 @@ function preview(){
 }
 $('#export').onclick=()=>{
  $('#set option[value=group]').textContent=tx(...sets[page])+tx(' · 50 shades',' · 50 個色階');
- $('#set option[value=all]').textContent=tx('All · 200 shades','全部 · 200 個色階');
+ $('#set option[value=all]').textContent=tx('All · '+cards.length*10+' shades','全部 · '+cards.length*10+' 個色階');
  preview();
  sheet.showModal();
 };
@@ -381,7 +406,7 @@ $('#exit').onclick=()=>sheet.close();
 $('#set').onchange=preview;
 for(const b of document.querySelectorAll('[data-format]')) b.onclick=()=>{format=b.dataset.format;preview()};
 $('#copy-all').onclick=()=>{
- const n=$('#set').value==='all'?20:5;
+ const n=$('#set').value==='all'?cards.length:5;
  const body=serialise();
  sheet.close();
  copy(body,tx('Copied '+n*10+' shades and '+n+' roles','已複製 '+n*10+' 個色階及 '+n+' 個用途色'));

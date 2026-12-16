@@ -2,14 +2,14 @@
 <html lang="en" data-theme="opal">
 <head>
 <meta charset="utf-8">
-<script src="language.js"></script>
+<script src="language.js?v=2"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07070A">
 <title>Design DNA · NC-s</title>
-<meta name="description" content="Compare six ways to style a focus timer, from iridescent glass to editorial typography. Explore colour, shape and motion.">
+<meta name="description" content="Compare six ways to style a focus timer, from iridescent glass to editorial typography. Export DESIGN.md in English or Traditional Chinese with colour, type and motion guidelines.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Design DNA · NC-s">
-<meta property="og:description" content="Compare six ways to style a focus timer, from iridescent glass to editorial typography. Explore colour, shape and motion.">
+<meta property="og:description" content="Compare six ways to style a focus timer, from iridescent glass to editorial typography. Export DESIGN.md in English or Traditional Chinese with colour, type and motion guidelines.">
 <meta property="og:url" content="https://nc-s.github.io/material.html">
 <meta property="og:image" content="https://nc-s.github.io/covers/share-material.png">
 <meta property="og:image:type" content="image/png">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="An opalescent stone inside a ring of timer marks.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Design DNA · NC-s">
-<meta name="twitter:description" content="Compare six ways to style a focus timer, from iridescent glass to editorial typography. Explore colour, shape and motion.">
+<meta name="twitter:description" content="Compare six ways to style a focus timer, from iridescent glass to editorial typography. Export DESIGN.md in English or Traditional Chinese with colour, type and motion guidelines.">
 <meta name="twitter:image" content="https://nc-s.github.io/covers/share-material.png">
 <meta name="twitter:image:alt" content="An opalescent stone inside a ring of timer marks.">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -284,6 +284,7 @@ html[lang=zh-Hant] .theme{padding-inline:clamp(11px,1.4vw,19px)}
 }
 
 </style>
+<link rel="stylesheet" href="dna-export.css">
 </head>
 <body>
 <div class="wrap">
@@ -349,7 +350,10 @@ html[lang=zh-Hant] .theme{padding-inline:clamp(11px,1.4vw,19px)}
         </div>
       </section>
       <aside class="notes" aria-label="Design notes">
-        <div class="kicker">Material notes</div>
+        <div class="dna-line">
+          <div class="kicker">Material notes</div>
+          <button id="open-spec" aria-haspopup="dialog"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.55"><path d="M3 14v3h14v-3M10 2v10m-4-4 4 4 4-4"/></svg>DESIGN.md</button>
+        </div>
         <h2 id="name">Opal</h2><p id="description" class="note"></p>
         <section class="palette">
           <h3>Colour balance <small>Tap a swatch to copy</small></h3>
@@ -368,6 +372,17 @@ html[lang=zh-Hant] .theme{padding-inline:clamp(11px,1.4vw,19px)}
 <dialog id="comparison" aria-labelledby="comparison-name">
  <header><h2 id="comparison-name"></h2><button id="dismiss" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 3 10 10M3 13 13 3"/></svg></button></header>
  <div class="pair"><section><select></select><div class="specimen" aria-hidden="true"></div><div class="proportion" aria-hidden="true"></div><dl><div><dt></dt><dd></dd></div><div><dt></dt><dd></dd></div><div><dt></dt><dd></dd></div></dl></section><section><select></select><div class="specimen" aria-hidden="true"></div><div class="proportion" aria-hidden="true"></div><dl><div><dt></dt><dd></dd></div><div><dt></dt><dd></dd></div><div><dt></dt><dd></dd></div></dl></section></div>
+</dialog>
+<dialog id="spec" aria-labelledby="spec-heading">
+ <div class="dna-line">
+  <h2 id="spec-heading">DESIGN.md</h2>
+  <button id="spec-close">×</button>
+ </div>
+ <div id="spec-ratio" aria-hidden="true"></div>
+ <textarea id="spec-text" spellcheck="false" readonly aria-label="DESIGN.md"></textarea>
+ <div class="dna-line dna-actions"><span id="spec-status" role="status"></span>
+  <button id="spec-copy"></button><button id="spec-save"></button>
+ </div>
 </dialog>
 <div id="notice" role="status"></div>
 <script>
@@ -448,10 +463,13 @@ async function copy(value,message){
   clearTimeout(noticeTimeout)
   noticeTimeout=setTimeout(()=>$('notice').classList.remove('show'),1700)
 }
-$('copy').onclick=()=>{
+function styleTokens(){
   const css=getComputedStyle(document.documentElement)
-  const lines=labels.map(l=>l.toLowerCase()).concat(['font','display','radius','corner']).map(k=>'  --'+k+': '+css.getPropertyValue('--'+k).trim()+';')
-  copy(':root {\n'+lines.join('\n')+'\n}', $('name').textContent+tx(' CSS tokens copied',' CSS 變數已複製'))
+  const lines=labels.map(l=>l.toLowerCase()).concat(['font','mono','display','radius','corner']).map(k=>'  --'+k+': '+css.getPropertyValue('--'+k).trim()+';')
+  return ':root {\n'+lines.join('\n')+'\n}'
+}
+$('copy').onclick=()=>{
+  copy(styleTokens(), $('name').textContent+tx(' CSS tokens copied',' CSS 變數已複製'))
 }
 function add(parent,tag,attrs){
   const e=document.createElementNS('http://www.w3.org/2000/svg',tag)
@@ -635,9 +653,11 @@ function translate(){
  $('reset').setAttribute('aria-label',$('reset').title)
  document.querySelector('.notes').setAttribute('aria-label',tx('Design notes','設計筆記'))
  document.querySelector('.kicker').textContent=tx('Design notes','設計筆記')
+ $('open-spec').title=tx('Preview and export DESIGN.md','預覽和匯出 DESIGN.md')
+ $('open-spec').setAttribute('aria-label',$('open-spec').title)
  document.querySelector('.palette h3').firstChild.textContent=tx('Colour balance','色彩比例')
  document.querySelector('.palette small').textContent=tx('Tap a swatch to copy','按色塊複製色碼')
- document.querySelectorAll('dt').forEach((dt,i)=>dt.textContent=tx(['Typography','Shape','Motion'][i],['字體','形態','動態'][i]))
+ document.querySelectorAll('.notes dt').forEach((dt,i)=>dt.textContent=tx(['Typography','Shape','Motion'][i],['字體','形態','動態'][i]))
  choose(location.hash.slice(1))
  statusUI(...statusWords)
  last=-1
@@ -654,5 +674,6 @@ $('lang').onclick=()=>{
 translate()
 
 </script>
+<script src="dna-export.js"></script>
 </body>
 </html>

@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="language.js"></script>
+<script src="language.js?v=2"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Motion Studies · NC-s</title>
-<meta name="description" content="Tap, drag and toggle 36 animated controls, from a spring switch to a magnetic dot grid.">
+<meta name="description" content="Tune a spring curve, preview 36 animated controls and export reusable CSS or a standalone HTML example.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Motion Studies · NC-s">
-<meta property="og:description" content="Tap, drag and toggle 36 animated controls, from a spring switch to a magnetic dot grid.">
+<meta property="og:description" content="Tune a spring curve, preview 36 animated controls and export reusable CSS or a standalone HTML example.">
 <meta property="og:url" content="https://nc-s.github.io/motion.html">
 <meta property="og:image" content="https://nc-s.github.io/covers/share-motion.png">
 <meta property="og:image:type" content="image/png">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="A switch, tiles, audio levels and a progress ring.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Motion Studies · NC-s">
-<meta name="twitter:description" content="Tap, drag and toggle 36 animated controls, from a spring switch to a magnetic dot grid.">
+<meta name="twitter:description" content="Tune a spring curve, preview 36 animated controls and export reusable CSS or a standalone HTML example.">
 <meta name="twitter:image" content="https://nc-s.github.io/covers/share-motion.png">
 <meta name="twitter:image:alt" content="A switch, tiles, audio levels and a progress ring.">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -317,6 +317,7 @@ h1:lang(zh-Hant){letter-spacing:-.03em;line-height:1.17}
 .steps{width:108px;height:108px}
 .steps path{stroke-width:4;transition:stroke .26s,transform .36s var(--spring)}
 </style>
+<link rel="stylesheet" href="motion-code.css">
 </head>
 <body>
 <div class="wrap">
@@ -350,10 +351,30 @@ h1:lang(zh-Hant){letter-spacing:-.03em;line-height:1.17}
       <label for="damping"><span data-en="Damping" data-zh="阻尼">Damping</span><output id="c" for="damping">18</output></label>
       <input type="range" id="damping" min="7" max="40" value="18">
     </div>
+    <div class="curve-bar">
+      <div class="profiles">
+        <button data-k="145" data-c="24" data-en="Soft" data-zh="柔和">Soft</button>
+        <button data-k="260" data-c="18" data-en="Balanced" data-zh="平衡">Balanced</button>
+        <button data-k="380" data-c="13" data-en="Bouncy" data-zh="彈跳">Bouncy</button>
+      </div>
+      <div id="metrics"></div>
+      <button id="export-curve" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg><span data-en="Spring CSS" data-zh="彈簧 CSS">Spring CSS</span></button>
+    </div>
   </section>
   <div class="grid"></div>
 </main>
 </div>
+<dialog id="code-box" aria-labelledby="code-title">
+  <div class="code-row"><h2 id="code-title"></h2><button id="close-code">×</button></div>
+  <div id="code-preview"></div>
+  <div class="code-row" id="code-controls">
+    <div id="code-type"><button data-mode="css">CSS</button><button data-mode="html">HTML</button></div>
+    <span id="params"></span>
+  </div>
+  <p id="code-note"></p>
+  <textarea id="code-source" readonly spellcheck="false" aria-describedby="code-note"></textarea>
+  <div class="code-row" id="code-actions"><span id="code-status" role="status"></span><button id="save-code" data-en="Download" data-zh="下載"></button><button id="copy-code">Copy</button></div>
+</dialog>
 <script>
 'use strict';
 // An explicit language in a shared link takes precedence over a saved preference.
@@ -434,7 +455,7 @@ const names={
   "Coil spring": "壓縮彈簧",
   "Pulse meter": "環形儀錶"
 };
-function study(name,art,options={}){
+function study(name,art,options={},host=grid){
  const {min=0,max=1,initial=0,drag=false,draw=null,action=false,format=null}=options;
  const card=document.createElement('div');card.className='tile';
  const tag=drag?'div':'button';
@@ -451,7 +472,7 @@ function study(name,art,options={}){
    control.setAttribute('aria-label',caption.textContent+(!drag&&format?tr(', ','，')+title:''));
    if(drag)control.setAttribute('aria-valuetext',title);
  };
- grid.append(card);
+ host.append(card);
  let value=initial,timer,flash;
  const update=(next,animate=true)=>{
    value=next;stage.classList.toggle('on',value===max);
@@ -484,7 +505,15 @@ function study(name,art,options={}){
      e.preventDefault();stop();update((value+(e.key==='ArrowRight'?1:max))%(max+1));
    }
  });
- studies.push({preview,describe,reset(){clearTimeout(timer);card.classList.remove('pulse');update(initial,false)}});
+ if(host!==grid){update(initial,false);return card}
+ const code=document.createElement('button');
+ code.className='export-tile';
+ code.setAttribute('aria-haspopup','dialog');
+ code.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>';
+ card.append(code);
+ const item={name,art,options,card,code,preview,describe,reset(){clearTimeout(timer);card.classList.remove('pulse');update(initial,false)}};
+ studies.push(item);
+ code.onclick=()=>openCode(item);
  update(initial,false);
 }
 const heart=['000000000','001101100','011111110','011111110','001111100','000111000','000010000'];
@@ -570,7 +599,7 @@ study('Pulse meter','<svg class="steps" viewBox="-60 -60 120 120">'+many(28,i=>'
 // Unit-mass spring response to a step, sampled for both the graph and CSS easing.
 const stiff=document.querySelector('#stiffness'),damp=document.querySelector('#damping');
 const graph=document.querySelector('#curve'), sample=document.querySelector('#sample');
-let response,duration,frame=0;
+let response,duration,springEasing,frame=0,overshoot=0;
 function replay(){
   cancelAnimationFrame(frame);
   const t0=performance.now();
@@ -592,15 +621,26 @@ function tune(animate=true){
   graph.setAttribute('d',values.map((v,i)=>(i?'L':'M')+(3+1.52*i).toFixed(2)+' '+(47-26*v).toFixed(2)).join(' '));
   const style=document.documentElement.style;
   style.setProperty('--duration',duration.toFixed(3)+'s');
-  const easing='linear('+values.join(',')+')';
-  style.setProperty('--spring',CSS.supports('transition-timing-function',easing)?easing:
+  springEasing='linear('+values.join(',')+')';
+  style.setProperty('--spring',CSS.supports('transition-timing-function',springEasing)?springEasing:
     'cubic-bezier(.17,'+(1+2.6*(Math.max(...values)-1)).toFixed(2)+',.35,1)');
   for(const input of [stiff,damp]){
     input.style.setProperty('--fill',(input.value-input.min)*100/(input.max-input.min)+'%');
     document.querySelector('output[for="'+input.id+'"]').value=input.value;
   }
+  overshoot=Math.round((Math.max(...values)-1)*1000)/10;
+  document.querySelectorAll('.profiles button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===stiff.value && b.dataset.c===damp.value));
+  updateMetrics();
   if(animate)replay();
 }
+function updateMetrics(){
+  document.querySelector('#metrics').textContent=Math.round(duration*1000)+' ms  ·  '+tr(overshoot+'% overshoot','超越量 '+overshoot+'%');
+}
+document.querySelectorAll('.profiles button').forEach(b=>b.onclick=()=>{
+  stiff.value=b.dataset.k;
+  damp.value=b.dataset.c;
+  tune();
+});
 stiff.oninput=damp.oninput=()=>tune();
 document.getElementById('demo').onclick=replay;
 tune(false);
@@ -617,11 +657,17 @@ sequence.onclick=()=>{
 document.querySelector('#reset').onclick=()=>{stop();stiff.value=stiff.defaultValue;damp.value=damp.defaultValue;tune();studies.forEach(item=>item.reset())};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')stop()});
 function localize(){
-  studies.forEach(item=>item.describe());
+  updateMetrics();
+  studies.forEach(item=>{
+    item.describe();
+    item.code.title=tr('Get code for '+item.name,'取得「'+names[item.name]+'」程式碼');
+    item.code.setAttribute('aria-label',item.code.title);
+  });
   sequence.querySelector('span').textContent=scheduled.length?tr('Stop sequence','停止播放'):tr('Play sequence','依次播放');
   document.getElementById('demo').setAttribute('aria-label',tr('Replay spring curve','重播彈簧曲線'));
 }
 localize();
 </script>
+<script src="motion-code.js"></script>
 </body>
 </html>
