@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="../language.js"></script>
+<script src="../language.js?v=2"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090e14">
-<meta name="description" content="Inspect six simulated services, follow request traces and observe latency during a fault.">
+<meta name="description" content="Trace a request through six simulated services. Investigate incidents, compare latency percentiles and track the error budget.">
 <meta property="og:title" content="System Observatory · NC-s">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nc-s.github.io/system-observatory/">
@@ -14,10 +14,10 @@
 <meta property="og:image:alt" content="System Observatory service map and response times">
 <meta name="twitter:card" content="summary_large_image">
 <title>System Observatory · NC-s</title>
-<link rel="stylesheet" href="style.min.css?v=3">
+<link rel="stylesheet" href="style.min.css?v=4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2368E5BE'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23090E14'/%3E%3C/svg%3E">
-<script defer src="workload.min.js"></script>
-<script defer src="app.min.js?v=3"></script>
+<script defer src="workload.min.js?v=4"></script>
+<script defer src="app.js?v=4"></script>
 </head>
 <body>
 <svg class="library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -47,7 +47,7 @@
 <button id="lang" type="button" lang="zh-Hant">繁中</button>
 </div>
 </header>
-<noscript><style>main{display:none!important}</style><p class="js-note">Inspect six simulated services, follow request traces and observe latency during a fault. Enable JavaScript to use this demo.</p></noscript>
+<noscript><style>main{display:none!important}</style><p class="js-note">Trace a request through six simulated services. Investigate incidents, compare latency percentiles and track the error budget. Enable JavaScript to use this demo.</p></noscript>
 <main class="wrap">
 <nav id="views" aria-label="Dashboard views">
 <button data-view="overview" data-zh="總覽" aria-pressed="true">Overview</button>
@@ -104,14 +104,46 @@
 </section>
 <section class="chart card" id="response">
 <div class="heading"><h2 data-zh="回應時間">Response time</h2><div class="grow"></div><label><span class="sr" data-zh="查看服務">Inspect service</span><select id="service"></select></label></div>
-<div class="legend"><div><span class="key"></span>P95 <strong id="high"></strong></div><div><span class="key violet"></span>P50 <strong id="middle"></strong></div></div>
-<div id="graph">
+<div class="legend"><div><span class="key amber"></span>P99 <strong id="tail"></strong></div><div><span class="key"></span>P95 <strong id="high"></strong></div><div><span class="key violet"></span>P50 <strong id="middle"></strong></div></div>
+<div id="graph" tabindex="0" role="slider" aria-label="Inspect chart" aria-valuemin="1">
 <svg id="plot" role="img" aria-label="Response times in milliseconds, by second"></svg>
 <div id="hover" hidden></div>
 </div>
 <div class="chartfoot"><span id="window"></span><span id="time"></span></div>
 </section>
 </div>
+<section id="slo" class="card" aria-labelledby="sloTitle">
+  <div class="objective-heading">
+    <h2 id="sloTitle" data-zh="服務水平目標">Service level objective</h2>
+    <span id="scope"></span>
+    <label>SLO <select id="target"><option value="990">99%</option><option value="995">99.5%</option><option value="999">99.9%</option></select></label>
+  </div>
+  <div class="objective-summary">
+    <div>
+      <span data-zh="成功且耗時不超過 250 ms">Success ≤ 250 ms</span>
+      <strong id="compliance"></strong>
+      <span id="met"></span>
+    </div>
+    <div class="budget">
+      <span data-zh="錯誤預算">Error budget</span>
+      <strong id="balance"></strong>
+      <div class="gauge" aria-hidden="true"><i></i></div>
+      <span id="used"></span>
+    </div>
+    <div class="percentiles">
+      <span data-zh="整段時窗的回應時間">Response time across the window</span>
+      <div class="percentile-values">
+        <div>P50<strong id="roll50"></strong></div>
+        <div>P95<strong id="roll95"></strong></div>
+        <div>P99<strong id="roll99"></strong></div>
+      </div>
+    </div>
+  </div>
+  <details>
+    <summary data-zh="如何計算？">How is this calculated?</summary>
+    <p data-zh="選擇服務和時窗（1、5 或 15 分鐘）。每個失敗或超過 250 毫秒的請求只扣一次預算。預算上限為請求總數乘以容許的失敗比例，再向下取整。這裏按整個時窗的耗時排名取百分位數，上圖則每秒分別計算。">Select a service and a 1, 5 or 15 minute window. Each failed or slow request counts once. The budget is the request count multiplied by the allowed miss rate, rounded down. Percentiles here use the nearest rank across all durations in the window. The chart calculates them separately for each second.</p>
+  </details>
+</section>
 <section id="incidents" class="card section" hidden>
   <div class="heading"><h2 data-zh="事故時間軸">Incident timeline</h2><div class="grow"></div><span class="hint" data-zh="香港時間">HKT</span></div>
   <div class="section-body">
