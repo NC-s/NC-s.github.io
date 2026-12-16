@@ -274,20 +274,58 @@ function drawClouds(dt){
   }
   ctx.globalAlpha=1;
 }
-// The saloons and their reflection move as one, behind the foreground lamp.
-function drawFerry(){
-  if(!boat)boat=harbourFerry(tone,mosaic);
+// Use the solid sprite, before the dot grid punches holes in the artwork.
+// Only opaque pixels block the water, so the gaps between cabins stay open.
+function ferryOutline(sprite){
+  const {width,height}=sprite;
+  const pixels=sprite.getContext('2d').getImageData(0,0,width,height).data;
+  const path=new Path2D();
+  for(let y=0;y<height;y++){
+    let start=-1;
+    for(let x=0;x<=width;x++){
+      const solid=x<width && pixels[4*(y*width+x)+3]===255;
+      if(solid && start<0)start=x;
+      if(!solid && start>=0){
+        path.rect(start,y,x-start,1);
+        start=-1;
+      }
+    }
+  }
+  return path;
+}
+boat=harbourFerry(tone,false);
+const hull=ferryOutline(boat);
+let ferry;
+function overFerry(x,y){
+  if(!ferry?.strength)return false;
+  const u=ferry.direction*(Math.floor(x)+.5-ferry.x)+48;
+  const v=Math.floor(y)+.5-ferry.y+42;
+  return u>=0 && u<96 && v>=0 && v<42 && ctx.isPointInPath(hull,u,v);
+}
+function ferryPose(){
   const step=mosaic?3:1;
   const snap=v=>Math.round(v/step)*step;
   // Reciprocal crossings at slightly different depths with a shallow arc.
   const distance=541+time*6.6, crossing=Math.floor(distance/912);
   const direction=crossing%2?-1:1, along=distance%912;
-  const x=snap((direction>0?along-56:856-along)-lookX*3);
+  const x=snap((direction>0?along-56:856-along)-lookX*3)-(mosaic&&direction<0?1:0);
   const lane=[292,279,287,283][crossing%4];
   const swell=sky==='storm'?1.7:sky==='heavy'?1.25:1;
   const y=snap(lane+direction*3*Math.sin((along-541)/181)-lookY*2+
     swell*(1.2*Math.sin(time*1.76)+.43*Math.sin(time*2.6)));
   const strength=panorama?1:Math.min(1,Math.max(0,(x-320)/164));
+  return {x,y,direction,strength,swell,step,snap};
+}
+// The home page fades the ferry near the title. Keep waves out even when
+// the sprite is translucent or perforated by the dot grid.
+function maskWater({x,y,direction,strength}){
+  if(!strength || (strength===1 && !mosaic))return;
+  const water=new Path2D();
+  water.rect(0,0,W,H);
+  water.addPath(hull,new DOMMatrix([direction,0,0,1,x-48*direction,y-42]));
+  ctx.clip(water,'evenodd');
+}
+function drawWake({x,y,direction,strength,swell,step,snap}){
   if(!strength)return;
   ctx.save();
   ctx.translate(x,y);
@@ -308,8 +346,16 @@ function drawFerry(){
     ctx.drawImage(boat,0,39-j,96,step,x-48+snap(u),y+j,96,step);
   }
   ctx.globalAlpha=strength;
-  ctx.drawImage(boat,x-48,y-42);
   ctx.fillRect(x+snap(32),y-3,6,1);
+  ctx.restore();
+}
+function drawFerry({x,y,direction,strength}){
+  if(!strength)return;
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(direction,1);
+  ctx.globalAlpha=strength;
+  ctx.drawImage(boat,-48,-42);
   ctx.restore();
 }
 
@@ -507,6 +553,16 @@ function drawCelebration(){
   ctx.restore();
 }
 
+function drawSplashes(dt,cool){
+  for(let i=splash.length-1;i>=0;i--){
+    let s=splash[i];s[2]+=dt*3;
+    if(s[2]>1){splash.splice(i,1);continue}
+    let rad=Math.round(s[2]*6);
+    ctx.fillStyle='rgba('+cool+','+(.65*(1-s[2]))+')';
+    ctx.fillRect(s[0]-rad,s[1],2,1);ctx.fillRect(s[0]+rad,s[1],2,1)
+  }
+}
+
 function point(i,init) {
   let layer=.33+Math.random()**2;
   return {x:Math.random()*940-70,y:init?Math.random()*H:-Math.random()*13,z:layer,v:(145+Math.random()*65)*layer,l:Math.round(2.5*layer+Math.random()*4),end:264+Math.random()*82}
@@ -518,6 +574,10 @@ function draw(dt){
   drawSun();
   drawWindows();
   drawAirTraffic();
+  if(!boat)boat=harbourFerry(tone,mosaic);
+  ferry=ferryPose();
+  ctx.save();
+  maskWater(ferry);
   if(festive)drawCelebration();
   if(sky!=='rain')drawClouds(dt);
   drawLightning();
@@ -536,9 +596,13 @@ function draw(dt){
     let x=365+i*31,y=35+i*37%175, v=Math.max(0,Math.sin(time*1.95+i*5.1))**8;
     if(v>.02){ctx.fillStyle='rgba('+cool+','+v*.8+')';ctx.fillRect(x,y,1,1)}
   }
-  drawFerry();
   drawRipples(dt,cool);
+  drawSplashes(dt,cool);
+  drawWake(ferry);
+  ctx.restore();
+  drawFerry(ferry);
   drawPier();
+  // Falling rain crosses the foreground. Only its impact belongs on the water.
   const n=Math.round(density*(reduced.matches?3:lowPower?6:12));
   if(drops.length>n)drops.length=n;
   for(let i=0;i<n;i++){
@@ -549,20 +613,13 @@ function draw(dt){
     }
     p.y+=p.v*dt;p.x+=p.v*dt*(wx+dx);
     if(p.y>=p.end) {
-      if((standalone||p.x>310)&&splash.length<38&&Math.random()<.19)splash.push([Math.floor(p.x),Math.floor(p.y),0]);
+      if((standalone||p.x>310)&&splash.length<38&&Math.random()<.19&&!overFerry(p.x,p.y))splash.push([Math.floor(p.x),Math.floor(p.y),0]);
       drops[i]=point(i,false); continue
     }
     ctx.fillStyle='rgba('+cool+','+Math.min(.61,(.12+p.z*.22)*(!standalone && p.x<300 ? .39 : 1))+')';
     let x=Math.round(p.x-lookX*8*p.z), y=Math.round(p.y-lookY*3*p.z);
     if(mosaic){ctx.fillRect(x-x%3,y-y%3,2,2);ctx.fillRect(x-x%3,y-y%3-6,1,1)}
     else for(let k=0;k<p.l;k++)ctx.fillRect(x-Math.round(k*(wx+dx*.3)),y-k,1,1)
-  }
-  for(let i=splash.length-1;i>=0;i--){
-    let s=splash[i];s[2]+=dt*3;
-    if(s[2]>1){splash.splice(i,1);continue}
-    let rad=Math.round(s[2]*6);
-    ctx.fillStyle='rgba('+cool+','+(.65*(1-s[2]))+')';
-    ctx.fillRect(s[0]-rad,s[1],2,1);ctx.fillRect(s[0]+rad,s[1],2,1)
   }
 }
 function tick(t){
@@ -672,7 +729,7 @@ function pointAt(e){
          offsetX:2*(e.clientX-b.x)/b.width-1,offsetY:2*(e.clientY-b.y)/b.height-1,
          x:(e.clientX-b.x-(b.width-W*scale)*left)/scale,
          y:(e.clientY-b.y-(b.height-H*scale)*top)/scale};
-  if(paused||reduced.matches||mouse.y<264||mouse.y>=H||mouse.x<0||mouse.x>=W)return;
+  if(paused||reduced.matches||mouse.y<264||mouse.y>=H||mouse.x<0||mouse.x>=W||overFerry(mouse.x,mouse.y))return;
   const prior=ripples.at(-1);
   if(!prior || (prior.age>.085 && Math.hypot(prior.x-mouse.x,prior.y-mouse.y)>3) || e.type==='pointerdown'){
     if(ripples.length>12)ripples.shift();
