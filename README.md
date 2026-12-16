@@ -24,6 +24,6 @@ No package install, build step or API keys are needed. GitHub Pages serves the r
 
 [harbour.js](./harbour.js) paints a seeded 800 × 340 panorama once. The homepage darkens the left side for the introduction, while the standalone scene keeps the whole waterfront lit.
 
-[rain.js](./rain.js) reuses that canvas behind the particles. It samples the image again only when the palette or dot matrix changes. The animation pauses off screen and starts paused for reduced motion. Sound is opt-in and synthesized with Web Audio.
+[rain.js](./rain.js) reuses that canvas behind the particles. It samples the image again only when the palette or dot matrix changes. Rain starts automatically and pauses off screen. Reduced motion slows the animation and cuts the number of drops. The pause button stops the rain completely. Sound is opt-in and synthesized with Web Audio.
 
 The homepage remembers the chosen language in local storage. Poster text and exported images stay in the browser.

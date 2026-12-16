@@ -8,6 +8,7 @@
 <meta name="description" content="I build booking systems and mobile apps in Hong Kong. Explore Harbour Lab, my collection of interactive experiments in code, motion and colour.">
 <meta property="og:image" content="https://nc-s.github.io/harbour.png">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="preload" href="./pixel.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="shared.css">
 <link rel="stylesheet" href="home.css">
 </head>
@@ -59,10 +60,6 @@
   <section class="wrap" id="lab">
     <div class="sectionhead">
       <h2 data-zh="互動實驗室">Harbour Lab</h2>
-      <a class="source" href="https://github.com/NC-s/NC-s.github.io">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>
-        <span data-zh="原始碼">Source code</span>
-      </a>
     </div>
     <div class="gallery">
       <a class="demo" href="colour.html">
@@ -87,28 +84,65 @@
       </a>
     </div>
   </section>
-  <div class="wrap lower">
-    <section id="projects">
+    <section id="projects" class="wrap lower">
       <h2 data-zh="資料視覺化作品">Data projects</h2>
-      <a href="https://github.com/NC-s/Full-Stack-Website-with-Vue-React-and-D3.js-or-Chart.js">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M2 25h10l5-12 7 25 5-29 6 16h11"/></svg>
-        <div><h3 data-zh="交易系統監測">Trading telemetry</h3><p data-zh="比較四個模擬服務的延遲和處理量。">Trace latency and throughput across four simulated services.</p></div>
-      </a>
-      <a href="https://github.com/NC-s/Streamlit-Python-02">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 31V17m9 21V9m9 22V17m9 8V14m9 24V11" stroke-width="4"/></svg>
-        <div><h3 data-zh="航空公司輿情分析">Airline sentiment</h3><p data-zh="按航空公司和時段查看乘客在社交平台的評價。">Compare what passengers posted by airline and time of day.</p></div>
-      </a>
-      <a href="https://github.com/NC-s/Streamlit-Python-01">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="m4 10 13-5 14 5 13-5v33l-13 5-14-5-13 5zM17 5v33m14-28v33"/><circle cx="24" cy="23" r="3" fill="currentColor"/></svg>
-        <div><h3 data-zh="紐約交通事故地圖">NYC traffic collisions</h3><p data-zh="按時段和受傷人數篩選地圖上的事故。">Filter a crash map by hour and number of injuries.</p></div>
-      </a>
+      <div class="project-list">
+      <details>
+        <summary>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M2 25h10l5-12 7 25 5-29 6 16h11"/></svg>
+          <span><strong data-zh="交易系統監測">Trading telemetry</strong><span data-zh="比較四個模擬服務的延遲和處理量。">Trace latency and throughput across four simulated services.</span></span>
+        </summary>
+        <p data-zh="Python 產生測試數據，Express API 把數據傳到 Vue 圖表。可以沿時間軸查看延遲高峰，再比較四個服務的處理量。">A Python script generates simulated traffic. An Express API feeds the Vue charts so you can match a latency spike to the throughput of each service.</p>
+      </details>
+      <details>
+        <summary>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 31V17m9 21V9m9 22V17m9 8V14m9 24V11" stroke-width="4"/></svg>
+          <span><strong data-zh="航空公司輿情分析">Airline sentiment</strong><span data-zh="按航空公司和時段查看乘客在社交平台的評價。">Compare what passengers posted by airline and time of day.</span></span>
+        </summary>
+        <p data-zh="用 Python 和 Streamlit 把乘客的帖文按航空公司和情緒分類，再選一個時段查看發文地點。">This Python and Streamlit dashboard groups posts by airline and sentiment. Choose an hour to see where passengers were posting from.</p>
+      </details>
+      <details>
+        <summary>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="m4 10 13-5 14 5 13-5v33l-13 5-14-5-13 5zM17 5v33m14-28v33"/><circle cx="24" cy="23" r="3" fill="currentColor"/></svg>
+          <span><strong data-zh="紐約交通事故地圖">NYC traffic collisions</strong><span data-zh="按時段和受傷人數篩選地圖上的事故。">Filter a crash map by hour and number of injuries.</span></span>
+        </summary>
+        <p data-zh="用 Streamlit 把事故記錄畫在地圖上，並按小時統計事故宗數，方便比較不同時段的分布。">The Streamlit app pairs a map with an hourly histogram. Change the injury threshold to see which streets still show up on the map.</p>
+      </details>
+      </div>
     </section>
-    <section id="about">
+  <section class="wrap" id="about">
+    <div class="bio">
       <h2 data-zh="關於我">About me</h2>
-      <p data-zh="我在香港做全端開發。我喜歡把一件事從資料庫做到手機畫面，例如讓不同分店的同事看到同一份預約紀錄。">I’m a full-stack developer in Hong Kong. I like following a feature all the way from a database query to the screen in someone’s hand, especially when several stores need to see the same booking.</p>
-      <p data-zh="平日用 TypeScript、React Native 和 Node.js 開發，也用 PHP、Laravel、Vue 和 SQL Server 維護業務系統。">I work with TypeScript, React Native and Node.js. I also maintain business applications with PHP, Laravel, Vue and SQL Server.</p>
-    </section>
-  </div>
+      <p data-zh="我在香港開發手機及網頁應用，工作涵蓋前端介面、後端服務及資料庫。">I develop mobile and web applications in Hong Kong, from front-end interfaces to back-end services and databases.</p>
+      <p data-zh="下班後，我用 Rust 寫遊戲邏輯，研究 Blender 角色建模，也曾用 VOICEVOX 為 Live2D 虛擬助理配上日語語音。">After hours, I write game logic in Rust and explore 3D character modelling in Blender. I also gave a Live2D assistant a Japanese voice with VOICEVOX.</p>
+    </div>
+    <ul class="skills">
+      <li>
+        <img width="46" height="46" src="icons/mobile.svg" alt="" loading="lazy">
+        <div><h3 data-zh="流動應用">Mobile apps</h3><p>TypeScript · React Native · Expo · Expo Router · Xcode Simulator · Google Play</p></div>
+      </li>
+      <li>
+        <img width="46" height="46" src="icons/ai.svg" alt="" loading="lazy">
+        <div><h3 data-zh="AI 開發與自動化">AI &amp; automation</h3><p>Codex · Cursor · Claude Code · VS Code · Python · n8n</p></div>
+      </li>
+      <li>
+        <img width="46" height="46" src="icons/web.svg" alt="" loading="lazy">
+        <div><h3 data-zh="網頁與 API">Web &amp; APIs</h3><p>React · Vue · Vite · Node.js · PHP · Laravel · CodeIgniter · FastAPI</p></div>
+      </li>
+      <li>
+        <img width="46" height="46" src="icons/data.svg" alt="" loading="lazy">
+        <div><h3 data-zh="資料庫與部署">Data &amp; delivery</h3><p>PostgreSQL · SQL Server · MySQL · AWS EC2 &amp; RDS · Docker · GitLab · Playwright</p></div>
+      </li>
+      <li>
+        <img width="46" height="46" src="icons/model.svg" alt="" loading="lazy">
+        <div><h3 data-zh="3D 建模與動態">3D &amp; motion</h3><p>Blender · Live2D · VTube Studio · ComfyUI · ControlNet · OpenPose · Figma</p></div>
+      </li>
+      <li>
+        <img width="46" height="46" src="icons/systems.svg" alt="" loading="lazy">
+        <div><h3 data-zh="遊戲與硬件">Games &amp; hardware</h3><p>Rust · C++ · Raspberry Pi · Sigfox · LoRa · AVR · ARM</p></div>
+      </li>
+    </ul>
+  </section>
 </main>
 <footer class="wrap"><a class="brand" href="./"><img src="icon.svg" alt="">NC-s</a><a href="https://github.com/NC-s">github.com/NC-s</a></footer>
 <script src="harbour.js"></script>
