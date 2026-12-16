@@ -2,7 +2,7 @@
 
 [Portfolio](https://nc-s.github.io/) · [繁體中文](https://nc-s.github.io/?lang=zh-Hant) · [GitHub profile](https://github.com/NC-s)
 
-I’m an Analyst Programmer in Hong Kong. I work with retail teams to design bilingual mobile apps, web interfaces and the services that connect them. These three interactive projects use simulated data, procedural geometry or a model you choose on your device.
+Personal site of NC-s, an Analyst Programmer based in Hong Kong. The portfolio covers full-stack mobile and web development, systems integration and cloud deployment. The interactive projects use simulated traffic, procedural geometry or files you choose on your device.
 
 ## Featured Projects
 

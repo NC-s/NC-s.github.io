@@ -72,63 +72,63 @@
   const examples = {
     "mobile": {
       "copy": [
-        "I build bilingual mobile apps with React Native, TypeScript and Expo. I test on Android devices and in Xcode’s iOS Simulator, and distribute test builds through Google Play.",
+        "For bilingual apps, I share navigation and screen logic across platforms with React Native, TypeScript, Expo and Expo Router. Android builds reach testers through Google Play internal testing.",
         "我用 React Native、TypeScript 和 Expo 開發中英文手機應用，在 Android 真機和 Xcode 的 iOS 模擬器上測試，並透過 Google Play 發布內測版。"
       ],
       "related": "booking-engine/"
     },
     "web": {
       "copy": [
-        "I build web interfaces with Vue and React. I focus on how forms behave while data loads, what happens when a save fails and how people can correct an entry.",
+        "A failed save should leave people a way to correct their input. When designing forms in Vue and React, I pay particular attention to loading states, validation and error recovery.",
         "我用 Vue 和 React 開發網頁介面，特別留意表單載入時的狀態、儲存失敗時的提示，以及使用者如何修改輸入。"
       ],
       "related": "motion.html"
     },
     "backend": {
       "copy": [
-        "I develop APIs for booking and retail applications. I’ve integrated Google Calendar and Microsoft Graph for scheduling, and used FCM and Expo to deliver push notifications.",
+        "My API integrations include Google Calendar and Microsoft Graph for scheduling, plus FCM and Expo for push notifications.",
         "我為預約和零售系統開發 API，曾整合 Google Calendar 和 Microsoft Graph 處理日程，並用 FCM 和 Expo 發送推送通知。"
       ],
       "related": "booking-engine/"
     },
     "data": {
       "copy": [
-        "I write SQL queries and stored procedures, design relational schemas and use regression tests to check data integrity after changes.",
+        "Relational design starts with rules the data must respect. For inventory changes, for example, I write SQL queries, stored procedures and regression tests to check that stock records stay consistent.",
         "我設計關聯式資料庫、編寫 SQL 查詢和預存程序，並以回歸測試檢查更改後的資料完整性。"
       ],
       "related": "system-observatory/#slow-queries"
     },
     "cloud": {
       "copy": [
-        "I deploy back-end services on AWS. My experience includes EC2 for compute, RDS for relational databases and KMS for key management.",
+        "On AWS, I’ve deployed Node.js APIs to EC2 and used RDS for PostgreSQL. My experience also includes key management with AWS KMS.",
         "我在 AWS 部署後端服務，有使用 EC2 運算服務、RDS 關聯式資料庫及 KMS 金鑰管理服務的實作經驗。"
       ],
       "related": "system-observatory/"
     },
     "ai": {
       "copy": [
-        "I use Codex, Cursor and Claude Code to trace unfamiliar code, review changes and write regression tests. For a separate voice project, I connected a Japanese-speaking assistant to VOICEVOX running in Docker.",
+        "Codex, Cursor and Claude Code help me trace unfamiliar code, review changes and draft regression tests. In a separate project, VOICEVOX running in Docker gave a virtual assistant a Japanese voice.",
         "我用 Codex、Cursor 和 Claude Code 追查程式流程、檢查改動和編寫回歸測試。在另一個語音專案中，我透過 Docker 運行 VOICEVOX，讓虛擬助理用日語說話。"
       ],
       "related": "voice.html"
     },
     "model": {
       "copy": [
-        "I explore character modelling and rigging in Blender. I’ve animated a Live2D character in VTube Studio and used ControlNet and OpenPose in ComfyUI to explore character poses.",
+        "My character experiments cover modelling and rigging in Blender, Live2D animation in VTube Studio and pose control with ControlNet and OpenPose in ComfyUI.",
         "我用 Blender 研究角色建模和骨架綁定，亦曾透過 VTube Studio 驅動 Live2D 角色，在 ComfyUI 中結合 ControlNet 與 OpenPose 控制角色姿勢。"
       ],
       "related": "model-viewer/"
     },
     "systems": {
       "copy": [
-        "I write game logic in Rust. I also built a location tracker using Sigfox, LoRa and a Raspberry Pi. It recorded coordinates in MySQL and MariaDB and plotted updates on Google Maps.",
+        "Alongside game logic in Rust, I’ve explored location tracking with Sigfox, LoRa and a Raspberry Pi. The tracker stored coordinates in MySQL and MariaDB and plotted live updates on Google Maps.",
         "我用 Rust 編寫遊戲邏輯，也曾用 Raspberry Pi、Sigfox 和 LoRa 製作定位系統，把座標寫進 MySQL 和 MariaDB，再用 Google Maps 顯示位置變化。"
       ],
       "related": null
     },
     "testing": {
       "copy": [
-        "I use Playwright to test browser workflows and write regression checks for changes to business rules. I also test mobile layouts on Android devices and in the iOS Simulator.",
+        "Playwright covers browser workflows, while regression tests check changes to business rules. For mobile layouts, I test on Android devices and in Xcode’s iOS Simulator.",
         "我用 Playwright 測試網頁流程，為業務規則的更改編寫回歸測試，亦在 Android 真機和 iOS 模擬器上檢查手機介面。"
       ],
       "related": "booking-engine/"
