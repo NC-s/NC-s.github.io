@@ -1,0 +1,49 @@
+name: Retire inactive Pages deployments
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/retire-pages.yml
+permissions:
+  contents: read
+  deployments: write
+jobs:
+  retire:
+    if: github.repository == 'NC-s/NC-s.github.io' && github.event.before == '2be8ef98d23740bf70c5e062209f2a097c934d53'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Validate the complete deployment interval before removing inactive entries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import json, subprocess
+          repo = 'repos/NC-s/NC-s.github.io'
+          def read(path):
+              return json.loads(subprocess.check_output(['gh','api',repo+'/'+path]))
+          def validate(ok):
+              if not ok:
+                  raise SystemExit('Unexpected deployment history. No further changes.')
+          first = '73683bc446568bd8dfcabfba9762f5176cc2c1f9'
+          low = '255421d7eb60f730c719300cf3545d19c450e003'
+          high = '2be8ef98d23740bf70c5e062209f2a097c934d53'
+          def pages():
+              return sorted(read('deployments?environment=github-pages&per_page=100'),key=lambda d:d['id'])
+          rows = pages()
+          validate(len(rows) in (10,11))
+          validate([rows[i]['sha'] for i in [0,1,9]] == [first,low,high])
+          main = {c['sha'] for c in read('commits?sha=main&per_page=100')}
+          batch = rows[2:9]
+          validate(len({d['sha'] for d in batch}) == 7)
+          def inactive(d):
+              checks = read('deployments/'+str(d['id'])+'/statuses')
+              return checks and checks[0]['state'] == 'inactive'
+          for d in batch:
+              validate(d['environment']=='github-pages' and d['sha'] not in main and inactive(d))
+          for d in batch:
+              validate(inactive(d))
+              subprocess.run(['gh','api','--silent','--method','DELETE',repo+'/deployments/'+str(d['id'])],check=True)
+          remaining={d['id'] for d in pages()}
+          validate(all((d['id'] in remaining)==(d not in batch) for d in rows))
+          print('Verified retirement of seven inactive Pages deployments.')
