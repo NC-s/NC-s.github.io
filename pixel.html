@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="language.js"></script>
+<script src="language.js?v=2"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pixel Studio — NC-s</title>
-<meta name="description" content="Pixelate a picture, tweak a palette, add dithering and export a moving GIF. The image stays on your device.">
+<meta name="description" content="Draw on layers, pixelate your own photo and export a GIF or sprite sheet. The image stays on your device.">
 <meta name="theme-color" content="#f6f5ef">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Pixel Studio — NC-s">
-<meta property="og:description" content="Pixelate an image and make a looping GIF in your browser.">
+<meta property="og:description" content="Paint pixels, layer your edits and export animated GIFs and sprite sheets in your browser.">
 <meta property="og:url" content="https://nc-s.github.io/pixel.html">
 <meta property="og:image" content="https://nc-s.github.io/covers/share-pixel.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -84,8 +84,58 @@ footer .row{gap:7px}
  .bar{font-size:13px;min-height:46px;padding:2px 12px}#controls{padding:7px}
  #animation{font-size:13px}.quiet{font-size:13px}#preview{height:clamp(230px,59vw,355px)}
 }
+#edit{flex:none;gap:6px;border:1px solid #c8c7bd;font-weight:600}
+#edit[aria-pressed=true]{color:#fff;background:var(--ink)}
+#edit svg{width:16px}
+#surface{position:relative;flex:none}
+#surface canvas{position:static;max-width:none;max-height:none}
+#pixelCursor{position:absolute;pointer-events:none;outline:1px solid black;box-shadow:0 0 0 3px white}
+#surface.transparent{background:conic-gradient(#cbc9be 25%,#f3f3ed 0 50%,#cbc9be 0 75%,#f3f3ed 0) 0 0/16px 16px}
+#surface.grid::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#fff3 1px,transparent 1px),linear-gradient(#fff3 1px,transparent 1px);background-size:var(--step) var(--step)}
+#preview.editing{display:block;overflow:auto;overscroll-behavior:contain;min-height:0;height:clamp(320px,52svh,640px);flex:auto}
+.editing #surface{margin-inline:auto}
+.editing #pixels{cursor:crosshair;touch-action:none}
+.editing.pan #pixels{cursor:grab;touch-action:auto}
+.editing.pan #pixels:active{cursor:grabbing}
+#brushbar{padding:10px 14px;background:#fffef9;display:grid;grid-template-columns:minmax(0,1fr);gap:9px;border-bottom:1px solid var(--line)}
+#brushbar[hidden]{display:none}
+#brushbar .row{gap:6px}
+#brushbar button,#brushbar select{height:36px;min-width:36px;border-radius:5px;border:1px solid #cccac1;background:#fcfbf7;font-weight:500;font-size:14px}
+#brushbar button:hover{background:#f1f0e9}
+#brushbar button:disabled{cursor:default;opacity:.38}
+#brushbar button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#brushbar #inks{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;padding:2px}
+#inks button{background:var(--ink-colour)!important;border:none;min-width:0;box-shadow:inset 0 0 0 1px #0002;height:32px}
+#inks [aria-pressed=true]{outline:2px solid #22231d;outline-offset:2px}
+#inks button:focus-visible{outline-color:#285bcd}
+#brushbar .tools,#brushbar .layers,#brushbar .instructions{flex-wrap:wrap;gap:6px}
+#brushbar label{font-size:14px;display:flex;align-items:center;gap:5px}
+#brushbar input{accent-color:var(--ink);width:17px;height:17px;margin:0}
+#instructions{flex:1 1 180px;font-size:13px;color:#606059;line-height:1.45}
+#brushbar .layers{border-top:1px solid var(--line);padding-top:9px}
+#brushbar .history,#brushbar .zoom{display:flex;gap:5px}
+#brushbar .zoom{align-items:center}
+#zoomLabel{font-size:13px;min-width:24px;text-align:center}
+#export #sheet{grid-column:1/-1;background:transparent;color:var(--ink);border:1px solid #bebdb3;font-size:14px;gap:10px}
+#sheet:hover{background:#efeee7!important}
+#sheet .small{font-size:12px}
+@media(max-width:780px){
+  #preview.editing{height:clamp(245px,57vw,490px)}
+  #brushbar{padding:10px}
+}
+@media(max-width:530px){
+  #edit{border:none;padding-inline:4px}
+  #brushbar .row,#brushbar .zoom,#brushbar .history{gap:4px}
+  #brushbar .tools{display:grid;grid-template-columns:1fr auto}
+  #brushbar .zoom{grid-column:1/-1;justify-content:flex-start}
+  #brushbar .tools select{font-size:13px;padding-inline:4px}
+  #brushbar #inks{gap:5px}
+  #brushbar #inks button{height:34px;min-width:0}
+  #brushbar .layers .row{flex-wrap:wrap}
+}
+@media(max-width:380px){#edit svg{display:none}.bar{gap:6px;padding-inline:8px}#brushbar button,#brushbar select{min-width:32px}#brushbar{padding-inline:7px}}
 </style>
-<script type="module" src="pixel.js"></script>
+<script type="module" src="pixel.js?v=2"></script>
 </head>
 <body>
 <header>
@@ -96,11 +146,51 @@ footer .row{gap:7px}
 <div class="spread title"><div class="row"><svg viewBox="0 0 9 9" fill="currentColor" aria-hidden="true"><path d="M0 0h4v4H0zm0 5h4v4H0zm5 0h4v4H5Z"/><path fill="#fa6d33" d="M5 0h4v4H5Z"/></svg><h1 data-zh="像素工房">Pixel Studio</h1></div><button id="reset" class="quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg><span data-zh="重設">Reset</span></button></div>
 <div id="layout">
 <section id="left">
-<div class="spread bar"><span id="origin"></span><span id="dims" class="small"></span></div>
-<div id="preview"><canvas id="pixels" data-label="Pixel art preview|像素畫預覽"></canvas></div>
+<div class="spread bar"><span id="origin"></span><span id="dims" class="small"></span>
+<button id="edit" aria-pressed="false" aria-controls="brushbar" class="quiet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 4 4 4M4 16l13-13 4 4-13 13-5 1Z"/></svg><span id="editText">Edit pixels</span></button></div>
+<div id="preview"><div id="surface"><canvas id="pixels" data-label="Pixel art preview|像素畫預覽"></canvas><i id="pixelCursor" hidden></i></div></div>
+<div id="brushbar" hidden>
+  <div class="spread tools">
+    <div class="row">
+      <button id="pen" data-label="Pencil|畫筆" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 4 4 4M4 16l13-13 4 4-13 13-5 1Z"/></svg></button>
+      <button id="erase" data-label="Eraser|橡皮擦" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14 14 3l7 7-10 11H9ZM7 10l7 7m-4 4h11"/></svg></button>
+      <button id="fill" data-label="Fill connected pixels on this layer|填滿此圖層的相連像素" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 13 9-9 8 8-9 9ZM3 13h16M5 2l7 7m9 7c-1 1-3 4 0 4s1-3 0-4Z"/></svg></button>
+      <button id="pan" data-label="Pan the zoomed canvas|移動放大後的畫布" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M8 6l4-4 4 4m-8 12 4 4 4-4M6 8l-4 4 4 4m12-8 4 4-4 4"/></svg></button>
+      <select id="brush" data-label="Brush size|畫筆尺寸"><option value="1">1 px</option><option value="3">3 px</option><option value="5">5 px</option><option value="9">9 px</option></select>
+    </div>
+    <div class="history">
+      <button id="undo" data-label="Undo|復原"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 3 9l5 5M3 9h12a5 5 0 0 1 0 10h-5"/></svg></button>
+      <button id="redo" data-label="Redo|重做"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 4 5 5-5 5m5-5H9a5 5 0 0 0 0 10h5"/></svg></button>
+    </div>
+    <div class="zoom">
+      <button id="less" data-label="Zoom out|縮小">−</button><output id="zoomLabel">1×</output><button id="more" data-label="Zoom in|放大">+</button>
+    </div>
+  </div>
+  <div id="inks" role="group" data-label="Drawing colours|畫筆色彩"></div>
+  <div class="spread layers">
+    <div class="row">
+      <select id="layer" data-label="Active layer, top first|使用中的圖層，最上層優先"></select>
+      <button id="addLayer" data-label="Add a layer above this one|在上方新增圖層">+</button>
+      <button id="showLayer" aria-pressed="true" data-label="Layer visibility|圖層可見度"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-16 20 0-10 16-20 0Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button id="upLayer" data-label="Raise layer|圖層上移">↑</button>
+      <button id="downLayer" data-label="Lower layer|圖層下移">↓</button>
+      <button id="removeLayer" data-label="Delete or clear layer|刪除或清空圖層"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button>
+    </div>
+    <label><input id="backdrop" type="checkbox" checked><span data-zh="底圖">Backdrop</span></label>
+  </div>
+  <div class="spread instructions">
+    <div id="instructions" role="status"></div>
+    <select id="newSprite" data-label="Start a new square sprite|新增正方形精靈圖">
+      <option value="" data-zh="新增畫布">New sprite</option>
+      <option value="16">16 × 16</option>
+      <option value="32">32 × 32</option>
+      <option value="64">64 × 64</option>
+    </select>
+  </div>
+</div>
 <div class="spread bar" id="controls">
 <div class="row"><button id="play" class="icon"><svg viewBox="0 0 24 24" class="start" aria-hidden="true"><path d="M6 4v16l13-8Z" fill="currentColor"/></svg><svg viewBox="0 0 24 24" class="stop" aria-hidden="true"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg></button>
-<select id="animation" data-label="Loop effect|循環效果"><option value="tide" data-zh="水面漣漪">Water ripple</option><option value="wave" data-zh="熱浪">Heat haze</option><option value="scan" data-zh="掃描光">Scan light</option></select>
+<select id="animation" data-label="Loop effect|循環效果"><option value="tide" data-zh="水面漣漪">Water ripple</option><option value="wave" data-zh="熱浪">Heat haze</option><option value="scan" data-zh="掃描光">Scan light</option><option value="float" data-zh="漂浮">Float</option></select>
 </div><span class="small">12 FPS</span>
 <button id="compare" class="quiet" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M9 5H3v14h6m6-14h6v14h-6"/></svg><span data-zh="原圖">Original</span></button>
 </div>
@@ -113,7 +203,7 @@ footer .row{gap:7px}
 <p id="paletteTip" data-zh="點選色塊自訂色彩。">Select a swatch to edit its colour.</p>
 </div>
 <div class="range-group rule">
-<div><div class="spread"><label for="grid" data-zh="長邊像素">Resolution</label><output for="grid"></output></div><input id="grid" type="range" min="48" max="288" step="8" value="192"></div>
+<div><div class="spread"><label for="grid" data-zh="長邊像素">Resolution</label><output for="grid"></output></div><input id="grid" type="range" min="16" max="288" step="8" value="192"></div>
 <div><div class="spread"><label for="contrast" data-zh="對比度">Contrast</label><output for="contrast"></output></div><input id="contrast" type="range" min="40" max="170" value="100"></div>
 </div>
 <fieldset><legend data-zh="抖色演算法">Dithering</legend><div id="dither">
@@ -126,6 +216,7 @@ footer .row{gap:7px}
 <div id="export">
 <button id="png" class="action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v5h16v-5m-8-12v12m-5-5 5 5 5-5"/></svg>PNG</button>
 <button id="gif" class="action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v5h16v-5m-8-12v12m-5-5 5 5 5-5"/></svg>GIF</button>
+<button id="sheet" class="action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v16H2ZM9 4v16m6-16v16M2 12h20"/></svg><span data-zh="精靈圖集">Sprite sheet</span><span class="small">6 × 4 PNG</span></button>
 </div>
 </div>
 </aside>

@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="language.js"></script>
+<script src="language.js?v=2"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f5f4ef">
 <title>Dot Foundry — NC-s</title>
-<meta name="description" content="Turn a line of text into a dot matrix animation, adjust its motion and export a PNG poster.">
+<meta name="description" content="Create dot matrix lettering and export a transparent PNG, animated GIF or animated SVG.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Dot Foundry — NC-s">
-<meta property="og:description" content="Turn a line of text into a dot matrix animation, adjust its motion and export a PNG poster.">
+<meta property="og:description" content="Create dot matrix lettering and export a transparent PNG, animated GIF or animated SVG.">
 <meta property="og:url" content="https://nc-s.github.io/type.html">
 <meta property="og:image" content="https://nc-s.github.io/covers/share-type.png">
 <meta property="og:image:type" content="image/png">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="An orange wave across a dark dot display.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Dot Foundry — NC-s">
-<meta name="twitter:description" content="Turn a line of text into a dot matrix animation, adjust its motion and export a PNG poster.">
+<meta name="twitter:description" content="Create dot matrix lettering and export a transparent PNG, animated GIF or animated SVG.">
 <meta name="twitter:image" content="https://nc-s.github.io/covers/share-type.png">
 <meta name="twitter:image:alt" content="An orange wave across a dark dot display.">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -145,6 +145,17 @@ header a,.tools button{white-space:nowrap}
 @media(max-width:465px){#lang{padding:0 10px}.tools #save svg{display:none}header a{font-size:.875rem}}
 @media(max-width:390px){header a svg{display:none}.tools button{padding:0 7px}#lang{font-size:.79rem;padding:0 8px}}
 @media(max-width:333px){header a,.tools button{font-size:.78rem}.tools button{padding:0 6px}}
+.screen.cutout canvas{background:conic-gradient(#a29f99 25%,#817e79 0 50%,#a29f99 0 75%,#817e79 0) 0 0/20px 20px}
+.output{margin-top:21px;border-top:1px solid var(--edge);padding:19px 2px 0;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.output label{font-size:.93rem;font-weight:600;gap:10px;cursor:pointer;min-height:40px}
+.output input{margin:0;accent-color:#20201d;cursor:pointer;width:19px;height:19px}
+.output .formats{display:flex;align-items:center;gap:11px}
+.formats button{font-size:.91rem;background:linear-gradient(#fbfaf7,#edede7);box-shadow:var(--raised);height:42px;padding-inline:17px}
+.formats button:disabled{opacity:.52;cursor:wait}
+.formats .info{font-size:.79rem;margin-right:4px}
+#outputInfo{font-variant-numeric:tabular-nums}
+@media(max-width:900px){.output{display:grid;grid-template-columns:1fr auto auto;row-gap:10px}.formats .info{margin-right:0;grid-column:1/-1;grid-row:2}.output .formats{display:contents}}
+@media(max-width:610px){.output{grid-template-columns:1fr 1fr;column-gap:11px;row-gap:12px}.output label{grid-column:1/-1;min-height:27px}.formats button{padding-inline:6px}.formats .info{grid-row:3;margin-top:3px;line-height:1.5}}
 </style>
 </head>
 <body>
@@ -188,10 +199,19 @@ header a,.tools button{white-space:nowrap}
 <div class="control"><label for="speed"><span data-en="Speed" data-zh="速度">Speed</span></label><input id="speed" type="range" min="25" max="250" value="100" step="5"></div>
 </div></fieldset>
 </div>
+<div class="output">
+  <label><input id="transparent" type="checkbox"><span data-en="Transparent background" data-zh="透明背景">Transparent background</span></label>
+  <div class="formats">
+    <span class="info" id="outputInfo"></span>
+    <button id="gif"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 14v5h14v-5M11 3v11m-5-5 5 5 5-5"/></svg><span data-en="Export GIF" data-zh="匯出 GIF">Export GIF</span></button>
+    <button id="svg"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 14v5h14v-5M11 3v11m-5-5 5 5 5-5"/></svg><span data-en="Export SVG" data-zh="匯出 SVG">Export SVG</span></button>
+  </div>
+</div>
 </main>
 <div role="status" id="status"></div>
-<script>
-'use strict';
+<script type="module">
+import {animatedSVG,animatedGIF,factor,offset,duration} from './dot-export.js';
+import {download,png} from './studio-tools.js';
 // An explicit language in a shared link takes precedence over a saved preference.
 const languageButton=document.querySelector('#lang');
 const languageKey=new URLSearchParams(location.search).get('lang');
@@ -242,7 +262,7 @@ function localize(){
   $('status').textContent='';
   refresh();
 }
-const poster=$('poster'),ctx=poster.getContext('2d',{alpha:false});
+const poster=$('poster'),ctx=poster.getContext('2d');
 const W=poster.width,H=poster.height,turn=Math.PI*2;
 const media=matchMedia('(prefers-reduced-motion: reduce)');
 const stamp=document.createElement('canvas'),base=document.createElement('canvas');
@@ -310,21 +330,26 @@ function makeSurface(){
   }
   surface.globalAlpha=1;
 }
-function paint(){
-  ctx.drawImage(base,0,0);
+function paint(g=ctx,t=phase){
+  if($('transparent').checked)g.clearRect(0,0,W,H);
+  else g.drawImage(base,0,0);
   const mode=$('motion').value;
-  const t=phase,beam=(t/turn%1)*1.5-.25;
-  ctx.fillStyle=ink;
+  g.fillStyle=ink;
   for(let i=0;i<cells.length;i++){
-    if(i%520===0)ctx.beginPath();
-    const p=cells[i];let y=p.y,scale=p.c;
-    if(mode==='Wave')y+=H*.065*Math.sin(p.u*turn*1.25-t);
-    if(mode==='Scan')scale*=.61+.39*Math.exp(-55*(p.u-beam)**2);
-    if(mode==='Pulse')scale*=.775+.225*Math.cos(p.r*23-t*2);
-    mark(ctx,p.x,y,half*scale);
-    if(i%520===519||i===cells.length-1)ctx.fill();
+    if(i%520===0)g.beginPath();
+    const p=cells[i];
+    const y=p.y+(mode==='Wave'?offset(p,t,H):0);
+    mark(g,p.x,y,half*p.c*factor(p,mode,t));
+    if(i%520===519||i===cells.length-1)g.fill();
   }
 }
+function updateOutput(){
+  document.querySelector('.screen').classList.toggle('cutout',$('transparent').checked);
+  const seconds=duration($('motion').value,+$('speed').value/100);
+  const note=seconds?seconds.toFixed(2)+tr(' s loop',' 秒循環'):tr('Single frame','單幀');
+  $('outputInfo').textContent='GIF 800 × 320 · SVG · '+note;
+}
+$('transparent').onchange=()=>{updateOutput();paint()};
 function frame(now){
   if(!playing||document.hidden){raf=0;return;}
   if(!previous)previous=now;
@@ -345,6 +370,7 @@ function sync(){
   if(playing&&!document.hidden)raf=requestAnimationFrame(frame);
 }
 function ranges(){
+  updateOutput();
   for(const input of document.querySelectorAll('[type=range]')){
     input.style.setProperty('--fill',100*(input.value-input.min)/(input.max-input.min)+'%');
   }
@@ -369,11 +395,12 @@ $('invert').onclick=()=>{
 };
 $('play').onclick=()=>{
   if($('motion').value==='Still')$('motion').value='Wave';
-  playing=!playing;sync();
+  playing=!playing;sync();updateOutput();
 };
 $('reset').onclick=()=>{
   for(const i of document.querySelectorAll('input:not([type=radio])'))i.value=i.defaultValue;
   for(const name of ['shape','colour'])document.querySelector('[name="'+name+'"]').checked=true;
+  $('transparent').checked=false;
   $('invert').setAttribute('aria-checked','false');$('motion').value='Wave';
   phase=0;playing=!media.matches;refresh();say(tr('Original settings restored.','已還原初始設定。'));
 };
@@ -381,19 +408,41 @@ function say(message){
   clearTimeout(timer);$('status').textContent=message;
   timer=setTimeout(()=>$('status').textContent='',3400);
 }
-$('save').onclick=()=>{
-  if(!cells.length){say(tr('Enter text to export a poster.','請先輸入文字，再匯出海報。'));$('message').focus();return;}
-  $('save').disabled=true;
-  poster.toBlob(blob=>{
-    $('save').disabled=false;
-    if(!blob){say(tr('Could not export this frame.','無法匯出目前的畫面。'));return;}
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');a.download='dot-foundry.png';a.href=url;
-    document.body.append(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),60000);
-    say(tr('PNG ready at 2400 × 960 px.','已匯出 2400 × 960 像素的 PNG。'));
-  },'image/png');
-};
+async function save(format){
+  if(!cells.length){
+    say(tr('Enter text to export a poster.','請先輸入文字，再匯出海報。'));
+    $('message').focus();return;
+  }
+  const settings={W,H,cols,rows,pitch,half,shape,cells,ink,paper,phase,
+    mode:$('motion').value,speed:+$('speed').value/100,transparent:$('transparent').checked};
+  const panel=document.querySelector('.panel'),output=document.querySelector('.output');
+  $('save').disabled=$('reset').disabled=$('lang').disabled=true;
+  panel.inert=true;output.setAttribute('aria-busy','true');
+  $('svg').disabled=$('gif').disabled=$('transparent').disabled=true;
+  const progress=(n,total)=>{
+    const percent=Math.round(n/total*100)+'%';
+    $('gif').querySelector('span').textContent=percent;
+    say(tr('Rendering GIF · ','繪製 GIF · ')+percent);
+  };
+  try{
+    let blob;
+    if(format==='png')blob=await png(poster);
+    else if(format==='svg')blob=animatedSVG(settings);
+    else{progress(0,1);blob=await animatedGIF(settings,progress)}
+    download(blob,'dot-foundry.'+format);
+    const name=format.toUpperCase(),dims=format==='gif'?'800 × 320':'2400 × 960';
+    say(tr(name+' ready at '+dims+' px.','已匯出 '+dims+' 像素的 '+name+'。'));
+  }catch{say(tr('Export failed. Try a lower density.','匯出失敗。請嘗試降低點陣密度。'))}
+  finally{
+    $('save').disabled=$('reset').disabled=$('lang').disabled=false;
+    panel.inert=false;output.removeAttribute('aria-busy');
+    $('svg').disabled=$('gif').disabled=$('transparent').disabled=false;
+    $('gif').querySelector('span').textContent=tr('Export GIF','匯出 GIF');
+  }
+}
+$('save').onclick=()=>save('png');
+$('gif').onclick=()=>save('gif');
+$('svg').onclick=()=>save('svg');
 document.addEventListener('visibilitychange',sync);
 media.addEventListener('change',()=>{if(media.matches){playing=false;sync();}});
 document.fonts.ready.then(refresh);

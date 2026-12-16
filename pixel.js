@@ -1,3 +1,5 @@
+import {createEditor,EMPTY} from './pixel-editor.js'
+import {encodeGIF} from './pixel-gif.js'
 import {$,language,t,playLabel,png,download,updateRange} from './studio-tools.js'
 
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n))
@@ -125,14 +127,24 @@ function lighthouse(){
   return picture
 }
 
-const canvas=$('pixels'),ctx=canvas.getContext('2d',{alpha:false})
+const canvas=$('pixels'),ctx=canvas.getContext('2d')
 const sample=lighthouse(), grid=$('grid'), contrast=$('contrast')
 let source=sample,filename='',colours=palettes[0],raster,w,h,indexed,dither=1,frame=0,origin=false
 let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,timer,request=0
+let resumeAfterEdit=false
+const editor=createEditor({
+  redraw:()=>draw(ctx,frame,1),
+  onMode(editing){
+    if(editing){
+      resumeAfterEdit=playing;playing=false;origin=false
+    }else playing=resumeAfterEdit
+    render();transport()
+  }
+})
 const swatches=[],effects=[...$('dither').children]
-const labelSource=()=>$('origin').textContent=filename||t('Cape at dusk','黃昏海岬')
+const labelSource=()=>$('origin').textContent=filename||(source===sample?t('Cape at dusk','黃昏海岬'):t('New sprite','自訂精靈圖'))
 function refreshLabels(){
-  labelSource()
+  labelSource();editor.palette(colours)
   playLabel($('play'),playing&&!origin)
   swatches.forEach((s,i)=>{
     const label=t('Colour ','色彩 ')+(i+1)
@@ -204,18 +216,32 @@ function quantize(){
     }
   }
 }
-function effect(f){
-  const kind=$('animation').value,time=f*Math.PI/12
+function effect(f,image=editor.merge(indexed),kind=$('animation').value,width=w,height=h){
+  const w=width,h=height
+  const time=f*Math.PI/12
   const pixels=new Uint8Array(w*h)
+  if(kind==='float'){
+    const shift=Math.round(Math.max(1,h*.07)*Math.sin(time))
+    const transparent=image.includes(EMPTY)
+    for(let y=0;y<h;y++){
+      const row=y-shift
+      if(transparent&&(row<0||row>=h))pixels.fill(EMPTY,y*w,(y+1)*w)
+      else{
+        const start=clamp(row,0,h-1)*w
+        pixels.set(image.subarray(start,start+w),y*w)
+      }
+    }
+    return pixels
+  }
   for(let y=0;y<h;y++){
     const k=y/h
-    if(kind==='tide'&&k<.64){pixels.set(indexed.subarray(w*y,w*(y+1)),w*y);continue}
+    if(kind==='tide'&&k<.64){pixels.set(image.subarray(w*y,w*(y+1)),w*y);continue}
     const delta=kind==='wave'?2.7*Math.sin(k*11+time):
       kind==='tide'?(k-.62)*11*(Math.sin(k*74+time)+.4*Math.sin(k*125-time*2)):0
     for(let x=0;x<w;x++){
       const i=y*w+x,src=clamp(x+Math.round(delta*w/192),0,w-1)
-      let id=indexed[y*w+src]
-      if(kind==='scan'){
+      let id=image[y*w+src]
+      if(kind==='scan'&&id!==EMPTY){
         const band=((x/w+k*.25+1-f/24)%1)
         if(band<.15)id=Math.min(7,id+Math.round(2.2*Math.sin(band/.15*Math.PI)))
       }
@@ -224,21 +250,20 @@ function effect(f){
   }
   return pixels
 }
-function draw(target,f,zoom){
+function draw(target,f,zoom,staticImage=editor.editing){
   const out=create(w,h),o=out.getContext('2d'),image=o.createImageData(w,h)
-  effect(f).forEach((id,i)=>{
+  const pixels=staticImage?editor.merge(indexed):effect(f)
+  pixels.forEach((id,i)=>{
+    if(id===EMPTY)return
     const rgb=colours[id]
     image.data[i*4]=rgb[0];image.data[i*4+1]=rgb[1];image.data[i*4+2]=rgb[2];image.data[i*4+3]=255
   })
   o.putImageData(image,0,0)
+  target.clearRect(0,0,w*zoom,h*zoom)
   target.imageSmoothingEnabled=false
   target.drawImage(out,0,0,w*zoom,h*zoom)
 }
-function fit(){
-  const host=$('preview')
-  const s=Math.min(host.clientWidth*.94/canvas.width,host.clientHeight*.94/canvas.height)
-  canvas.style.width=canvas.width*s+'px';canvas.style.height=canvas.height*s+'px'
-}
+function fit(){editor.fit()}
 function render(){
   canvas.width=origin?source.width:w
   canvas.height=origin?source.height:h
@@ -278,25 +303,40 @@ for(let i=0;i<8;i++){
 }
 $('palette').onchange=()=>{setPalette();update()}
 $('play').onclick=()=>{
-  playing=origin||!playing;origin=false;render();transport()
+  const start=origin||!playing
+  editor.setEditing(false);playing=start;origin=false;render();transport()
 }
-$('compare').onclick=()=>{origin=!origin;render()}
-$('animation').onchange=()=>{frame=0;origin=false;render()}
+$('compare').onclick=()=>{editor.setEditing(false);origin=!origin;render()}
+$('animation').onchange=()=>{editor.setEditing(false);frame=0;origin=false;render()}
 document.addEventListener('visibilitychange',transport)
-grid.oninput=()=>{sampleGrid();update()}
+grid.oninput=()=>{sampleGrid();editor.resize(w,h);update()}
 contrast.oninput=update
 effects.forEach((btn,i)=>btn.onclick=()=>{dither=i;update()})
-function reset(){
-  grid.value=grid.defaultValue;contrast.value=contrast.defaultValue
+function reset(square=0){
+  editor.setEditing(false)
+  grid.value=square||grid.defaultValue;contrast.value=contrast.defaultValue
   dither=1;frame=0
-  $('animation').value=source===sample?'tide':'wave'
-  $('palette').value=source===sample?'0':'5'
+  $('animation').value=square?'float':source===sample?'tide':'wave'
+  $('palette').value=square||source===sample?'0':'5'
   $('status').textContent=''
-  sampleGrid();setPalette();update();transport()
+  sampleGrid();editor.reset(w,h);setPalette();update();transport()
 }
 $('reset').onclick=()=>{
   request++;source=sample;filename=''
   reset()
+}
+$('newSprite').onchange=e=>{
+  const size=+e.target.value
+  e.target.value=''
+  if(!size)return
+  if(editor.hasDrawing()&&!confirm(t('Replace the current drawing with a blank sprite?','要以空白畫布取代現有繪圖嗎？')))return
+  request++
+  source=create(size,size);filename=''
+  reset(size)
+  $('backdrop').checked=false
+  editor.setEditing(true)
+  $('inks').firstElementChild.click()
+  $('pixels').focus({preventScroll:true})
 }
 $('open').onclick=()=>$('file').click()
 $('file').onchange=ev=>{loadFile(ev.target.files[0]);ev.target.value=''}
@@ -330,70 +370,44 @@ async function loadFile(file){
 }
 
 function scale(limit){return Math.max(1,Math.round(limit/Math.max(w,h)))}
-// GIF89a with one shared 8-colour table and a fresh LZW dictionary per frame.
-function encodeGIF(){
-  const zoom=scale(610),W=w*zoom,H=h*zoom
-  const out=[]
-  const short=n=>out.push(n&255,n>>8)
-  const text=s=>out.push(...new TextEncoder().encode(s))
-  text('GIF89a');short(W);short(H)
-  out.push(0xf2,0,0,...colours.flat(),33,255,11);text('NETSCAPE2.0');out.push(3,1,0,0,0)
-  for(let f=0;f<24;f++){
-    const src=effect(f)
-    out.push(33,249,4,4,f%3===1?9:8,0,0,0,44)
-    short(0);short(0);short(W);short(H);out.push(0,3)
-    let bits=4,next=10,acc=0,len=0
-    const dict=new Map(),packed=[]
-    function emit(code){
-      acc|=code<<len;len+=bits
-      while(len>=8){packed.push(acc&255);acc>>>=8;len-=8}
-      if(next===(1<<bits)&&bits<12)bits++
-    }
-    emit(8)
-    let prev=-1
-    for(let y=0;y<H;y++){
-      const row=w*Math.floor(y/zoom)
-      for(let x=0;x<W;x++){
-        const id=src[row+Math.floor(x/zoom)]
-        if(prev<0){prev=id;continue}
-        const key=prev*8+id
-        const code=dict.get(key)
-        if(code!==undefined){prev=code;continue}
-        emit(prev)
-        if(next<4096)dict.set(key,next++)
-        else{emit(8);bits=4;next=10;dict.clear()}
-        prev=id
-      }
-    }
-    emit(prev);emit(9)
-    if(len)packed.push(acc&255)
-    for(let i=0;i<packed.length;i+=255){
-      const block=packed.slice(i,i+255)
-      out.push(block.length,...block)
-    }
-    out.push(0)
-  }
-  out.push(59)
-  return new Blob([new Uint8Array(out)],{type:'image/gif'})
-}
-async function save(animated){
-  const buttons=[$('png'),$('gif')]
+async function save(format){
+  const buttons=[$('png'),$('gif'),$('sheet')]
   buttons.forEach(btn=>btn.disabled=true)
   $('status').textContent=t('Rendering…','正在繪製…')
   try{
-    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
-    if(animated)download(encodeGIF(),'pixel-studio.gif')
-    else{
+    await new Promise(r=>requestAnimationFrame(r))
+    const W=w,H=h,image=editor.merge(indexed),kind=$('animation').value
+    if(format==='gif'){
+      const table=colours.map(c=>c.slice())
+      const transparent=image.includes(EMPTY)?EMPTY:-1
+      if(transparent>=0)table.push([0,0,0])
+      const blob=await encodeGIF({
+        width:W,height:H,zoom:scale(610),colours:table,transparent,frames:24,seconds:2,
+        frame:f=>effect(f,image,kind,W,H)
+      })
+      download(blob,'pixel-studio.gif')
+      $('status').textContent=t('Saved a two-second loop.','已儲存兩秒循環動畫。')
+    }else if(format==='sheet'){
+      // The sheet is row-major at the native resolution, without gutters.
+      const out=create(w*6,h*4),g=out.getContext('2d')
+      for(let f=0;f<24;f++){
+        g.setTransform(1,0,0,1,(f%6)*w,Math.floor(f/6)*h)
+        draw(g,f,1,false)
+      }
+      download(await png(out),'pixel-studio-'+W+'x'+H+'-6x4.png')
+      $('status').textContent=t('Saved 24 frames, left to right.','已儲存 24 幀，由左至右排列。')+' '+W+' × '+H+' px · 12 FPS'
+    }else{
       const z=scale(1280),out=create(w*z,h*z)
       draw(out.getContext('2d'),frame,z)
       download(await png(out),'pixel-studio.png')
+      $('status').textContent=t('Saved a PNG.','已儲存 PNG。')
     }
-    $('status').textContent=animated?t('Saved a two-second loop.','已儲存兩秒循環動畫。'):t('Saved a PNG.','已儲存 PNG。')
   }catch{$('status').textContent=t('Could not export this image.','未能匯出圖片。')}
   finally{buttons.forEach(btn=>btn.disabled=false)}
 }
-$('png').onclick=()=>save(false)
-$('gif').onclick=()=>save(true)
+for(const format of ['png','gif','sheet'])$(format).onclick=()=>save(format)
 reset()
-language(()=>{refreshLabels();$('status').textContent=''})
+language(()=>{refreshLabels();editor.controls();$('status').textContent=''})
 new ResizeObserver(fit).observe(host)
+if(location.hash==='#edit')editor.setEditing(true)
+addEventListener('hashchange',()=>editor.setEditing(location.hash==='#edit'))
