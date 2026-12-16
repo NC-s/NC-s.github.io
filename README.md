@@ -58,3 +58,14 @@ python3 tools/review.py
 The [release check](./tools/review.py) compares public paths and reviewed artwork against an explicit manifest. It checks image metadata, local links, contact details, common credential formats and outbound URLs. For additional names, set `PORTFOLIO_EXCLUSIONS` to the path of a local UTF-8 file outside the repository with one excluded phrase per line. Matches are reported by category only. Review new assets and their hashes before adding them to the manifest.
 
 To run the checks against the staged tree at commit time, enable the optional hook in a local clone with `git config core.hooksPath .githooks`. To include the profile in a manual check, run `python3 tools/review.py --profile ../NC-s` with the profile checkout in that directory. A person still needs to review the meaning of new copy and the pixels in new artwork.
+
+### Check how ripples interact with the ferry
+
+Open the [home page](https://nc-s.github.io/) and [Harbour Rain](https://nc-s.github.io/rain.html) with motion enabled. To test a local build, use `/` and `/rain.html` on the local server. Try the following with a mouse and a touchscreen.
+
+1. Click or tap the water just ahead of the bow. The ripple should spread across the water and disappear behind the hull. Repeat when the ferry travels in the opposite direction.
+2. Click or tap the middle of the hull. No new ripple should start there. The wake should stay on the water, even as the ferry passes through a ripple.
+3. In Harbour Rain, repeat the checks with **Dot matrix** on and off. Ripples should stay hidden behind the hull, even between dots. Falling rain can still pass in front of the ferry.
+4. Pause the scene and tap the water. Resume playback. The tap should leave no ripple.
+
+Turn on reduced motion and repeat the first step. Neither page should produce a ripple.
