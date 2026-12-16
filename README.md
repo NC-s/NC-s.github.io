@@ -2,53 +2,59 @@
 
 [Portfolio](https://nc-s.github.io/) · [繁體中文](https://nc-s.github.io/?lang=zh-Hant) · [GitHub profile](https://github.com/NC-s)
 
-I’m an Analyst Programmer in Hong Kong. I develop mobile apps, web interfaces and the services behind them. The portfolio brings together three interactive projects and eight browser experiments. All demos use simulated data, generated artwork or files you choose on your device.
+I’m an Analyst Programmer in Hong Kong. I work with retail teams to design bilingual mobile apps, web interfaces and the services that connect them. These three interactive projects use simulated data, procedural geometry or a model you choose on your device.
 
 ## Featured Projects
 
-### [System Observatory](https://nc-s.github.io/system-observatory/)
-
-Follow a request through six simulated services. The [guided tour](https://nc-s.github.io/system-observatory/#guide) walks through a slow database, a saturated cache, an overloaded checkout or a canary rollout. Inspect a trace, compare service timings and replay the incident.
-
-[Architecture](https://nc-s.github.io/#system-observatory-architecture) · [Engineering Notes](https://nc-s.github.io/#system-observatory-notes)
-
-### [Booking Engine](https://nc-s.github.io/booking-engine/)
-
-A guest form and staff calendar share a schedule for three studios. Try reserving the same time twice, moving a booking or joining a waitlist. A hold lasts 60 seconds. The simulation runs in the current tab.
-
-[Architecture](https://nc-s.github.io/#booking-engine-architecture) · [Engineering Notes](https://nc-s.github.io/#booking-engine-notes)
-
-### [3D Model Viewer](https://nc-s.github.io/model-viewer/)
-
-Inspect a mechanical switch or open a local OBJ, GLB or glTF file. Compare two materials, slice the mesh, switch to wireframe or measure a part in model units. The viewer works with static, uncompressed meshes and runs locally. Textures, rigging and animations are outside its scope.
-
-[Architecture](https://nc-s.github.io/#model-viewer-architecture) · [Engineering Notes](https://nc-s.github.io/#model-viewer-notes)
+| Try it | What to look for | Design and tests |
+| --- | --- | --- |
+| [System Observatory](https://nc-s.github.io/system-observatory/#guide) | Find the slow span, compare latency percentiles and replay a rollback. | [Service map and metrics](./system-observatory/README.md) |
+| [Booking Engine](https://nc-s.github.io/booking-engine/#conflict) | Race for one slot. Retry the winning request and inspect the audit trail. | [Data model and transactions](./booking-engine/README.md) |
+| [3D Model Viewer](https://nc-s.github.io/model-viewer/#assembly) | Take a switch apart, isolate the spring and compare two finishes. | [Rendering pipeline](./model-viewer/README.md) |
 
 ## Harbour Lab
 
-- [Harbour Rain](https://nc-s.github.io/rain.html) follows a ferry through Victoria Harbour. The night sky starts to brighten after a minute. Switch to Hong Kong time, try storm mode or hide the controls in full screen.
-- [Shader Lab](https://nc-s.github.io/shader.html) renders interactive light, particles, fluid patterns and noise with WebGL and a Canvas fallback.
-- [Pixel Studio](https://nc-s.github.io/pixel.html) converts an image to a limited palette and exports a PNG or a two-second looping GIF.
-- [AI Character Lab](https://nc-s.github.io/voice.html) pairs a pixel cat with hand-written responses, animated expressions and optional speech.
-- [Palette Studio](https://nc-s.github.io/colour.html) compares 200 shades across 20 colour scales. Check contrast and export CSS, Tailwind CSS or JSON.
-- [Motion Studies](https://nc-s.github.io/motion.html) lets you adjust spring stiffness and damping and play with 36 controls.
-- [Design DNA](https://nc-s.github.io/material.html) compares six visual styles side by side while a single focus timer runs.
-- [Dot Foundry](https://nc-s.github.io/type.html) turns a line of type into an animated dot grid and exports a 2400 × 960 poster.
+- [Harbour Rain](https://nc-s.github.io/rain.html) opens on a rainy night. Dawn begins a minute later. Try mist, a thunderstorm or Hong Kong time.
+- [Shader Lab](https://nc-s.github.io/shader.html#editor) lets you edit GLSL, tune the uniforms and export a fragment shader. The WebGL renderer keeps the last successful program after a compile error. Canvas provides a fallback for the built-in scenes.
+- [Pixel Studio](https://nc-s.github.io/pixel.html#edit) combines a palette converter with a layered pixel editor. Export a PNG, animated GIF or a 24-frame sprite sheet.
+- [AI Character Lab](https://nc-s.github.io/voice.html) pairs a pixel cat with scripted replies and optional on-device speech. Word events and text timing drive its expressions and mouth animation.
+- [Palette Studio](https://nc-s.github.io/colour.html) generates colour scales from a local photo or a chosen colour. Preview colour vision differences and export CSS, Tailwind or JSON.
+- [Motion Studies](https://nc-s.github.io/motion.html) lets you tune 36 interactions, inspect the spring curve and copy the animation.
+- [Design DNA](https://nc-s.github.io/material.html) compares six visual styles on one timer and exports a DESIGN.md for the selected design.
+- [Dot Foundry](https://nc-s.github.io/type.html) exports animated dot lettering as SVG or GIF and stills as transparent PNGs.
 
-## Navigation
+## How the site works
 
-Press Ctrl+K or Command+K to search for skills, demos and project notes. Each featured demo opens in a new tab. All pages support English and Traditional Chinese. Pass `?lang=en` or `?lang=zh-Hant` before a URL fragment to choose a language. The site remembers the choice in local storage when available.
+```mermaid
+flowchart TD
+  Home[Portfolio] --> Search[Command palette]
+  Search --> Demos[Engineering demos]
+  Search --> Lab[Harbour Lab]
+  Demos --> Simulation[Local simulations]
+  Demos --> Mesh[Local mesh renderer]
+  Lab --> Art[Canvas and WebGL]
+  Lab --> Sound[Web Audio and device speech]
+```
 
-## Run locally
+Press Ctrl+K or Command+K to search across English and Traditional Chinese, run a scenario or control the rain. Only recent command IDs and preferences are saved on the device. Share a link with `?lang=zh-Hant` or `?lang=en` before the fragment to keep the same language.
 
-Serve the repository root and open [localhost:8080](http://localhost:8080/).
+[harbour.js](./harbour.js) draws a seeded pixel skyline. [rain.js](./rain.js) animates reflections, ferry routes, changing light and weather. It pauses off screen and adapts to reduced motion. Rain, waves and thunder come from Web Audio after a user gesture.
+
+## Run and verify
+
+GitHub Pages serves static HTML, CSS and JavaScript directly. To run locally, start an HTTP server for ES modules, then open [localhost](http://localhost:8080/).
 
 ```sh
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-The site uses static HTML, CSS and JavaScript. The two graphics studios use ES modules, so use a local web server. GitHub Pages serves the main branch without a package install or build step.
+From the repository root, run the checks with Python 3.10+ and Node.js 20+. Neither command installs dependencies.
 
-## How the harbour works
+```sh
+node --test booking-engine/*.test.js model-viewer/*.test.cjs system-observatory/*.test.cjs
+python3 tools/review.py
+```
 
-[harbour.js](./harbour.js) draws a seeded 800 × 340 skyline. [rain.js](./rain.js) layers rain, reflections, a moving ferry and its wake over the scene. Animation pauses off screen and adapts to the visitor’s reduced-motion setting. Audio starts only after the sound control is activated. Web Audio generates the rain, waves and thunder locally.
+The [release check](./tools/review.py) compares public paths and reviewed artwork against an explicit manifest. It checks image metadata, local links, contact details, common credential formats and outbound URLs. For additional names, set `PORTFOLIO_EXCLUSIONS` to the path of a local UTF-8 file outside the repository with one excluded phrase per line. Matches are reported by category only. Review new assets and their hashes before adding them to the manifest.
+
+To run the checks against the staged tree at commit time, enable the optional hook in a local clone with `git config core.hooksPath .githooks`. To include the profile in a manual check, run `python3 tools/review.py --profile ../NC-s` with the profile checkout in that directory. A person still needs to review the meaning of new copy and the pixels in new artwork.
