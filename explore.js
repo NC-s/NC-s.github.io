@@ -51,7 +51,7 @@
       mode = mode ? '' : 'query'
       button.setAttribute('aria-pressed',String(!!mode))
       panel.classList.toggle('degraded',!!mode)
-      $('.launch').setAttribute('href', mode ? 'system-observatory/#slow-queries' : 'system-observatory/')
+      $('.launch').setAttribute('href', NCSLang.href(mode ? 'system-observatory/#slow-queries' : 'system-observatory/#guide'))
       refresh()
       announce()
     }
@@ -135,6 +135,22 @@
     }
   }
   const exp = $('#experience')
+  const filters = all('#skill-filter button')
+  function filterSkills(group) {
+    for (const button of filters) button.setAttribute('aria-pressed',String(button.dataset.group === group))
+    skills.forEach(card=>{
+      const key=card.dataset.skill
+      const categories = {testing:['tools','work'],ai:['tools'],systems:['research'],model:['research','tools']}
+      card.hidden=group!=='all' && !(categories[key]||['work']).includes(group)
+    })
+  }
+  filters.forEach(b=>b.onclick=()=>filterSkills(b.dataset.group))
+  function openSkill(i) {
+    const hash='#skill-'+skills[i].dataset.skill
+    if (location.hash!==hash) history.pushState(null,'',hash)
+    if (skills[i].hidden) filterSkills('all')
+    showSkill(i)
+  }
   function showSkill(i) {
     const card = skills[i]
     const detail = examples[card.dataset.skill]
@@ -143,10 +159,10 @@
     related.hidden = !href
     related.removeAttribute('href')
     if (href) {
-      const entry = all('.demo, .project-entry').find(a => a.getAttribute('href').split('#')[0] === href.split('#')[0])
+      const entry = all('.demo, .project-entry').find(a => a.pathname === new URL(href,location.href).pathname)
       const title = entry.querySelector('h3, strong') || $('#observatory-title')
-      related.href = href
-      related.textContent = label('Related demo · ', '相關示範 · ') + title.textContent
+      related.href = NCSLang.href(href)
+      related.textContent = label('Related simulation · ', '相關模擬 · ') + title.textContent
     }
     $('#skillname').textContent = card.querySelector('h3').textContent
     exp.querySelector('img').src = card.querySelector('img').src
@@ -158,58 +174,153 @@
     const trigger = document.createElement('button')
     trigger.type = 'button'
     trigger.setAttribute('aria-haspopup','dialog')
-    trigger.onclick = () => showSkill(i)
+    trigger.onclick = () => openSkill(i)
     card.append(trigger)
   })
 
   const dialog = $('#search'), input = $('#query'), results = $('#results'), finder = $('.finder')
   if (/Mac|iPad|iPhone/.test(navigator.platform)) finder.querySelector('kbd').textContent = '⌘ K'
   function syncLanguage() {
+    aria($('#skill-filter'),label('Filter skills','篩選技能'))
     const name = label('Search portfolio','搜尋作品集')
     aria(dialog,name)
     aria(input,name)
     aria(finder,name)
-    input.placeholder = label('Find a project or skill…','搜尋作品或技能…')
-    all('#search button,#experience button,.guide-close').forEach(el => aria(el,label('Close','關閉')))
+    input.placeholder = label('Find a project, skill or action…','搜尋作品、技能或指令…')
+    all('#search .query button,#experience button,.guide-close').forEach(el => aria(el,label('Close','關閉')))
     skills.forEach(card => aria(card.querySelector('button'),card.querySelector('h3').textContent + label(' experience','實作經驗')))
   }
   syncLanguage()
   new MutationObserver(syncLanguage).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
-  function entries() {
+  // Store a short sequence of command IDs only. Never save search text.
+  const historyKey = 'harbour.commands.v1'
+  let recent = []
+  try {
+    const ids = JSON.parse(localStorage.getItem(historyKey))
+    if (Array.isArray(ids)) recent = ids.filter(v => typeof v === 'string').slice(0,4)
+  } catch {}
+  function remember(id) {
+    recent = id ? [id,...recent.filter(v=>v!==id)].slice(0,4) : []
+    try {
+      if (recent.length) localStorage.setItem(historyKey, JSON.stringify(recent))
+      else localStorage.removeItem(historyKey)
+    } catch {}
+  }
+  const norm = term => term.normalize('NFKC').toLowerCase().trim().replace(/\s+/g,' ')
+  const both = el => [el.dataset.en,el.dataset.zh,el.textContent].join(' ')
+  const entries = () => {
     const options = []
-    function add(el,category,run,terms='') {
-      const name = el.textContent
-      const key = [el.dataset.en,el.dataset.zh,terms,name].join(' ').replace(/\s+/g,' ').toLowerCase()
-      options.push({name,category,key,run})
+    const section=label('Section','章節'), project=label('Project','工程作品')
+    const action=label('Action','指令'), lab=label('Lab','實驗室')
+    function add(id,name,category,run,terms='') {
+      options.push({id,name,category,run,key:norm(name+' '+terms)})
     }
-    for (const a of all('nav a')) add(a,label('Section','章節'),() => a.click())
-    add($('#expertise h2'),label('Section','章節'),()=>{ location.hash='expertise' })
-    for (const link of all('.project-entry')) {
-      const title = by(link.getAttribute('aria-labelledby').split(' ')[0])
-      add(title, label('Project','工程作品'), () => link.click(), link.dataset.terms)
+    function open(path) {
+      const a=document.createElement('a')
+      a.href=NCSLang.href(path)
+      a.target='_blank'
+      a.rel='noopener noreferrer'
+      a.click()
     }
-    for (const link of all('.project-guide a[href^="#"]')) {
-      const id = link.parentElement.dataset.for
-      const a = $('.project-entry[href^="'+id+'/"]')
-      const title = by(a.getAttribute('aria-labelledby').split(' ')[0])
-      add(link, title.textContent, () => link.click(), title.textContent)
+    for(const [id,name,terms] of [
+      ['system-observatory','System Observatory','系統監控 系統觀測 儀表板 dashboard open monitoring latency redis postgres'],
+      ['booking-engine','Booking Engine','預約系統 預約引擎 候補 等候名單 行事曆 暫留 排隊 改期 hold waitlist waiting list schedule calendar reschedule'],
+      ['model-viewer','3D Model Viewer','3d模型檢視器 鍵軸 模型 零件 測量 量度 OBJ GLB glTF mesh wireframe 線框 measure']
+    ]) add(id,name,project,()=>open(id+'/'),'open '+terms)
+    for (const [projectId,hash,en,zh,alias] of [
+      [0,'guide','Investigate an incident','故障導覽','guided tour guide fault diagnosis investigate an incident 導覽 故障排查'],
+      [1,'conflict','Simulate a booking conflict','模擬預約衝突','race double booking test a booking conflict simultaneous retry rollback idempotency 搶位 同時預約 重複預約 冪等 重送 交易回滾'],
+      [2,'assembly','Explore the assembly','分解機械鍵軸','exploded view inspection parts 拆解 分解 零件樹'],
+      [0,'slow-queries','Simulate a database slowdown','模擬慢查詢','slow queries postgres sql slow database 資料庫延遲'],
+      [2,'compare','Compare 3D materials','比較 3D 材質','compare materials a/b finish split 材質比較'],
+      [2,'section','Slice a 3D model','查看模型剖面','cross section clip cut 剖開 切開 剖面 剖切'],
+      [0,'waterfall','Inspect a trace','查看追蹤瀑布圖','tracing waterfall request latency 耗時 追蹤'],
+      [0,'slo','Review the error budget','檢視錯誤預算','SLO service level p50 p95 p99 指標'],
+      [0,'incidents','Open the incident timeline','開啟事故時間線','event history 時間軸'],
+      [1,'audit','Inspect the audit log','查看操作紀錄','history 審計 交易日誌'],
+      [1,'schema','Explore the data model','查看資料關聯圖','ER ERD schema relational database 資料庫 資料表']
+    ]) {
+      const owner = options[projectId]
+      add(hash,label(en,zh),owner.name,()=>open(owner.id+'/#'+hash),[owner.name,en,zh,alias].join(' '))
     }
-    for (const d of all('.demo')) add(d.querySelector('h3'),label('Lab','實驗室'),() => d.click(),d.dataset.terms+' '+d.getAttribute('href'))
+    add('edit','Pixel Studio · '+label('Draw a sprite','繪製精靈圖'),lab,()=>open('pixel.html#edit'),'blank sprite pencil eraser 像素畫筆 橡皮擦')
+    add('glsl',label('Edit a GLSL shader','編輯 GLSL 著色器'),lab,()=>open('shader.html#editor'),'glsl shader editor 編輯器')
+    const paused=$('#pause').getAttribute('aria-pressed')==='true'
+    add('rain-motion',paused?label('Resume rain','繼續播放雨景'):label('Pause rain','暫停雨景'),action,
+      ()=>{ $('#pause').click();$('.hero').scrollIntoView({block:'center'}) },'toggle rain motion start stop 開關下雨 暫停 播放')
+    add('language',label('Switch to Traditional Chinese','Switch to English · 切換至英文'),action,()=>$('#lang').click(),label('language 語言 切換 繁體中文 繁中 chinese','language 語言 切換 英文 english'))
+    add('fullscreen',label('Enter full screen','全螢幕欣賞維港'),action,()=>{
+      $('.hero').scrollIntoView({behavior:'instant',block:'center'})
+      if(window.harbourFullscreen) window.harbourFullscreen()
+      else open('rain.html')
+    },'enter fullscreen harbour panorama 全屏 全螢幕')
+    for(const a of all('nav a')) add(a.hash,a.textContent,section,()=>a.click(),both(a))
+    const expertise=$('#expertise h2')
+    add('expertise',expertise.textContent,section,()=>{filterSkills('all');location.hash='expertise'},both(expertise)+' skills 工具 技能')
+    for(const a of all('.project-guide a[href^="#"]')) {
+      const owner=options.find(v=>v.id===a.parentNode.dataset.for)
+      add(a.hash,a.textContent,owner.name,()=>a.click(),both(a)+' '+owner.name)
+    }
+    for(const a of all('.demo')) {
+      const title = a.querySelector('h3')
+      const name = a.pathname.split('/').pop().split('.')[0]
+      const terms = {
+        rain:'thunder storm mist dusk harbour day night 霧 晨光 雷雨 黃昏 夜景',
+        shader:'glsl fps edit fragment 着色器 著色器 幀率',
+        pixel:'sprite sheet animation layers gif 圖層 畫筆 圖集 編輯',
+        voice:'characters local speech lip sync expression 聲音 語速 嘴形 表情',
+        colour:'palette extraction contrast blindness tailwind css 提取配色 色盲 對比度',
+        motion:'spring curve damping css easings 阻尼 曲線 動效',
+        material:'design.md design system design dna 設計規範',
+        type:'dots type gif svg export transparent poster 透明背景 動畫'
+      }
+      add('lab-'+name,title.textContent,lab,()=>a.click(),[both(title),both(a.querySelector('p')),a.dataset.terms,name,terms[name]].join(' '))
+    }
     const tags = {
-      mobile:'Xcode iPhone iOS Android simulator 手機', backend:'ERP CRM FCM Firebase Cloud Messaging 推播 通知',
-      data:'SQL stored procedures schema 預存程序', model:'OpenPose rigging 角色建模',
-      ai:'VOICEVOX Claude Code VSCode', cloud:'Amazon Web Services', testing:'QA 自動化 regression'
+      mobile:'Xcode iPhone iOS Android simulator 手機',backend:'ERP CRM FCM Firebase Cloud Messaging 推播 通知',
+      data:'SQL stored procedures schema 預存程序',model:'OpenPose rigging 角色建模',
+      ai:'VOICEVOX Claude Code VSCode',cloud:'Amazon Web Services',testing:'QA 測試 自動化 regression'
     }
-    skills.forEach((item,i) => {
-      const key=item.dataset.skill
-      const terms=[item.querySelector('p').textContent,key,tags[key],...examples[key].copy].join(' ')
-      add(item.querySelector('h3'),label('Experience','實作經驗'),() => showSkill(i),terms)
+    skills.forEach((item,i)=>{
+      const key=item.dataset.skill, title=item.querySelector('h3')
+      const terms=[both(title),item.querySelector('p').textContent,key,tags[key],...examples[key].copy].join(' ')
+      add('skill-'+key,title.textContent,label('Experience','實作經驗'),()=>openSkill(i),terms)
     })
     return options
+  }
+  // Prefer word boundaries and aliases over incidental matches such as "race" in "trace".
+  function fuzzy(word,term) {
+    if (word.length<4 || Math.abs(word.length-term.length)>1 || !/^[a-z]+$/.test(word)) return false
+    let i=0
+    while(i<word.length&&word[i]===term[i]) ++i
+    if (term.length===word.length)
+      return word.slice(i+1)===term.slice(i+1) || (word[i]===term[i+1] && word[i+1]===term[i] && word.slice(i+2)===term.slice(i+2))
+    return word.length>term.length ? word.slice(i+1)===term.slice(i) : term.slice(i+1)===word.slice(i)
+  }
+  function score(entry,word) {
+    const name=norm(entry.name)
+    if (name===word) return 12
+    if (name.startsWith(word)) return 10
+    if (name.includes(word) && !/^[a-z]+$/.test(word)) return 8
+    const tokens=entry.key.split(/[\s,.，。·/…–-]+/)
+    if (tokens.includes(word)) return entry.id==='skill-testing' && word==='測試' ? 9 : 7
+    if (entry.key.includes(word)) return 5
+    return tokens.some(t=>fuzzy(word,t)) ? 1 : 0
+  }
+  function ranked(query) {
+    const terms=norm(query).split(' ').filter(Boolean)
+    return entries().map(item=>{
+      const weights=terms.map(w=>score(item,w))
+      const rec=recent.indexOf(item.id)
+      return {...item,recent:rec>=0,weight:terms.length?
+        (weights.includes(0)?-1:weights.reduce((a,b)=>a+b,0)):
+        (rec<0?0:9-rec)}
+    }).filter(item=>item.weight>=0).sort((a,b)=>b.weight-a.weight)
   }
   function deepLink() {
     const i = skills.findIndex(el => '#skill-' + el.dataset.skill === location.hash)
     if (i < 0) { if (exp.open) exp.close(); return }
+    if (skills[i].hidden) filterSkills('all')
     skills[i].scrollIntoView({block:'center',behavior:'instant'})
     skills[i].querySelector('button').focus({preventScroll:true})
     showSkill(i)
@@ -230,12 +341,14 @@
   }
   function go(i) {
     if (!visible[i]) return
+    remember(visible[i].id)
     dialog.close()
     visible[i].run()
   }
   function filter() {
-    const words = input.value.toLowerCase().trim().split(/\s+/)
-    visible = entries().filter(entry => words.every(w => entry.key.includes(w)))
+    visible = ranked(input.value)
+    $('#forget').hidden=!recent.length || !!input.value.trim()
+    $('#match-count').textContent=input.value.trim()?label(visible.length+' results',visible.length+' 個結果'):recent.length?label('Recently used first','最近使用優先'):label('Projects and actions','作品及指令')
     results.replaceChildren()
     input.removeAttribute('aria-activedescendant')
     if (!visible.length) {
@@ -244,13 +357,16 @@
       results.append(empty)
       return
     }
-    visible.forEach(({name,category},i) => {
+    visible.forEach(({name,category,recent},i) => {
       const row = document.createElement('div')
       row.setAttribute('role','option')
       row.id = 'option-' + i
       const group = document.createElement('small')
       group.textContent = category
-      row.append(name,group)
+      const caption=document.createElement('span')
+      caption.textContent=name
+      if (recent && !input.value.trim()) row.dataset.recent='true'
+      row.append(caption,group)
       row.onclick = () => go(i)
       results.append(row)
     })
@@ -264,10 +380,16 @@
     filter()
     input.focus()
   }
+  $('#forget').onclick=()=>{ remember(); filter(); input.focus() }
   finder.onclick = openSearch
   input.oninput = filter
   document.addEventListener('keydown',e => {
     if (e.isComposing) return
+    if(dialog.open && e.key==='Escape') {
+      e.preventDefault()
+      dialog.close()
+      return
+    }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='k') {
       e.preventDefault()
       dialog.open ? dialog.close() : openSearch()
