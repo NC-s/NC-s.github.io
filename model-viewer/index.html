@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070e16">
+<title>3D Model Viewer · NC-s</title>
+<meta name="description" content="A mechanical key switch rotates, comes together and separates again. Wireframe mode reveals the geometry of each part before the keycap changes finish.">
+<meta property="og:title" content="3D Model Viewer · NC-s">
+<meta property="og:description" content="A mechanical key switch rotates, comes together and separates again. Wireframe mode reveals the geometry of each part before the keycap changes finish.">
+<meta property="og:image" content="https://nc-s.github.io/model-viewer/poster.webp">
+<meta property="og:image:alt" content="3D Model Viewer video preview">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nc-s.github.io/model-viewer/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preload" href="../pixel.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../shared.css">
+<link rel="stylesheet" href="../walkthrough.css">
+<script src="../language.js?v=2"></script>
+<script defer src="../walkthrough.js"></script>
+</head>
+<body>
+<header>
+ <div class="bar">
+  <a class="brand" href="../" aria-label="NC-s"><img src="../icon.svg" alt="">NC-s</a>
+  <nav aria-label="Portfolio">
+   <a href="../#projects" data-zh="精選作品">Projects</a>
+   <a href="../#lab" data-zh="互動實驗室">Harbour Lab</a>
+  </nav>
+  <button type="button" id="lang" lang="zh-Hant" aria-label="切換到繁體中文">繁中</button>
+ </div>
+</header>
+<main>
+ <div class="intro">
+  <div class="kicker"><span>03 / 03</span><span data-zh="作品示範">Walkthrough</span></div>
+  <h1 lang="en">3D Model Viewer</h1>
+  <p id="description" data-zh="機械鍵軸旋轉、組裝，再分解成零件。線框視圖顯示每個零件的幾何結構，最後換上另一種鍵帽材質。">A mechanical key switch rotates, comes together and separates again. Wireframe mode reveals the geometry of each part before the keycap changes finish.</p>
+  <button hidden class="play" type="button" aria-controls="film" data-state="play">
+   <svg class="start" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l12-7z" fill="currentColor"/></svg>
+   <svg class="pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12m8-12v12" stroke-width="4"/></svg>
+   <svg class="replay" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8a7 7 0 1 1 1 6M3 2v6h6"/></svg>
+   <span>Play video</span>
+  </button>
+ </div>
+ <video id="film" aria-label="3D Model Viewer · Silent walkthrough" aria-describedby="description" controls playsinline muted preload="metadata" width="1280" height="832" poster="poster.webp" src="walkthrough.mp4"></video>
+</main>
+<footer>
+ <a rel="prev" href="../booking-engine/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6"/></svg>Booking Engine</a>
+ <a rel="next" href="../system-observatory/">System Observatory<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></a>
+</footer>
+</body>
+</html>

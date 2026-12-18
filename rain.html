@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="language.js?v=2"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060e18">
+<title>Harbour Rain · NC-s</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Harbour Rain · NC-s">
+<meta property="og:description" content="Watch a rainy night turn to dawn over Victoria Harbour. Adjust the weather, listen to the rain or save the skyline.">
+<meta property="og:url" content="https://nc-s.github.io/rain.html">
+<meta property="og:image" content="https://nc-s.github.io/covers/share-rain.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Moonlight and rain over the Hong Kong skyline in pixel art.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Harbour Rain · NC-s">
+<meta name="twitter:description" content="Watch a rainy night turn to dawn over Victoria Harbour. Adjust the weather, listen to the rain or save the skyline.">
+<meta name="twitter:image" content="https://nc-s.github.io/covers/share-rain.png">
+<meta name="twitter:image:alt" content="Moonlight and rain over the Hong Kong skyline in pixel art.">
+<meta name="description" content="Watch a rainy pixel-art night turn to dawn over Victoria Harbour. Tune the rain, hear the water or save a scene.">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="shared.css">
+<style>body{min-height:100svh;background:#030a10}main,header{width:min(100% - 9vw,1600px);margin:auto}header,.bar,.settings,.tones,label,.actions{display:flex;align-items:center}header,.bar,label{justify-content:space-between}header{padding:22px 0}header a{display:flex;align-items:center;gap:10px;font:15px var(--mono)}header a img{width:26px}header a:hover{color:var(--sea)}h1{font-size:clamp(30px,3.8vw,66px);letter-spacing:-.055em;line-height:1.15}.bar{margin:clamp(8px,2vh,32px) 0 20px;gap:15px}.bar p{color:var(--sub);margin-top:6px}.scene{position:relative;background:#050f19;overflow:hidden;border-radius:14px;border:1px solid #ffffff17}#weather{width:100%}.switches{position:absolute;bottom:18px;right:18px}button{font-size:14px;min-height:44px}.actions{gap:10px}#hkTime{display:block;font:13px var(--mono);color:var(--sea);margin:0 0 6px;letter-spacing:.08em}.bar select{appearance:none;cursor:pointer;color:var(--paper);font-family:inherit;font-size:14px;height:44px;padding:0 30px 0 14px;border:1px solid #ffffff35;border-radius:9px;background:#0c1822 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%2368f5c9' stroke-width='1.6'/%3E%3C/svg%3E") right 10px center no-repeat}.bar select:focus-visible{outline:3px solid var(--sea);outline-offset:4px}.bar select:hover,.bar button:hover{border-color:var(--sea)}.actions button,#save{border:1px solid #ffffff35;display:flex;gap:10px;padding:0 16px;align-items:center;border-radius:9px}#save{background:var(--sea);color:#071619;font-weight:600}#save:hover{background:#aefcea}#dot[aria-pressed=true]{border-color:var(--sea);color:var(--sea);background:#0e2928}#expand{position:absolute;left:18px;bottom:18px;padding:0 15px;background:#08131dda;border:1px solid #ffffff36;border-radius:9px}body.cinema .scene{position:fixed;inset:0;z-index:3;border:0;border-radius:0;display:flex;align-items:center;justify-content:center;background:#020609}body.cinema{overflow:hidden}body.cinema #weather{width:100%;height:100%;object-fit:contain}.settings{gap:5%;padding:28px 0 36px}.tunes{flex:1}.tones{gap:5px;background:#111c25;padding:5px;border-radius:12px}.tones button{padding:0 18px;border-radius:8px;display:flex;align-items:center;gap:8px}.tones button:before{content:"";background:var(--chip);width:10px;height:10px;border-radius:50%}.tones button:hover,.tones button[aria-pressed=true]{background:#2c3b49}label{font-size:15px;font-weight:600}output{color:var(--sea);font:14px var(--mono)}input{margin:4px 0 0;width:100%;cursor:pointer;accent-color:var(--sea);height:24px;display:block}@media(max-width:900px){.bar{flex-direction:column;align-items:flex-start}.settings{flex-wrap:wrap;gap:20px 7%}.tones{width:100%}.tones button{justify-content:center;flex:1}.bar p{max-width:420px}}@media(max-width:650px){header{padding:16px 0}.bar{align-items:flex-start}.bar p{font-size:15px}.actions button{white-space:nowrap;font-size:13px;padding:0 9px;gap:7px}.actions button svg{display:none}#weather,body.cinema #weather{width:100%;height:clamp(305px,46svh,540px);object-fit:cover;object-position:83% center}.switches{bottom:10px;right:10px}#expand{left:10px;bottom:10px}.settings{padding-top:20px}.tones{gap:0}.tones button{padding:0 4px;gap:5px;font-size:13px}body.cinema #weather{height:100%}#save{padding:0 10px}}@media(max-width:520px){.bar .actions{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;width:100%}.bar select{width:100%;min-width:0;font-size:13px;padding:0 18px 0 8px;background-position:right 6px center}.bar button{padding:0 5px;justify-content:center}}@media(max-width:365px){.bar .actions{grid-template-columns:1.35fr 1fr 1fr}.bar select,.bar button{font-size:12px}}dialog{padding:16px;background:#101c27;border:1px solid #ffffff33;color:var(--paper);border-radius:16px;width:min(94vw,920px)}dialog::backdrop{background:#010609d9}dialog img{display:block;width:100%;border-radius:8px}dialog p{font:14px var(--mono);color:var(--sub);margin:14px 0 0}dialog .actions{justify-content:flex-end;margin-top:14px}dialog a{color:#051619;background:var(--sea);font-weight:600;border-radius:9px;padding:10px 14px}header .actions{gap:18px}#lang{color:#c4d4dc}#lang:hover{color:var(--sea)}.bar>div:first-child{min-width:0}.bar .actions{flex:none}.bar p{max-width:44em;line-height:1.5;text-wrap:pretty}#explain{color:#a4b5c4}@media(max-width:650px){.bar p{max-width:none}header .actions{gap:14px}header a{gap:7px;font-size:14px}}@media(max-width:365px){#save svg{display:none}.bar .actions{grid-template-columns:1.28fr .88fr 1fr}.bar select,.bar button{font-size:12px}.bar select{padding-left:6px}.tones button{font-size:12px}}.weather-tools button{display:flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;border-radius:9px;background:#111c25;color:var(--sub)}.weather-tools svg{width:17px;height:17px}.weather-tools button[aria-pressed=true]{background:#153332;color:var(--sea)}.weather-tools button:disabled{opacity:.46;cursor:default}.weather-tools{display:flex;gap:6px}.weather-tools button:hover:not(:disabled){box-shadow:inset 0 0 0 1px #68f5c9}.weather-tools button{white-space:nowrap}#lang{min-width:44px}#sound[data-resume]{border-color:#68f5c9}#sound[data-resume]::after{content:"";width:6px;height:6px;border-radius:50%;background:#68f5c9;position:absolute;top:5px;right:5px}#sound{position:relative}@media(min-width:901px) and (max-width:1310px){.settings{display:grid;grid-template-columns:1fr 1fr;gap:18px 4%}.weather-tools button,.tones button{flex:1;justify-content:center}}@media(max-width:900px){.weather-tools button{flex:1;justify-content:center;gap:5px;padding:0 6px}}@media(max-width:455px){.weather-tools button{font-size:13px}.weather-tools svg{display:none}.bar .actions{grid-template-columns:1.2fr 1fr 1fr}}@media(max-width:365px){.weather-tools button{font-size:12px;padding:0 4px}.bar .actions{grid-template-columns:1.2fr 1fr 1fr}.bar select{font-size:11px}}@media(min-width:901px) and (max-width:1040px){.bar select{padding-left:10px;font-size:13px}.bar .actions button{padding:0 10px}}.settings{gap:clamp(16px,2.5vw,40px)}body.cinema #weather{height:100%;width:100%;object-fit:cover;object-position:77% 80%;touch-action:none}body.cinema .scene{padding:0}body.cinema .switches,body.cinema #expand{transition:opacity .32s}body.cinema.resting .scene{cursor:none}body.cinema.resting .scene button,body.cinema.resting .switches{opacity:0;pointer-events:none}body.cinema #expand{bottom:max(16px,env(safe-area-inset-bottom));left:max(16px,env(safe-area-inset-left))}body.cinema .switches{bottom:max(16px,env(safe-area-inset-bottom));right:max(16px,env(safe-area-inset-right))}@media(max-width:900px){.settings{display:grid;grid-template-columns:1fr 1fr;gap:15px}.settings .weather-tools{grid-column:1/-1;grid-row:3}.settings .tones{grid-column:1/-1;grid-row:2}}@media(max-width:650px){#expand{padding:0 10px;font-size:13px}.settings label{font-size:14px}}@media(min-aspect-ratio:52/17){body.cinema #weather{object-fit:contain}}</style>
+</head>
+<body>
+<header><a id="back" href="./index.html#lab"><img src="icon.svg" alt=""><span data-zh="NC-s / 實驗室">NC-s / Lab</span></a><div class="actions"><button type="button" id="lang" lang="zh-Hant" aria-label="切換到繁體中文">繁中</button><button id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span data-zh="儲存 PNG">Save PNG</span></button></div></header>
+<main>
+  <div class="bar">
+    <div><span id="hkTime"></span><h1 data-zh="維港風雨">Harbour Rain</h1><p><span id="explain"></span> <span id="interaction" data-zh="在海面移動滑鼠或輕觸水面，泛起漣漪。">Move your pointer over the water or tap to make ripples.</span></p></div>
+    <div class="actions">
+      <select id="light" aria-label="Lighting" data-zh-label="光線">
+        <option id="cycle" value="cycle" selected>Loop · Night</option>
+        <option id="auto" value="auto">HKT · Night</option>
+        <option data-zh="晨曦" value="dawn">Dawn</option>
+        <option data-zh="日間" value="day">Day</option>
+        <option data-zh="黃昏" value="dusk">Dusk</option>
+        <option data-zh="藍調時刻" value="blue">Blue hour</option>
+        <option data-zh="夜晚" value="night">Night</option>
+      </select>
+      <select id="sky" aria-label="Weather preset" data-zh-label="天氣">
+        <option data-zh="薄霧" value="mist">Mist</option>
+        <option data-zh="雨景" value="rain" selected>Rain</option>
+        <option data-zh="大雨" value="heavy">Heavy rain</option>
+        <option data-zh="風暴" value="storm">Storm</option>
+      </select>
+      <button id="dot" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true" stroke-dasharray="1 5" style="stroke-width:2.5"><path d="M2 3h14M2 9h14M2 15h14"/></svg><span data-zh="點陣">Dot matrix</span></button>
+    </div>
+  </div>
+  <div class="scene">
+    <canvas id="weather" width="800" height="340" aria-label="Rain on Victoria Harbour, Hong Kong"></canvas>
+    <button id="expand" aria-pressed="false">Cinema view</button>
+<div class="switches">
+  <button type="button" id="sound" title="Rain sound" aria-label="Rain sound" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 9q3 3 0 6M19 5q6 7 0 14"/></svg>
+  </button>
+  <button type="button" id="pause" title="Pause rain" aria-label="Pause rain" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><path class="off" d="M6 5h4v14H6zm8 0h4v14h-4z"/><path class="on" d="M6 4l14 8-14 8Z"/></svg>
+  </button>
+</div>
+  </div>
+  <div class="settings">
+    <div class="tunes"><label for="density"><span data-zh="雨量">Rainfall</span> <output id="densityValue" for="density">53</output></label><input type="range" min="0" max="100" value="53" id="density"></div>
+    <div class="tunes"><label for="wind"><span data-zh="風力">Wind</span> <output id="windValue" for="wind">22</output></label><input type="range" min="-100" max="100" value="22" id="wind"></div>
+    <div class="weather-tools" role="group" aria-label="Scene effects" data-zh-label="場景效果">
+      <button type="button" id="lightning" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg><span data-zh="閃電">Lightning</span></button>
+      <button type="button" id="festival" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 3Q9 10 2 11Q9 11 9 18Q10 11 16 11Q10 10 9 3ZM16 1v6m-3-3h6"/></svg><span data-zh="新年燈飾">New Year</span></button>
+      <button type="button" id="power" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="5" width="15" height="10" rx="2"/><path d="M4 8v4m3-4v4m12-4v4"/></svg><span data-zh="省電">Low power</span></button>
+    </div>
+    <div class="tones" role="group" aria-label="Palette" data-zh-label="調色盤">
+      <button data-tone="Lagoon" data-zh="湖水綠" style="--chip:#6df7ce" aria-pressed="true">Lagoon</button>
+      <button data-tone="Violet" data-zh="紫羅蘭" style="--chip:#c9a7ff" aria-pressed="false">Violet</button>
+      <button data-tone="Silver" data-zh="銀灰" style="--chip:#dce6f2" aria-pressed="false">Silver</button>
+    </div>
+  </div>
+</main>
+<dialog id="export" aria-label="Save a still" data-zh-label="儲存畫面">
+  <img id="snapshot" alt="Your still from Harbour Rain">
+  <p>PNG · 2400 × 1020 px</p>
+  <form method="dialog" class="actions"><button data-zh="關閉">Close</button><a id="download" download data-zh="下載 PNG">Download PNG</a></form>
+</dialog>
+<script src="harbour.js?v=7"></script>
+<script src="rain.js?v=10"></script>
+</body>
+</html>
