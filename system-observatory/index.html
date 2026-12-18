@@ -2,52 +2,181 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#070e16">
-<title>System Observatory · NC-s</title>
-<meta name="description" content="A slow query delays orders. The service map highlights the affected services. After recovery, a replay shows the moment latency peaked.">
+<script src="../language.js?v=2"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090e14">
+<meta name="description" content="Trace a request through six simulated services. Investigate incidents, compare latency percentiles and track the error budget.">
 <meta property="og:title" content="System Observatory · NC-s">
-<meta property="og:description" content="A slow query delays orders. The service map highlights the affected services. After recovery, a replay shows the moment latency peaked.">
-<meta property="og:image" content="https://nc-s.github.io/system-observatory/poster.webp">
-<meta property="og:image:alt" content="System Observatory video preview">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nc-s.github.io/system-observatory/">
+<meta property="og:description" content="Trace traffic across six simulated services. Deploy a canary, inspect a latency spike and replay the incident.">
+<meta property="og:image" content="https://nc-s.github.io/covers/system-observatory.png">
+<meta property="og:image:alt" content="System Observatory service map and response times">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="../icon.svg" type="image/svg+xml">
-<link rel="preload" href="../pixel.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="../shared.css">
-<link rel="stylesheet" href="../walkthrough.css">
-<script src="../language.js?v=2"></script>
-<script defer src="../walkthrough.js"></script>
+<title>System Observatory · NC-s</title>
+<link rel="stylesheet" href="dashboard.bd3d88c517cc.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2368E5BE'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23090E14'/%3E%3C/svg%3E">
+<script defer src="live.00af856f7291.js"></script>
 </head>
 <body>
+<svg class="library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="gateway" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7L12 2Zm0 20V12m-9-5 9 5 9-5M7.5 4.5l9 5"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2c0-7 16-7 16 0v2"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="bag" viewBox="0 0 24 24"><path d="M4 7h16l1 14H3L4 7Zm5 2V5a3 3 0 1 1 6 0v4"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7l10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8Z"/></symbol>
+<symbol id="zap" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7Z"/></symbol>
+<symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="error" viewBox="0 0 24 24"><path d="M12 9v4m0 3v.1M10.25 4a2 2 0 0 1 3.5 0l8 14a2 2 0 0 1-1.75 3H4a2 2 0 0 1-1.75-3Z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 5h14M7 12h10M12 19h9"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></symbol>
+</svg>
 <header>
- <div class="bar">
-  <a class="brand" href="../" aria-label="NC-s"><img src="../icon.svg" alt="">NC-s</a>
-  <nav aria-label="Portfolio">
-   <a href="../#projects" data-zh="精選作品">Projects</a>
-   <a href="../#lab" data-zh="互動實驗室">Harbour Lab</a>
-  </nav>
-  <button type="button" id="lang" lang="zh-Hant" aria-label="切換到繁體中文">繁中</button>
- </div>
+<div class="wrap top">
+<div class="project-id"><a class="projects" aria-label="Back to NC-s projects" title="Back to NC-s projects" href="https://nc-s.github.io/#projects"><strong>NC-s</strong> <span>/</span> <span class="crumb" data-zh="作品集">Projects</span></a><div class="logo"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="12"/><ellipse cx="18" cy="18" rx="19.5" ry="6" transform="rotate(-36 18 18)"/><circle cx="28" cy="9" r="3" fill="currentColor" stroke="none"/></svg>System Observatory</div></div>
+<span data-zh="本機模擬" id="feed">Local simulation</span>
+<div class="grow"></div>
+<a href="#requests" class="textbtn" data-zh="請求追蹤">Traces</a>
+<button id="log" class="textbtn"><svg><use href="#clock"/></svg><span data-zh="紀錄">Activity</span> <b id="eventCount">1</b></button>
+<button id="lang" type="button" lang="zh-Hant">繁中</button>
+</div>
 </header>
-<main>
- <div class="intro">
-  <div class="kicker"><span>01 / 03</span><span data-zh="作品示範">Walkthrough</span></div>
-  <h1 lang="en">System Observatory</h1>
-  <p id="description" data-zh="資料庫查詢變慢，訂單處理時間隨之增加。服務圖標示受影響的服務。系統恢復後，再從時間線重播延遲最高的一刻。">A slow query delays orders. The service map highlights the affected services. After recovery, a replay shows the moment latency peaked.</p>
-  <button hidden class="play" type="button" aria-controls="film" data-state="play">
-   <svg class="start" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l12-7z" fill="currentColor"/></svg>
-   <svg class="pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12m8-12v12" stroke-width="4"/></svg>
-   <svg class="replay" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8a7 7 0 1 1 1 6M3 2v6h6"/></svg>
-   <span>Play video</span>
-  </button>
- </div>
- <video id="film" aria-label="System Observatory · Silent walkthrough" aria-describedby="description" controls playsinline muted preload="metadata" width="1280" height="832" poster="poster.webp" src="walkthrough.mp4"></video>
+<noscript><style>main{display:none!important}</style><p class="js-note">Trace a request through six simulated services. Investigate incidents, compare latency percentiles and track the error budget. Enable JavaScript to use this demo.</p></noscript>
+<main class="wrap">
+<nav id="views" aria-label="Dashboard views">
+<button data-view="overview" data-zh="總覽" aria-pressed="true">Overview</button>
+<button data-view="architecture" data-zh="架構" aria-pressed="false">Architecture</button>
+<button data-view="incidents" data-zh="事故" aria-pressed="false">Incidents</button>
+<button data-view="releases" data-zh="部署" aria-pressed="false">Releases</button>
+<button id="guideToggle" aria-controls="guide" aria-pressed="false"><svg aria-hidden="true"><use href="#play"/></svg><span data-zh="導覽">Guide</span></button>
+</nav>
+<div class="mainhead">
+<div class="title"><h1 data-zh="服務狀態">Service health</h1><span id="sampleScope"></span><span id="status" role="status"></span></div>
+<div class="actions">
+<div class="range" aria-label="Chart window" id="range" role="group">
+<button data-span="60" aria-pressed="false">1m</button>
+<button data-span="300" aria-pressed="true">5m</button>
+<button data-span="900" aria-pressed="false">15m</button>
+</div>
+<button id="toggle" class="btn"></button>
+<button id="inject" class="btn accent"><svg><use href="#zap"/></svg>Inject fault</button>
+</div>
+</div>
+<section id="guide" hidden aria-label="Fault diagnosis guide">
+<div class="guide-info"><span id="guideStep"></span><div aria-live="polite"><strong id="guideTitle"></strong><p id="guideText"></p></div></div>
+<div class="guide-actions"><select id="scenario" aria-label="Fault scenario">
+<option value="query" data-zh="Postgres 慢查詢">Slow queries</option>
+<option value="cache" data-zh="Redis 快取飽和">Cache saturation</option>
+<option value="queue" data-zh="結帳服務過載">Checkout overload</option>
+<option value="canary" data-zh="金絲雀部署">Canary rollout</option>
+</select><button id="guideNext" class="btn accent"></button>
+<button id="guideClose" class="iconbtn" aria-label="Exit guide"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+</section>
+<div id="notice" hidden></div>
+<section class="kpis" id="kpis" aria-label="Service statistics">
+<article><div class="caption"><svg><use href="#pulse"/></svg><span data-zh="吞吐量">Throughput</span></div><div class="value"><strong id="through"></strong> <span>req/s</span></div><svg class="spark" viewBox="0 0 145 55" id="speed" preserveAspectRatio="none" aria-hidden="true"></svg></article>
+<article><div class="caption"><svg><use href="#clock"/></svg><span data-zh="延遲">Latency</span> <span class="tag">P95</span></div><div class="value"><strong id="latency"></strong> <span>ms</span></div><svg class="spark" viewBox="0 0 145 55" id="timing" preserveAspectRatio="none" aria-hidden="true"></svg></article>
+<article><div class="caption"><svg><use href="#error"/></svg><span data-zh="錯誤率">Error rate</span></div><div class="value"><strong id="errors"></strong> <span>%</span></div><svg class="spark" viewBox="0 0 145 55" id="errorChart" preserveAspectRatio="none" aria-hidden="true"></svg></article>
+</section>
+<div class="panels" id="panels">
+<section class="map card">
+<div class="heading"><h2 data-zh="服務拓撲">Service map</h2><div class="grow"></div><div class="flow"><i></i><span id="live">Live</span></div><span class="count" data-zh="6 個服務">6 services</span></div>
+<div id="network">
+<svg id="wires" aria-hidden="true"></svg>
+<div id="nodes"></div>
+</div>
+<div id="inspector"><span id="inspectorName"></span><span id="inspectorText"></span></div>
+<div id="impact" hidden></div>
+</section>
+<section id="architecture" class="card" hidden>
+  <div class="heading"><h2 data-zh="資料流">Data flow</h2></div>
+  <div class="section-body"><select aria-label="Endpoint" id="endpoint"></select>
+    <ol id="chain"></ol>
+    <p id="routeNote" class="hint"></p>
+    <button class="btn" id="inspectRoute" data-zh="查看瀑布圖">View waterfall</button>
+  </div>
+</section>
+<section class="chart card" id="response">
+<div class="heading"><h2 data-zh="回應時間">Response time</h2><div class="grow"></div><label><span class="sr" data-zh="查看服務">Inspect service</span><select id="service"></select></label></div>
+<div class="legend"><div><span class="key amber"></span>P99 <strong id="tail"></strong></div><div><span class="key"></span>P95 <strong id="high"></strong></div><div><span class="key violet"></span>P50 <strong id="middle"></strong></div></div>
+<div id="graph" tabindex="0" role="slider" aria-label="Inspect chart" aria-valuemin="1">
+<svg id="plot" role="img" aria-label="Response times in milliseconds, by second"></svg>
+<div id="hover" hidden></div>
+</div>
+<div class="chartfoot"><span id="window"></span><span id="time"></span></div>
+</section>
+</div>
+<section id="slo" class="card" aria-labelledby="sloTitle">
+  <div class="objective-heading">
+    <h2 id="sloTitle" data-zh="服務水平目標">Service level objective</h2>
+    <span id="scope"></span>
+    <label>SLO <select id="target"><option value="990">99%</option><option value="995">99.5%</option><option value="999">99.9%</option></select></label>
+  </div>
+  <div class="objective-summary">
+    <div>
+      <span data-zh="成功且耗時不超過 250 ms">Success ≤ 250 ms</span>
+      <strong id="compliance"></strong>
+      <span id="met"></span>
+    </div>
+    <div class="budget">
+      <span data-zh="錯誤預算">Error budget</span>
+      <strong id="balance"></strong>
+      <div class="gauge" aria-hidden="true"><i></i></div>
+      <span id="used"></span>
+    </div>
+    <div class="percentiles">
+      <span data-zh="整段時窗的回應時間">Response time across the window</span>
+      <div class="percentile-values">
+        <div>P50<strong id="roll50"></strong></div>
+        <div>P95<strong id="roll95"></strong></div>
+        <div>P99<strong id="roll99"></strong></div>
+      </div>
+    </div>
+  </div>
+  <details>
+    <summary data-zh="如何計算？">How is this calculated?</summary>
+    <p data-zh="選擇服務和時窗（1、5 或 15 分鐘）。每個失敗或超過 250 毫秒的請求只扣一次預算。預算上限為請求總數乘以容許的失敗比例，再向下取整。這裏按整個時窗的耗時排名取百分位數，上圖則每秒分別計算。">Select a service and a 1, 5 or 15 minute window. Each failed or slow request counts once. The budget is the request count multiplied by the allowed miss rate, rounded down. Percentiles here use the nearest rank across all durations in the window. The chart calculates them separately for each second.</p>
+  </details>
+</section>
+<section id="incidents" class="card section" hidden>
+  <div class="heading"><h2 data-zh="事故時間軸">Incident timeline</h2><div class="grow"></div><span class="hint" data-zh="香港時間">HKT</span></div>
+  <div class="section-body">
+    <div id="empty"><p data-zh="模擬 Postgres 慢查詢，觀察服務延遲，然後還原並重播整個過程。">Simulate a slow Postgres query, observe the impact, then restore service and replay the incident.</p>
+      <button class="btn" id="example" data-zh="模擬慢查詢">Simulate slow queries</button>
+    </div>
+    <div id="timeline"></div>
+  </div>
+</section>
+<section id="releases" class="card section" hidden>
+  <div class="heading"><h2 data-zh="金絲雀部署">Canary deployment</h2><div class="grow"></div><span class="hint" data-zh="Checkout · 本機模擬">Checkout · Local simulation</span></div>
+  <div class="section-body">
+    <p data-zh="把部分請求分配給新版 Checkout。新版的佇列會過載，試試逐步增加流量，再回滾到穩定版。">Route a share of requests to a new Checkout release. Its queue overloads under traffic. Compare the two versions, increase the rollout or roll back.</p>
+    <div class="split"><i id="stableBar"></i><i id="testBar"></i></div>
+    <div class="versions"><div id="stable"></div><div id="canary"></div></div>
+    <div id="comparison" hidden></div>
+    <div class="release-actions"><button class="btn accent" id="deploy"></button><button class="btn" id="rollback" data-zh="回滾">Roll back</button><span id="releaseHint" class="hint"></span></div>
+  </div>
+</section>
+<section id="requests" class="card">
+<div class="heading">
+<h2 data-zh="請求追蹤">Request traces</h2><span id="sampleInfo"></span><div class="grow"></div>
+<select id="traceFilter" aria-label="Filter request traces">
+<option value="all" data-zh="所有請求">All requests</option><option value="errors" data-zh="只看錯誤">Errors only</option><option value="slow" data-zh="最慢優先">Slowest first</option>
+</select>
+</div>
+<div class="labels cols"><span data-zh="香港時間">Time · HKT</span><span data-zh="追蹤 ID">Trace ID</span><span data-zh="端點">Endpoint</span><span data-zh="狀態">Status</span><span data-zh="耗時">Duration</span><span data-zh="分段耗時">Breakdown</span></div>
+<div id="traceRows"></div>
+</section>
+<footer><span data-zh="模擬流量 · 不含正式環境資料">Simulated workload · No production data</span><button id="reset" class="textbtn"><svg><use href="#undo"/></svg><span data-zh="重設模擬">Reset simulation</span></button></footer>
 </main>
-<footer>
- <a rel="prev" href="../model-viewer/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6"/></svg>3D Model Viewer</a>
- <a rel="next" href="../booking-engine/">Booking Engine<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></a>
-</footer>
+<dialog id="overlay" aria-labelledby="dialogTitle">
+<div class="dialoghead"><h2 id="dialogTitle"></h2><button aria-label="Close" id="dismiss" class="iconbtn"><svg><use href="#close"/></svg></button></div>
+<div id="content"></div>
+</dialog>
 </body>
 </html>

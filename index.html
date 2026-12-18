@@ -78,9 +78,9 @@
     <article id="observatory">
       <div class="feature-text">
         <h3 id="observatory-title">System Observatory</h3>
-        <p data-zh="訂單查詢明明成功，為甚麼還是覺得慢？看看一次資料庫查詢延遲，如何影響六個模擬服務中的訂單流程。">Why can a successful request still feel slow? Follow the effects of a slow database query across a network of six simulated services.</p>
+        <p data-zh="訂單查詢明明成功，為甚麼還是覺得慢？模擬一次資料庫延遲，追蹤請求經過的服務，再重播事故。">Why can a successful request still feel slow? Simulate a database slowdown, trace a request across services and replay the incident.</p>
         <a class="project-entry launch" href="system-observatory/" target="_blank" rel="noopener noreferrer" aria-labelledby="observatory-title dashboard-label opens-tab">
-          <span id="dashboard-label" data-zh="查看作品">View project</span>
+          <span id="dashboard-label" data-zh="試用互動儀表板">Try the live dashboard</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11" stroke-width="2"/></svg>
         </a>
         <span id="opens-tab" hidden data-zh="在新分頁開啟">Opens in a new tab</span>
@@ -208,6 +208,6 @@
 <script src="harbour.js?v=7"></script>
 <script src="rain.js?v=10"></script>
 <script>const hk=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Hong_Kong",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});function showTime(){by("clock").textContent=hk.format(new Date);}showTime();setInterval(showTime,1000);const language=by("lang");const words=document.querySelectorAll("[data-zh]");words.forEach(el=>el.dataset.en=el.textContent);function translate(zh){document.documentElement.lang=zh?"zh-Hant":"en";words.forEach(el=>el.textContent=zh?el.dataset.zh:el.dataset.en);language.textContent=zh?"EN":"\u7E41\u4E2D";language.lang=zh?"en":"zh-Hant";language.setAttribute("aria-label",zh?"Switch to English":"\u5207\u63DB\u5230\u7E41\u9AD4\u4E2D\u6587");}language.onclick=()=>{const zh=document.documentElement.lang==="en";translate(zh);NCSLang.set(zh);};const initialLang=new URLSearchParams(location.search).get("lang");try{translate(initialLang?initialLang.startsWith("zh"):localStorage.getItem("language")==="zh");}catch{translate(initialLang?.startsWith("zh"));}</script>
-<script src="explore.js?v=8"></script>
+<script src="explore.js?v=9"></script>
 </body>
 </html>
