@@ -17,7 +17,7 @@
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="preload" href="./pixel.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="shared.css">
-<link rel="stylesheet" href="home.css?v=11">
+<link rel="stylesheet" href="home.css?v=12">
 </head>
 <body>
 <header id="top">
@@ -46,7 +46,7 @@
         <div class="location"><span class="light"></span><span data-zh="香港">Hong Kong</span><time id="clock"></time></div>
         <h1 id="name"><img src="wordmark.svg?v=3" width="310" height="90" alt="NC-s"><span class="cursor" aria-hidden="true"></span></h1>
         <p class="role" data-zh="系統分析程式員">Analyst Programmer</p>
-        <p class="introcopy" data-zh="專注手機應用與網頁系統的全端開發，從需求分析到雲端部署。">Full-stack development for mobile and web, from requirements analysis to cloud deployment.</p>
+        <p class="introcopy" data-zh="從業務規則到日常使用的介面，開發手機應用、網頁系統與雲端服務。">Full-stack engineering for mobile, web and cloud. From business rules to the interfaces people use every day.</p>
         <div class="actions">
           <a class="cta" href="#projects"><svg viewBox="0 0 20 20" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="M2 2h7v7H2zm9 0h7v7h-7zM2 11h7v7H2zm9 0h7v7h-7z"/></svg><span data-zh="精選作品">View projects</span></a>
           <a class="cta lab-link" href="#lab" data-zh="探索實驗室">Explore lab</a>
@@ -68,9 +68,9 @@
   <section class="wrap" id="about">
     <h2 data-zh="關於我">About Me</h2>
     <div class="bio">
-      <p data-zh="我設計中英雙語應用程式和網頁系統，亦負責整合 ERP 與 CRM。動手開發前，我通常會先了解使用者的日常流程。">I design bilingual apps, web portals and integrations with ERP and CRM systems. The first step is usually a conversation with the people who use them.</p>
-      <p data-zh="例如，改期時遇上別人搶先訂走最後一個時段，系統應該保留你的原有預約。這條規則會影響畫面上的提示、API 的回應和資料庫的交易設計。">If someone takes the last available slot while you’re rescheduling, you should still have your original appointment. That one rule shapes the interface, the API response and the database transaction.</p>
-      <p data-zh="在商業軟件以外，我也做過在瀏覽器內運行的 3D 繪圖引擎，以及用 Raspberry Pi 把定位資料顯示在地圖上的追蹤系統。">Beyond business software, my projects range from a 3D renderer that runs in the browser to a Raspberry Pi tracker that plots location data on a map.</p>
+      <p data-zh="我在香港任職系統分析程式員，負責把業務需求轉化為手機應用、網頁系統和後端 API。近期項目包括支援兩個品牌的雙語應用、採購審批自動化和 CRM 工具。">As an Analyst Programmer in Hong Kong, I turn business requirements into mobile apps, web portals and the APIs behind them. Recent projects include a bilingual app for two brands, automated purchasing approvals and CRM tools.</p>
+      <p data-zh="付款成功但庫存更新失敗，系統應該怎樣處理？這些問題會影響資料庫交易的設計、重試機制，以及畫面如何向用戶交代結果。">What happens if a payment succeeds but the stock update fails? Questions like this shape how I design database transactions, handle retries and explain the outcome on screen.</p>
+      <p data-zh="工作以外，我會模擬高負載下的系統行為，用 Rust 編寫多人遊戲邏輯，亦會在瀏覽器中探索 3D 繪圖。">Outside work, I explore how software behaves under load, write multiplayer game logic in Rust and experiment with 3D graphics in the browser.</p>
     </div>
   </section>
   <section id="projects" class="wrap lower">
@@ -78,24 +78,48 @@
     <article id="observatory">
       <div class="feature-text">
         <h3 id="observatory-title">System Observatory</h3>
-        <p data-zh="訂單查詢明明成功，為甚麼還是覺得慢？模擬一次資料庫延遲，追蹤請求經過的服務，再重播事故。">Why can a successful request still feel slow? Simulate a database slowdown, trace a request across services and replay the incident.</p>
+        <p data-zh="在六個模擬服務中觸發資料庫延遲。對照 P50、P95 和 P99，再追蹤單一請求，找出瓶頸。">Trigger a database slowdown across six simulated services. Compare P50, P95 and P99 latency, then trace a single request to find the bottleneck.</p>
         <a class="project-entry launch" href="system-observatory/" target="_blank" rel="noopener noreferrer" aria-labelledby="observatory-title dashboard-label opens-tab">
-          <span id="dashboard-label" data-zh="試用互動儀表板">Try the live dashboard</span>
+          <span id="dashboard-label" data-zh="開啟儀表板">Open dashboard</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11" stroke-width="2"/></svg>
         </a>
+        <div class="shortcuts">
+          <a href="system-observatory/#guide" target="_blank" rel="noopener noreferrer" aria-describedby="opens-tab"><span data-zh="故障排查導覽">Guided diagnosis</span><span aria-hidden="true">↗</span></a>
+          <a href="system-observatory/#waterfall" target="_blank" rel="noopener noreferrer" aria-describedby="opens-tab"><span data-zh="追蹤瀑布圖">Trace waterfall</span><span aria-hidden="true">↗</span></a>
+        </div>
         <span id="opens-tab" hidden data-zh="在新分頁開啟">Opens in a new tab</span>
       </div>
       <video class="preview" controls playsinline muted preload="none" width="1280" height="832" poster="system-observatory/poster.webp" src="system-observatory/walkthrough.mp4" aria-labelledby="observatory-title preview-label" aria-describedby="preview-summary"></video>
       <span hidden id="preview-label" data-zh="示範影片">Walkthrough</span>
       <span class="visually-hidden" id="preview-summary" data-zh="無聲示範。資料庫查詢變慢後，服務圖標示受影響的服務。恢復正常後，再從時間線回顧事件。">Silent recording. A simulated query slowdown highlights affected services on the map. Once they recover, the incident timeline shows what happened.</span>
+      <details class="engineering" id="inside-observatory">
+        <summary><span data-zh="工程筆記">Engineering Notes</span><span class="visually-hidden"> · System Observatory</span></summary>
+        <dl>
+          <div><dt data-zh="問題">Problem</dt><dd data-zh="請求成功，畫面卻遲遲沒有回應。到底是哪個服務讓用戶久等？">A request can succeed and still feel slow. Which service kept the user waiting?</dd></div>
+          <div><dt data-zh="架構">Architecture</dt><dd data-zh="六個模擬服務共用一組請求資料。服務圖、延遲圖表和追蹤瀑布圖從不同角度呈現同一宗事故。">Six simulated services share one stream of requests. The service map, latency chart and trace waterfall show the same incident from different angles.</dd></div>
+          <div><dt data-zh="設計取捨">Design decision</dt><dd data-zh="上層服務的總耗時已包括等候下層服務的時間。切換至自身耗時，就能分辨延遲來自資料庫還是呼叫端。">A parent span includes time spent waiting for its child. Switching to self time separates database delays from work in the calling service.</dd></div>
+          <div><dt data-zh="實作">Implementation</dt><dd data-zh="儀表板收集時段內每個請求的耗時，再計算百分位數。繁忙時段的樣本較多，能反映實際請求量。">The dashboard calculates percentiles from individual requests across the selected window. Busy periods contribute more samples than quiet ones.</dd></div>
+          <div><dt data-zh="限制與下一步">Limit and next step</dt><dd data-zh="每個追蹤區段最多只有一次下層呼叫。若加入並行請求，可用關鍵路徑標示真正拖慢回應的工序。">Each span calls at most one child. Parallel calls would need a critical path view to show where overlapping work actually delays a response.</dd></div>
+        </dl>
+      </details>
     </article>
     <div class="project-list">
       <article>
         <a class="project-entry secondary" href="booking-engine/" target="_blank" rel="noopener noreferrer" aria-labelledby="booking-title opens-tab" aria-describedby="booking-description">
         <svg class="project-icon" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="7" width="32" height="29" rx="5"/><path d="M12 3v8m16-8v8M4 16h32M13 25l5 5 9-9"/></svg>
-        <span><strong id="booking-title">Booking Engine</strong><span id="booking-description" data-zh="多位顧客同時預約同一時段，看看誰會收到確認。">Watch several guests try to book the same time slot. Only one gets a confirmation.</span><span class="watch" data-zh="觀看示範影片">Watch video</span></span>
+        <span><strong id="booking-title">Booking Engine</strong><span id="booking-description" data-zh="模擬多人同時預約最後一個時段，展示如何處理衝突和重試。">A simulated race for the last slot shows how one booking wins and retries stay safe.</span><span class="watch" data-zh="觀看示範影片">Watch video</span></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11" stroke-width="2"/></svg>
       </a>
+        <details class="engineering" id="inside-booking">
+        <summary><span data-zh="工程筆記">Engineering Notes</span><span class="visually-hidden"> · Booking Engine</span></summary>
+        <dl>
+          <div><dt data-zh="問題">Problem</dt><dd data-zh="多位顧客同時看到最後一個空位。即使重送請求，也只應有一人預約成功。">Several guests see the last slot as available. Only one should receive a confirmation, even if someone retries.</dd></div>
+          <div><dt data-zh="架構">Architecture</dt><dd data-zh="顧客和職員介面共用記憶體內的預約表。每份草稿都記下所選時段的版本。">A shared in-memory calendar feeds the guest and staff views. Each draft records the version of the slot it read.</dd></div>
+          <div><dt data-zh="設計取捨">Design decision</dt><dd data-zh="確認時才核對版本，顧客可自由瀏覽時段。若草稿已過期，就要更新後再提交。">Checking the version at confirmation lets guests browse freely. A stale draft must be refreshed before it can be submitted again.</dd></div>
+          <div><dt data-zh="實作">Implementation</dt><dd data-zh="寫入失敗會還原先前狀態。用相同識別碼和資料重送成功的請求，只會取得原有確認紀錄。">A failed write restores the previous state. Repeating a successful request with the same key and details returns the original receipt.</dd></div>
+          <div><dt data-zh="限制與下一步">Limit and next step</dt><dd data-zh="示範可控制寫入次序，方便重現衝突。多用戶服務則需要資料庫交易和持久保存的請求紀錄。">The demo controls the order of writes for repeatable tests. A multi-user service would need database transactions and durable request records.</dd></div>
+        </dl>
+      </details>
       </article>
       <article>
         <a class="project-entry secondary" href="model-viewer/" target="_blank" rel="noopener noreferrer" aria-labelledby="model-title opens-tab" aria-describedby="model-description">
@@ -103,6 +127,16 @@
         <span><strong id="model-title">3D Model Viewer</strong><span id="model-description" data-zh="透過機械鍵軸分解動畫和線框視圖，細看內部零件。">Watch a mechanical key switch come apart, then see its internal geometry in wireframe.</span><span class="watch" data-zh="觀看示範影片">Watch video</span></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11" stroke-width="2"/></svg>
       </a>
+        <details class="engineering" id="inside-model">
+        <summary><span data-zh="工程筆記">Engineering Notes</span><span class="visually-hidden"> · 3D Model Viewer</span></summary>
+        <dl>
+          <div><dt data-zh="問題">Problem</dt><dd data-zh="外殼遮住了彈簧。如何展示內部零件，同時保留各部件的相對位置？">The housing hides the spring. How can a viewer reveal the internal parts while keeping their positions clear?</dd></div>
+          <div><dt data-zh="架構">Architecture</dt><dd data-zh="六個網格組成鍵軸。軟件繪圖引擎透過同一部虛擬相機，呈現零件沿鍵軸方向分離的過程。">Six meshes form the switch. A software renderer draws the parts through a shared camera as they separate along the switch axis.</dd></div>
+          <div><dt data-zh="設計取捨">Design decision</dt><dd data-zh="固定相機和光源後，比較材質時就能看出表面處理如何改變反光。">Keeping the camera and lighting fixed makes it easier to see how a change in finish affects reflections.</dd></div>
+          <div><dt data-zh="實作">Implementation</dt><dd data-zh="每個零件都有獨立的位移量。切換至線框模式，就可以從同一角度查看表面下的三角網格。">Each part has its own offset. Wireframe mode reveals the triangles underneath the shaded surfaces without moving the camera.</dd></div>
+          <div><dt data-zh="限制與下一步">Limit and next step</dt><dd data-zh="用 CPU 繪圖方便逐步檢視運算過程。若要支援更密集的網格，下一步可比較 GPU 渲染的效能。">Drawing on the CPU keeps the pipeline easy to inspect. For denser meshes, a GPU renderer would be worth benchmarking.</dd></div>
+        </dl>
+      </details>
       </article>
     </div>
   </section>
@@ -149,7 +183,7 @@
         </li>
         <li data-skill="testing">
           <img width="42" height="42" src="icons/testing.svg" alt="" loading="lazy">
-          <div><h3 data-zh="測試與品質保證">Testing &amp; QA</h3><p>Playwright&nbsp;· Android&nbsp;· iOS Simulator&nbsp;· Jira</p></div>
+          <div><h3 data-zh="測試與品質保證">Testing &amp; QA</h3><p>Playwright&nbsp;· Android&nbsp;· iOS&nbsp;· Jira</p></div>
         </li>
       </ul>
   </section>
@@ -208,6 +242,6 @@
 <script src="harbour.js?v=7"></script>
 <script src="rain.js?v=10"></script>
 <script>const hk=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Hong_Kong",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});function showTime(){by("clock").textContent=hk.format(new Date);}showTime();setInterval(showTime,1000);const language=by("lang");const words=document.querySelectorAll("[data-zh]");words.forEach(el=>el.dataset.en=el.textContent);function translate(zh){document.documentElement.lang=zh?"zh-Hant":"en";words.forEach(el=>el.textContent=zh?el.dataset.zh:el.dataset.en);language.textContent=zh?"EN":"\u7E41\u4E2D";language.lang=zh?"en":"zh-Hant";language.setAttribute("aria-label",zh?"Switch to English":"\u5207\u63DB\u5230\u7E41\u9AD4\u4E2D\u6587");}language.onclick=()=>{const zh=document.documentElement.lang==="en";translate(zh);NCSLang.set(zh);};const initialLang=new URLSearchParams(location.search).get("lang");try{translate(initialLang?initialLang.startsWith("zh"):localStorage.getItem("language")==="zh");}catch{translate(initialLang?.startsWith("zh"));}</script>
-<script src="explore.js?v=9"></script>
+<script src="explore.js?v=10"></script>
 </body>
 </html>
