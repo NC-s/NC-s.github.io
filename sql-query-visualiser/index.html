@@ -646,8 +646,7 @@ header.lab-head{--nav-accent:var(--lime);background:#101416;border-bottom-color:
 #pairEvidence h3{font-size:14px;margin:0 0 9px}
 #pairEvidence p{font-size:13px;color:#bccbd5;line-height:1.5;margin:9px 0 0}
 #pairEvidence .decision{border-left:1px solid var(--line);padding-left:20px}
-.labActions{margin-top:10px}
-#pairEvidence #labControl{color:#e0e8ee}
+#modelWrites{margin-top:9px}
 #pairEvidence #writeHint{color:var(--amber);font-size:12px}
 .barLine{display:grid;grid-template-columns:9em 1fr 4em;align-items:center;gap:7px;min-height:23px;color:var(--purple);font-size:13px}
 .barLine+.barLine{color:var(--lime)}
@@ -660,7 +659,7 @@ header.lab-head{--nav-accent:var(--lime);background:#101416;border-bottom-color:
   #pairEvidence{grid-template-columns:1fr;gap:10px;padding:10px}
   #pairEvidence .decision{border-left:0;border-top:1px solid var(--line);padding:10px 0 0}
   .barLine{grid-template-columns:8em 1fr 3.3em;font-size:12px}
-  .labActions button{min-height:40px}
+  #modelWrites{min-height:40px}
   #pairSummary.recorded{background:#1c3022}
   #pairSummary.recorded #operatorDiff{font-size:11px}
 }
@@ -1096,16 +1095,12 @@ body.nc-touring :is(.transport,.opsdock,.gateways){position:static}
         <h3 id="recordedContext"></h3>
         <div id="readBars"></div>
         <p id="seekExplanation"></p>
-        <p id="labControl"></p>
         <p id="writeHint"></p>
       </div>
       <div class="decision">
         <h3 data-zh="估計與實際列數" >Estimate vs actual</h3>
         <p id="estimateReason"></p>
-        <div class="flex wrap labActions">
-          <button id="modelWrites" class="action" data-zh="比較 1,000 次新增的寫入成本">Model 1,000 inserts</button>
-          <button id="exportBatch" class="action"></button>
-        </div>
+        <button id="modelWrites" class="action" data-zh="比較 1,000 次新增的寫入成本">Model 1,000 inserts</button>
       </div>
     </section>
     <p class="help importHint" data-zh="可匯入 .sqlplan 或 XML，每個上限 8 MiB。檔案只在本機處理，連結不包含其內容。請先核對查詢及篩選條件。">Import .sqlplan or XML files up to 8 MiB each. Files stay in this tab and out of shared links. Verify the queries and filters first.</p>
@@ -2101,19 +2096,6 @@ const QueryPlans=(()=>{
       list.replaceChildren(fragment);
       list.scrollTop=0;
     }
-    // Reproduce the selected lab capture, even if the simulator has diverged.
-    // Never include a visitor's imported plans or user-supplied query text.
-    $('exportBatch').onclick=()=>{
-      if(sides.some(slot=>slot.local))return;
-      const sample=cases[capture];
-      const fixed={...QueryScenarios.make('seek'),min:sample.min};
-      const {batch}=QuerySql.build(fixed,sample.rows);
-      const link=document.createElement('a');
-      link.href=URL.createObjectURL(new Blob([batch],{type:'text/plain;charset=utf-8'}));
-      link.download='verify-'+sample.min+'.sql';
-      link.click();
-      setTimeout(()=>URL.revokeObjectURL(link.href),1000);
-    };
     function drawEvidence(){
       const sample=cases[capture];
       const peak=Math.max(...sides.map(s=>sample.reads[s.builtIn]));
@@ -2137,11 +2119,6 @@ const QueryPlans=(()=>{
           '非覆蓋索引 · 搜尋讀取 '+format(seek)+' 次，另有 '+format(lookup)+' 次 RID 回表讀取。包含 order_id 可省去回表。'):
         t('Logical reads include repeated page visits. The simulation counts distinct pages. Neither predicts latency.',
           '邏輯讀取會計入重複讀取。模擬只計不同頁數，兩者都不能預測延遲。'));
-      const scan=format(sample.reads[0]),automatic=format(sample.reads[3]);
-      text('labControl',t(
-        'INDEX hints force the two index plans. Heap scan: '+scan+' reads. With both indexes available and no hint, SQL Server used '+automatic+' reads.',
-        '兩個索引方案均用 INDEX 提示指定索引。全表掃描讀取 '+scan+' 次。建立兩個索引後，讓 SQL Server 自行選擇則讀取 '+automatic+' 次。'));
-      text('exportBatch',t('Download HK$'+sample.min+' SQL','下載 HK$'+sample.min+' 測試 SQL'));
       const workload={...QueryScenarios.make('seek'),batch:1000};
       const [thin,wide]=[false,true].map(cover=>format(QueryEngine.writes(workload,cover).bytes));
       text('writeHint',t('Model · Adding order_id raises the index payload from '+thin+' to '+wide+' bytes per 1,000 inserts.',
@@ -2214,7 +2191,7 @@ const QueryPlans=(()=>{
         const difference=delta===0?t('No change','不變'):delta<0?
           t(format(-delta)+' fewer reads','減少 '+format(-delta)+' 次讀取'):
           t(format(delta)+' more reads','增加 '+format(delta)+' 次讀取');
-        text('pairImpact',t('Source logical reads · ','來源邏輯讀取 · ')+format(first)+t(' vs ',' 對 ')+format(last)+' · '+difference+
+        text('pairImpact',t('Source logical reads · ','來源邏輯讀取 · ')+format(first)+' → '+format(last)+' · '+difference+
           t(' · Same '+format(a)+' orders',' · 同樣 '+format(a)+' 筆訂單'));
       }
       text('operatorDiff',diff.length?t('Operator counts (A → B) · ','運算子數目（A → B）· ')+diff.join(' · '):
@@ -2841,7 +2818,7 @@ function updateNavigation(chinese) {
     [['HK$900 · Scan wins','HK$900 · 掃描較少頁'],['The index touches 11 index pages and 246 table pages. Together they exceed the scan by one page.','非覆蓋索引觸及 11 頁索引和 246 頁資料，合共 257 頁，比全表掃描多一頁。'],()=>crossover(900)],
     [['HK$910 · The model flips','HK$910 · 模擬結果逆轉'],['Four fewer table pages bring the total down to 253. This model counts each page only once.','門檻調高 HK$10，少讀四頁資料，總數降至 253 頁。模擬中每頁只計一次。'],()=>crossover(910)],
     [['Repeated reads count','重複讀取也要計算'],['SQL Server recorded 5 seek reads and 712 RID lookup reads. The scan took only 90 logical reads.','SQL Server 錄得 5 次索引搜尋讀取及 712 次 RID 回表讀取，全表掃描只需 90 次邏輯讀取。'],()=>{example(910);fire('#recordCards button:nth-child(2)');return '#recordings'}],
-    [['Same 712 orders · 717 vs 6 reads','同樣 712 筆訂單 · 717 對 6 次讀取'],['Both index choices were forced. Without a hint SQL Server chose the covering index, avoiding all 712 lookups.','測試分別指定兩個索引。讓 SQL Server 自選時，它採用覆蓋索引，省下 712 次回表。'],finishComparison]
+    [['Same 712 orders · 717 → 6 reads','同樣 712 筆訂單 · 717 → 6 次讀取'],['Including order_id removes every RID lookup. A wider index also costs more to store and update.','索引加入 order_id 後，省下所有 RID 回表查詢。索引變闊也會增加儲存及更新成本。'],finishComparison]
   ]
   const create = (tag, cls, parent, text) => {
     const element = document.createElement(tag)

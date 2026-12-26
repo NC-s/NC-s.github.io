@@ -68,9 +68,9 @@
   <section class="wrap" id="about">
     <h2 data-zh="關於我">About Me</h2>
     <div class="bio">
-      <p data-zh="我在香港任職系統分析程式員，負責手機應用、網頁系統及雲端服務的全端開發。">I’m an Analyst Programmer based in Hong Kong, specialising in full-stack development across mobile, web and cloud.</p>
-      <p data-zh="我曾為兩個品牌開發雙語手機應用，將採購審批流程自動化，並開發 CRM 工具。工作涵蓋需求分析、API 與資料庫設計、AWS 部署及上線後支援。">I’ve developed a bilingual mobile app for two brands, automated purchasing approvals and built CRM tools. My work spans requirements analysis, API and database design, deployment on AWS and support after launch.</p>
-      <p data-zh="工作以外，我喜歡研究系統效能，用 Rust 編寫多人遊戲邏輯，亦會嘗試即時 3D 繪圖。">Outside work, I explore system performance, write multiplayer game logic in Rust and experiment with real-time 3D graphics.</p>
+      <p data-zh="我在香港任職系統分析程式員，負責把業務需求轉化為手機應用、網頁系統和後端 API。近期項目包括支援兩個品牌的雙語應用、採購審批自動化和 CRM 工具。">As an Analyst Programmer in Hong Kong, I turn business requirements into mobile apps, web portals and the APIs behind them. Recent projects include a bilingual app for two brands, automated purchasing approvals and CRM tools.</p>
+      <p><a class="question" href="transaction-playground/?scenario=compensation&amp;strategy=refund-lost&amp;recovery=crashed&amp;step=5" target="_blank" rel="noopener noreferrer" aria-describedby="opens-tab" data-zh="付款成功但庫存更新失敗，系統應該怎樣處理？">What happens if a payment succeeds but the stock update fails?</a> <span data-zh="這些問題會影響資料庫交易的設計、重試機制，以及畫面如何向用戶交代結果。">Questions like this shape how I design database transactions, handle retries and explain the outcome on screen.</span></p>
+      <p data-zh="工作以外，我會模擬高負載下的系統行為，用 Rust 編寫多人遊戲邏輯，亦會在瀏覽器中探索 3D 繪圖。">Outside work, I explore how software behaves under load, write multiplayer game logic in Rust and experiment with 3D graphics in the browser.</p>
     </div>
   </section>
   <section id="projects" class="wrap lower">
@@ -107,12 +107,12 @@
     <article class="study sql">
       <a class="project-entry secondary" href="sql-query-visualiser/?scenario=lookup&amp;min=910&amp;section=compare&amp;planA=narrow&amp;planB=covered" target="_blank" rel="noopener noreferrer" aria-labelledby="sql-title sql-go opens-tab" aria-describedby="sql-description">
         <svg class="project-icon" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="9" rx="14" ry="5"/><path d="M6 9v21c0 7 28 7 28 0V9M6 19c0 7 28 7 28 0"/></svg>
-        <span><strong id="sql-title">SQL Query Visualiser</strong><span class="metric"><b data-zh="717 對 6">717 vs 6</b><span data-zh="次邏輯讀取">logical reads</span></span><span id="sql-description" data-zh="比較 SQL Server 2022 的非覆蓋索引與覆蓋索引。兩個計劃都傳回相同的 712 筆訂單。">Compare non-covering and covering indexes in SQL Server 2022. Both plans return the same 712 orders.</span><span class="watch" id="sql-go" data-zh="比較執行計劃">Compare execution plans</span></span>
+        <span><strong id="sql-title">SQL Query Visualiser</strong><span class="metric"><b>717 → 6</b><span data-zh="次邏輯讀取">logical reads</span></span><span id="sql-description" data-zh="為何加上索引後，讀取次數反而比全表掃描更多？對照同樣傳回 712 筆訂單的兩個 SQL Server 執行計劃。">Why did an index read more than a table scan? Compare two SQL Server plans for the same 712 orders.</span><span class="watch" id="sql-go" data-zh="比較執行計劃">Compare execution plans</span></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11" stroke-width="2"/></svg>
       </a>
       <details class="engineering" id="inside-sql">
         <summary><span data-zh="工程筆記">Engineering Notes</span><span class="visually-hidden"> · SQL Query Visualiser</span></summary>
-        <dl><div><dt data-zh="查詢條件">Workload</dt><dd data-zh="從 32,768 筆模擬訂單中，找出旺角分店金額達 HK$910 的訂單編號。實驗分別指定兩個索引。當兩個索引都可用時，最佳化器亦選用覆蓋索引，記錄到 6 次邏輯讀取。">The query returns order IDs for purchases of HK$910 or more in Mong Kok. The dataset contains 32,768 synthetic orders. Index hints isolate the two plans. With both indexes available, the optimiser also chose the covering plan and recorded six logical reads.</dd></div>
+        <dl><div><dt data-zh="查詢條件">Workload</dt><dd data-zh="從 32,768 筆模擬訂單中，找出旺角分店金額達 HK$910 的訂單編號。">The query returns order IDs for purchases of HK$910 or more in Mong Kok. The dataset contains 32,768 synthetic orders.</dd></div>
 <div><dt data-zh="讀取成本">Read cost</dt><dd data-zh="SQL Server 實測全表掃描有 90 次邏輯讀取。非覆蓋索引搜尋需 5 次，另需 712 次回表讀取訂單編號。">SQL Server recorded 90 logical reads for the scan. A narrow index needed 5 reads for the seek and 712 to fetch missing IDs from the heap.</dd></div>
 <div><dt data-zh="設計取捨">Trade-off</dt><dd data-zh="將編號加入索引後，來源讀取降至 6 次。較闊的索引會佔用更多空間，亦增加寫入成本。邏輯讀取次數無法直接換算成執行時間。">Including the ID reduced source reads to six. A wider index also consumes space and adds work on writes. Logical reads alone cannot predict elapsed time.</dd></div></dl>
       </details>
@@ -141,41 +141,41 @@
         <button data-group="research" aria-pressed="false" data-zh="個人研究">Personal research</button>
       </div>
       <ul class="skills">
-        <li data-skill="backend">
-          <img width="42" height="42" src="icons/backend.svg" alt="" loading="lazy">
-          <div><h3 data-zh="後端與 API">Backend &amp; APIs</h3><p>Node.js&nbsp;· PHP&nbsp;· Laravel&nbsp;· CodeIgniter&nbsp;· FastAPI&nbsp;· Python</p></div>
-        </li>
         <li data-skill="mobile">
           <img width="42" height="42" src="icons/mobile.svg" alt="" loading="lazy">
           <div><h3 data-zh="流動應用開發">Mobile development</h3><p>React&nbsp;Native&nbsp;· Expo&nbsp;· TypeScript&nbsp;· Expo&nbsp;Router&nbsp;· Xcode&nbsp;· Google&nbsp;Play</p></div>
-        </li>
-        <li data-skill="data">
-          <img width="42" height="42" src="icons/data.svg" alt="" loading="lazy">
-          <div><h3 data-zh="資料庫">Databases</h3><p>SQL&nbsp;Server&nbsp;· PostgreSQL&nbsp;· MySQL&nbsp;· MariaDB</p></div>
         </li>
         <li data-skill="web">
           <img width="42" height="42" src="icons/web.svg" alt="" loading="lazy">
           <div><h3 data-zh="前端開發">Frontend</h3><p>React&nbsp;· Vue&nbsp;· Vite&nbsp;· JavaScript&nbsp;· HTML&nbsp;· CSS</p></div>
         </li>
+        <li data-skill="backend">
+          <img width="42" height="42" src="icons/backend.svg" alt="" loading="lazy">
+          <div><h3 data-zh="後端與 API">Backend &amp; APIs</h3><p>Node.js&nbsp;· PHP&nbsp;· Laravel&nbsp;· CodeIgniter&nbsp;· FastAPI&nbsp;· Python</p></div>
+        </li>
+        <li data-skill="data">
+          <img width="42" height="42" src="icons/data.svg" alt="" loading="lazy">
+          <div><h3 data-zh="資料庫">Databases</h3><p>SQL&nbsp;Server&nbsp;· PostgreSQL&nbsp;· MySQL&nbsp;· MariaDB</p></div>
+        </li>
         <li data-skill="cloud">
           <img width="42" height="42" src="icons/cloud.svg" alt="" loading="lazy">
           <div><h3 data-zh="雲端與部署">Cloud &amp; DevOps</h3><p>AWS&nbsp;EC2&nbsp;· KMS&nbsp;· RDS&nbsp;· Docker&nbsp;· GitLab&nbsp;· GitHub</p></div>
         </li>
-        <li data-skill="testing">
-          <img width="42" height="42" src="icons/testing.svg" alt="" loading="lazy">
-          <div><h3 data-zh="測試與品質保證">Testing &amp; QA</h3><p>Playwright&nbsp;· Android&nbsp;· iOS&nbsp;· Jira</p></div>
-        </li>
         <li data-skill="ai">
           <img width="42" height="42" src="icons/ai.svg" alt="" loading="lazy">
-          <div><h3 data-zh="開發工具與 AI">Development tools &amp; AI</h3><p>VS&nbsp;Code&nbsp;· n8n&nbsp;· Python&nbsp;· Codex&nbsp;· Cursor&nbsp;· Claude&nbsp;Code</p></div>
+          <div><h3 data-zh="AI 開發與自動化">AI &amp; automation</h3><p>Codex&nbsp;· Cursor&nbsp;· Claude&nbsp;Code&nbsp;· VS&nbsp;Code&nbsp;· n8n&nbsp;· Python</p></div>
+        </li>
+        <li data-skill="model">
+          <img width="42" height="42" src="icons/model.svg" alt="" loading="lazy">
+          <div><h3 data-zh="3D 建模與創作">3D &amp; creative tools</h3><p>Blender&nbsp;· Live2D&nbsp;· VTube&nbsp;Studio&nbsp;· ComfyUI&nbsp;· ControlNet&nbsp;· Figma</p></div>
         </li>
         <li data-skill="systems">
           <img width="42" height="42" src="icons/systems.svg" alt="" loading="lazy">
           <div><h3 data-zh="系統與硬件">Systems &amp; hardware</h3><p>Rust&nbsp;· C++&nbsp;· Raspberry&nbsp;Pi&nbsp;· LoRa&nbsp;· Sigfox&nbsp;· AVR&nbsp;· ARM</p></div>
         </li>
-        <li data-skill="model">
-          <img width="42" height="42" src="icons/model.svg" alt="" loading="lazy">
-          <div><h3 data-zh="3D 建模與創作">3D &amp; creative tools</h3><p>Blender&nbsp;· Live2D&nbsp;· VTube&nbsp;Studio&nbsp;· ComfyUI&nbsp;· ControlNet&nbsp;· Figma</p></div>
+        <li data-skill="testing">
+          <img width="42" height="42" src="icons/testing.svg" alt="" loading="lazy">
+          <div><h3 data-zh="測試與品質保證">Testing &amp; QA</h3><p>Playwright&nbsp;· Android&nbsp;· iOS&nbsp;· Jira</p></div>
         </li>
       </ul>
       <div class="project-list applied">
