@@ -9,7 +9,7 @@ Three interactive investigations cover a slow request, an expensive query and a 
 | Investigation | What to try | Evidence |
 | --- | --- | --- |
 | [System Observatory](https://nc-s.github.io/system-observatory/?lang=en#guide) | Trigger a slow query, inspect the waterfall and restore the service. | Service latency and span self time from a simulated workload. |
-| [SQL Query Visualiser](https://nc-s.github.io/sql-query-visualiser/?lang=en&scenario=lookup&min=910&section=compare&planA=narrow&planB=covered) | Compare a non-covering index with a covering index for the same 712 orders. | SQL Server 2022 recorded 717 and 6 source logical reads. The full scan recorded 90. |
+| [SQL Query Visualiser](https://nc-s.github.io/sql-query-visualiser/?lang=en&scenario=lookup&min=910&section=compare&planA=narrow&planB=covered) | Compare a non-covering index with a covering index for the same 712 orders. | SQL Server 2022 recorded **717 vs 6** source logical reads with the two index hints. The optimiser also chose the covering plan at 6 reads. A heap scan took 90. |
 | [Transaction Playground](https://nc-s.github.io/transaction-playground/?lang=en&scenario=compensation&strategy=refund-lost&recovery=crashed&step=5) | Restart the worker, recover the missing job and retry after a lost reply. | Two requests, one refund, zero net charge. [PostgreSQL verification](docs/demos/postgres-17.txt) covers worker races and reconciliation. |
 
 [![Two recorded SQL Server plans show the same 712 results and the extra cost of RID lookups.](docs/demos/comparison.webp)](https://nc-s.github.io/sql-query-visualiser/?scenario=lookup&min=910&section=compare&planA=narrow&planB=covered)
