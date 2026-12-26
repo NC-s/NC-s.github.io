@@ -2,52 +2,1539 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#070e16">
-<title>Booking Engine · NC-s</title>
-<meta name="description" content="Several guests request the same slot. The audit log shows a single booking, even after a retry. In a second test, a failed write rolls back the change.">
-<meta property="og:title" content="Booking Engine · NC-s">
-<meta property="og:description" content="Several guests request the same slot. The audit log shows a single booking, even after a retry. In a second test, a failed write rolls back the change.">
-<meta property="og:image" content="https://nc-s.github.io/booking-engine/poster.webp">
-<meta property="og:image:alt" content="Booking Engine video preview">
+<script>
+// An explicit language travels with a shared URL, even without browser storage.
+(() => {
+  const key = 'language'
+  const initial = new URL(location.href).searchParams.get('lang')
+  let zh = initial === 'zh-Hant' || initial === 'zh'
+  if (!zh && initial !== 'en') {
+    try { zh = localStorage.getItem(key) === 'zh' } catch {}
+  }
+  const code = () => zh ? 'zh-Hant' : 'en'
+  function href(path) {
+    if (!path || /^(#|\/\/|[a-z]+:)/i.test(path)) return path
+    const url = new URL(path, document.baseURI)
+    if (url.origin !== location.origin || !/(?:\/|\.html)$/.test(url.pathname)) return path
+    url.searchParams.set('lang',code())
+    return path.split(/[?#]/)[0] + url.search + url.hash
+  }
+  function localise(link) {
+    if (!link.matches('a[href]:not([download])')) return
+    const path = link.getAttribute('href')
+    const next = href(path)
+    if (path !== next) link.setAttribute('href',next)
+  }
+  function set(value) {
+    zh = value === true || value === 'zh' || value === 'zh-Hant'
+    try { localStorage.setItem(key,zh ? 'zh' : 'en') } catch {}
+    const u = new URL(location.href)
+    if (zh || u.searchParams.has('lang') || document.readyState !== 'loading') {
+      u.searchParams.set('lang',code())
+      if (location.href !== u.href) try { history.replaceState(history.state,'',u) } catch {}
+    }
+    if (document.documentElement.lang !== code()) document.documentElement.lang = code()
+    document.querySelectorAll('a[href]').forEach(localise)
+  }
+  window.NCSLang = Object.freeze({set, href, get zh(){return zh}})
+  set(zh)
+  new MutationObserver(() => {
+    const next = document.documentElement.lang.startsWith('zh')
+    if (next !== zh) set(next)
+  }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+  document.addEventListener('DOMContentLoaded',() => {
+    document.querySelectorAll('a[href]').forEach(localise)
+    new MutationObserver(records => {
+      for (const record of records) {
+        if (record.type === 'attributes') localise(record.target)
+        else for (const node of record.addedNodes) {
+          if (node.nodeType !== 1) continue
+          if (node.tagName === 'A') localise(node)
+          else node.querySelectorAll('a[href]').forEach(localise)
+        }
+      }
+    }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['href']})
+  })
+})()
+
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f5f0">
+<meta name="description" content="Book a studio, change the time and see how the calendar handles competing requests.">
 <meta property="og:type" content="website">
+<meta property="og:title" content="Sunroom · Booking Engine · NC-s">
+<meta property="og:description" content="Book a Hong Kong studio and see how a shared calendar handles conflicts, retries and rollbacks.">
+<meta property="og:image" content="https://nc-s.github.io/booking-engine/poster.webp">
+<meta property="og:image:alt" content="Sunroom booking walkthrough">
 <meta property="og:url" content="https://nc-s.github.io/booking-engine/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="../icon.svg" type="image/svg+xml">
-<link rel="preload" href="../pixel.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="../shared.css">
-<link rel="stylesheet" href="../walkthrough.css">
-<script src="../language.js?v=2"></script>
-<script defer src="../walkthrough.js"></script>
+<title>Sunroom · Booking Engine · NC-s</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+CjxnIHN0cm9rZT0iI2VkNTUyOSIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiPgo8cGF0aCBpZD0icmF5cyIgZD0iTTI0IDN2MTJNMjQgMzN2MTJNMyAyNGgxMk0zMyAyNGgxMiIvPgo8cGF0aCB0cmFuc2Zvcm09InJvdGF0ZSgzMCAyNCAyNCkiIGQ9Ik0yNCAzdjEyTTI0IDMzdjEyTTMgMjRoMTJNMzMgMjRoMTIiLz4KPHBhdGggdHJhbnNmb3JtPSJyb3RhdGUoNjAgMjQgMjQpIiBkPSJNMjQgM3YxMk0yNCAzM3YxMk0zIDI0aDEyTTMzIDI0aDEyIi8+CjwvZz48L3N2Zz4K" type="image/svg+xml">
+<style>
+:root{--ink:#202120;--sub:#66665f;--edge:#e8e7e1;--orange:#dd441e;--soft:#fff0e7;--paper:#f6f5f0;--white:#fff;--green:#23644d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ol{margin:0}
+button,select{font:inherit;color:inherit;cursor:pointer;border:none;background:none;padding:0;touch-action:manipulation}
+button{transition:background-color .14s,color .14s,box-shadow .14s}
+button:disabled{cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid #785ed8;outline-offset:1px}
+svg{fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px}
+.wrap{width:min(1180px,94%);margin:auto}
+header{border-bottom:1px solid #e5e4df;background:#fffefa}
+.top,.tools,.tool,h1,h2,.section-title,.byline,.local,.bar,.branch,.week,.venue,.row,.scenario,.actions{display:flex;align-items:center}
+.top{min-height:74px;gap:20px}
+h1{gap:10px;font-size:26px;letter-spacing:-1.45px}
+h1 img{width:36px}
+.title{border-left:1px solid #d9d8d3;padding-left:20px;color:var(--sub);font-size:15px}
+.tools{margin-left:auto;gap:21px}
+.local,.tool,.byline{font-size:13px;gap:7px;font-weight:500}
+.local,.byline{color:var(--sub)}
+.local i{display:inline-block;width:7px;height:7px;background:#39815c;border-radius:50%;box-shadow:0 0 0 3px #e4f1e7}
+.tool{font-weight:600;min-height:36px}
+.tool svg{width:17px}
+#reset,#back,#proceed,#race{border:1px solid #dcdad3;border-radius:9px;padding:8px 13px;background:white;font-size:13px;font-weight:600}
+#reset:hover,#back:hover,#race:hover,.branch:hover{background:#f2f1ed}
+#help:hover,#more:hover{color:var(--orange)}
+.panels{display:grid;grid-template-columns:minmax(340px,33.2%) 1fr;gap:26px}
+.panels section{min-width:0;display:flex;flex-direction:column}
+.section-title,.bar,.venue,.row{justify-content:space-between}
+.section-title{margin:27px 2px 14px;min-height:27px}
+h2{font-size:20px;letter-spacing:-.65px;gap:9px}
+h2 svg{width:20px;height:20px}
+.byline b{background:#dfdfed;color:#4b486e;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px}
+.card{background:white;border:1px solid #e1e0da;border-radius:19px;overflow:hidden;box-shadow:0 2px 4px #241e0b04,0 6px 18px #38372c05}
+.client,.staff{flex:1;display:flex;flex-direction:column}
+#hero{height:clamp(148px,13.5vw,175px);position:relative;overflow:hidden;background:#f6ca91}
+#hero img{display:block;object-fit:cover;width:100%;height:100%}
+#hero[data-branch="1"] img{filter:hue-rotate(-30deg) saturate(.86)}
+#hero[data-branch="2"] img{filter:hue-rotate(31deg) saturate(.86)}
+.branch{position:relative;display:inline-flex;gap:7px;height:36px;border-radius:9px;background:#fff;border:1px solid #e2e0dc}
+.branch svg{position:absolute;left:10px;width:16px;pointer-events:none}
+.branch svg:last-child{left:auto;right:9px;width:15px}
+.branch select{font-size:13px;font-weight:600;appearance:none;height:100%;padding:0 31px 0 12px;border-radius:9px}
+#hero .branch{position:absolute;bottom:14px;left:18px;border:0;box-shadow:0 2px 10px #472a2218}
+#hero select{padding-left:32px}
+.guest-body{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1}
+.venue{border-bottom:1px solid var(--edge);padding-bottom:16px;gap:6px}
+.venue p,.scenario p,.muted{font-size:13px;color:var(--sub);margin-top:3px}
+.venue h3{font-size:25px;letter-spacing:-1px;line-height:1.2}
+.rate{text-align:right;white-space:nowrap}
+.rate strong{font-size:18px;letter-spacing:-.45px}
+#guest{display:flex;flex-direction:column;flex:1;gap:16px;padding-top:16px}
+.row,.week{font-size:14px;font-weight:600}
+.week{gap:8px}
+.week button{font-size:23px;font-weight:400;height:30px;width:30px;line-height:1;border-radius:6px;border:1px solid #e9e8e3}
+.week button:not(:disabled):hover{background:var(--paper)}
+.week button:disabled{opacity:.33}
+.days,.slots{display:grid;gap:6px}
+.days{grid-template-columns:repeat(7,minmax(0,1fr))}
+.days button{display:grid;justify-content:center;gap:3px;font-size:16px;font-weight:600;background:#f6f5f1;padding:9px 0;border-radius:10px}
+.days small,thead small{display:block;color:var(--sub);font-size:11px;font-weight:500}
+.days button[aria-pressed=true]{background:var(--ink);color:white}
+.days button[aria-pressed=true] small{color:#e8e8e5}
+.days button:hover:not([aria-pressed=true]){background:#eceae4}
+.row small{font-size:12px;font-weight:400;color:var(--sub)}
+.slots{grid-template-columns:repeat(3,1fr);gap:7px;margin-top:11px}
+.slots button{font-size:14px;font-weight:500;height:36px;border-radius:9px;border:1px solid #deded8}
+.slots button:hover:enabled,.slots button[aria-pressed=true]:enabled{border-color:var(--orange);background:var(--soft);color:#ac340e}
+.slots button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--orange);font-weight:bold}
+.slots button:disabled{background:#f6f5f2;color:#948f88;border-color:#f6f5f2;text-decoration:line-through}
+.primary,#proceed{width:100%;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 12px;border-radius:11px;background:var(--ink);color:white;margin-top:auto}
+.primary:hover,#proceed:hover{background:#413d36}
+.primary:disabled{background:#e8e7e1;color:#77736d}
+.primary svg{width:17px}
+.bar{padding:15px 18px;gap:10px}
+.bar .week{font-size:16px;letter-spacing:-.3px;gap:12px}
+#tablewrap{flex:1;overflow:auto;display:flex;min-height:478px}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:586px;table-layout:fixed}
+th,td{text-align:center;padding:0;vertical-align:middle;border-top:1px solid var(--edge);font-size:14px}
+th{background:#fcfcfa;font-weight:600}
+thead th{height:56px;font-size:16px}
+thead th:first-child,tbody th{width:57px;font-size:12px;font-weight:500;color:var(--sub)}
+tbody th{font-size:12px;background:white}
+td,th+th{border-left:1px solid #efeee9}
+thead th.today{background:var(--soft);color:#b73c18}
+thead th.today small{color:#b73c18;font-weight:bold}
+thead button{width:100%;height:100%;font-weight:600}
+td{height:46px;padding:3px;position:relative}
+td button{position:absolute;inset:3px;width:calc(100% - 6px);border-radius:7px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 7px;gap:1px;line-height:1.25;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden}
+td button span,td button small{max-width:100%;text-overflow:ellipsis;overflow:hidden}
+td button small{font-size:11px;font-weight:400}
+.c0{background:#e9e6fa;color:#514587}
+.c1{background:#daeee5;color:#215e49}
+.c2{background:#f9edd1;color:#745322}
+.c3{background:#dfeafa;color:#305588}
+.c4{background:#ffdfce;color:#963715}
+td button:hover{box-shadow:inset 0 0 0 1px currentColor}
+td .free{align-items:center;font-size:19px;color:transparent}
+td .free:hover{color:var(--orange);background:#fff6ed}
+td .preview{color:#a43413;background:repeating-linear-gradient(-45deg,#fff1e9 0 5px,#ffe5d8 5px 7px);border:1.5px dashed var(--orange)}
+.scenario{gap:12px;border-top:1px solid var(--edge);padding:16px 18px;min-height:84px;background:#fffdfa}
+.scenario strong{font-size:14px}
+.scenario p{font-size:13px;margin:2px 0 0}
+.bolt{display:grid;place-items:center;color:#cc481b;width:40px;height:40px;flex:none;background:#ffecde;border-radius:11px}
+#race{margin-left:auto;flex:none}
+#race:disabled{opacity:.5}
+.activity{margin-bottom:38px}
+#more,.quiet{font-weight:600;font-size:13px}
+#log{list-style:none;padding:0 19px}
+#log li{display:flex;align-items:center;gap:17px;padding:14px 0;font-size:13px}
+#log li+li{border-top:1px solid var(--edge)}
+#log span{color:var(--sub);font:12px monospace}
+#log b{min-width:95px;color:var(--green)}
+#log .warn b{color:#ab4018}
+.note,.success{border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.55;background:#f6f5f0}
+.note.warn{background:#fff1e5;color:#a03813}
+.success{background:#e4f3eb;color:var(--green);padding:24px 18px;margin-block:auto}
+.success h3{display:flex;align-items:center;gap:7px;font-size:20px;letter-spacing:-.4px}
+.success p{font-size:16px;margin-top:10px}
+.quiet{padding-block:3px}
+.danger{color:#b53620}
+.sr-only{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+dialog{width:min(440px,92vw);padding:26px;border:none;border-radius:20px;color:var(--ink);box-shadow:0 10px 80px #17191230}
+dialog::backdrop{background:#241c175e}
+dialog p{margin:14px 0;font-size:15px;line-height:1.6}
+.actions{justify-content:flex-end;margin-top:20px;gap:10px}
+#proceed{margin:0;width:auto;font-size:13px;padding:9px 15px}
+#proceed[hidden]{display:none}
+@media(max-width:1050px){.wrap{width:96%}
+.panels{gap:16px}
+.guest-body{padding:18px 16px}
+}
+@media(max-width:980px){.panels{grid-template-columns:1fr;gap:0}
+.wrap{width:min(94%,760px)}
+.client{display:grid;grid-template-columns:40% 1fr}
+#hero{height:100%}
+.title{display:none}
+.local{display:none}
+.top{min-height:64px}
+}
+@media(max-width:650px){.wrap{width:92%}
+.client{display:flex}
+#hero{height:clamp(142px,42vw,220px)}
+.tools{gap:12px}
+#help span{display:none}
+#help svg{width:21px;height:21px}
+.tool{font-size:13px}
+#reset{padding:5px 9px}
+.top{gap:5px}
+h1{font-size:23px;gap:6px}
+h1 img{width:30px}
+.section-title{margin:20px 2px 12px}
+h2{font-size:18px}
+.byline{font-size:12px}
+.bolt{display:none}
+.scenario{padding:14px 13px}
+.bar{padding:12px 10px;gap:4px}
+.bar .week{font-size:13px;gap:5px}
+.bar .branch select{font-size:12px;padding-left:8px;padding-right:23px}
+.bar .branch svg{right:5px}
+.week button{width:26px;height:28px}
+.bar .branch{height:30px}
+#tablewrap{display:block;min-height:0}
+table{min-width:535px}
+td{height:49px}
+th:first-child{position:sticky;left:0;z-index:2;border-right:1px solid var(--edge)}
+thead th:first-child,tbody th{width:44px}
+td button{font-size:11px;padding:0 4px}
+td button small{font-size:10px}
+.bar #range{white-space:nowrap}
+#log li{display:grid;grid-template-columns:32px 1fr;gap:3px 10px}
+#log li div{grid-column:2}
+#log{padding:0 13px}
+.guest-body{padding:17px}
+.days{gap:4px}
+.venue h3{font-size:22px}
+.scenario p{font-size:12px}
+.rate strong{font-size:17px}
+}
+@media(max-width:370px){.bar{flex-wrap:wrap;gap:9px}
+.byline b{display:none}
+.tools{gap:7px}
+.guest-body{padding:14px}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none}
+}
+@media(max-width:980px){.top{position:relative}
+.top h1{line-height:1}
+.top h1::after{content:"LOCAL DEMO";font-size:10px;letter-spacing:.05em;color:var(--green);font-weight:600;padding:5px 7px;background:#e3f1e9;border-radius:6px}
+}
+@media(max-width:480px){.top h1::after{content:"DEMO";font-size:9px;padding:5px}
+}
+@media(max-width:351px){.top h1{font-size:20px}
+.top h1::after{padding:4px;font-size:8px}
+.top h1 img{width:24px}
+#reset{padding-inline:6px}
+.top{gap:3px}
+}
+.project-id{display:flex;align-items:center;flex:none;gap:21px}
+.project-id>.projects{display:flex;align-items:center;gap:8px;white-space:nowrap;min-height:27px;color:#52534d;text-decoration:none;border-right:1px solid #d6d9dc;padding-right:21px;font:500 13px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.projects strong{font-family:ui-monospace,Consolas,monospace;font-weight:700;font-size:14px;letter-spacing:-.04em}
+.projects span{opacity:.55}
+.project-id>.projects:hover,.project-id>.projects:focus-visible{color:#c13818;text-decoration:underline;text-underline-offset:3px}
+.project-id>.projects:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.js-note{margin:8vh auto;width:min(90%,560px);line-height:1.6}
+@media(max-width:1040px){.project-id{flex-direction:column;gap:1px;align-items:flex-start}
+.project-id>.projects{font-size:12px;gap:6px;min-height:20px;border:0;padding:0}
+.projects strong{font-size:12px}
+}
+@media(max-width:480px){.top{min-height:68px}
+}
+
+#projectLabel{font:inherit;opacity:1}
+#lang{padding:3px 5px;white-space:nowrap;min-width:34px}
+#lang:hover{color:#b53620}
+#lang:lang(zh-Hant){font-size:14px}
+html:lang(zh-Hant) :is(h2,.bar .week,.success h3){letter-spacing:0}
+html:lang(zh-Hant) .days small,html:lang(zh-Hant) thead small{font-size:12px}
+.clients{display:flex;gap:3px;background:#ebeae4;border-radius:11px;padding:3px}
+.clients button{font-size:13px;min-height:28px;padding:3px 11px;border-radius:8px;font-weight:600;color:var(--sub)}
+.clients button:hover{background:#f6f5f1}
+.clients button[aria-pressed=true]{color:var(--ink);background:white;box-shadow:0 1px 4px #14140820}
+.clients button::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;background:#df6236;border-radius:50%;vertical-align:2px}
+.clients button[data-owner=robin]::before{background:#23828b}
+.c5{background:#d6f2f2;color:#135a60}
+.section-title{min-height:34px}
+.controls{display:flex;align-items:center;gap:10px;margin-left:auto;flex:none}
+.scenario{gap:12px}
+.scenario-label{min-width:0;flex:1}
+.order select{font-size:13px;min-width:108px}
+.order select:disabled{cursor:default;opacity:.62}
+#race{color:#a43816;border-color:#e6baa6;min-height:36px}
+#race:not(:disabled):hover{background:#ffebe1}
+#outcome{padding:16px 18px 18px;background:#fffdfa;border-top:1px solid var(--edge)}
+#outcome:focus{outline:none}
+#outcome:focus-visible{outline:2px solid #785ed8;outline-offset:-3px}
+.outhead,.steps b{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.outhead{font-size:14px;justify-content:space-between;margin-bottom:12px}
+.outhead span{font-size:13px;color:var(--sub)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;padding:0;gap:14px}
+.steps li{color:#55554d;border-top:3px solid #cdcac0;padding-top:10px;min-width:0}
+.steps li:nth-child(2){border-color:#479977;color:#205b45}
+.steps li:nth-child(3){border-color:#e68355;color:#9d3513}
+.steps b{font-size:14px;line-height:1.3}
+.steps em{font:500 12px ui-monospace,Consolas,monospace;background:#eeede8;border-radius:5px;padding:3px 5px}
+.steps p{font-size:13px;line-height:1.45;color:#605f5b;margin-top:5px}
+@media(max-width:1130px){.scenario{gap:9px}.controls{gap:7px}.scenario .bolt{display:none}}
+@media(max-width:980px){html:lang(zh-Hant) .top h1::after{content:"本機模擬"}}
+@media(max-width:650px){
+  .scenario{align-items:flex-start;flex-wrap:wrap;gap:11px;padding:15px}
+  .scenario-label{flex-basis:100%}
+  .scenario p{font-size:13px}
+  .controls{margin:0;width:100%;gap:9px}
+  .controls>*{flex:auto}
+  .controls select{width:100%;font-size:14px}
+  .controls #race{font-size:14px}
+  #outcome{padding:15px}
+  .steps{display:flex;flex-direction:column;gap:13px}
+  .steps li{border-width:0 0 0 3px;border-left:3px solid #cdcac0;padding:0 0 0 12px}
+  .outhead{margin-bottom:14px}
+  .steps p{margin-top:3px}
+  .clients button{min-height:30px;padding-inline:9px}
+}
+@media(max-width:480px){html:lang(zh-Hant) .top h1::after{content:"模擬"}#reset span{display:none}#reset{padding:5px 9px}.tools{gap:9px}}
+@media(max-width:385px){.clients button{padding-inline:8px}.clients button::before{display:none}#guestTitle{font-size:17px;gap:6px}.top h1{font-size:20px;gap:5px}.tools{gap:6px}}
+@media(max-width:340px){#guestTitle svg{display:none}.top h1 img{width:22px}.top h1::after{padding:3px}#lang{padding-inline:1px}.title{display:none}}
+#moveTip,.bookBtns,#hold,#pending:not([hidden]),.taskBtns,.staffOps,.raceTools{display:flex;align-items:center;gap:8px}
+#moveTip{padding:0 18px 12px;color:var(--sub);font-size:13px}
+#moveTip svg,#hold svg{width:16px;height:16px;flex:none}
+#moveTip.picking{justify-content:space-between;color:#993913;background:var(--soft);padding:10px 18px}
+#stopMove{font-weight:600;padding:6px 0}
+.bookBtns{margin-top:auto;align-items:stretch;gap:10px}
+#hold,.taskBtns button,.staffOps button,.raceTools button{font-size:13px;font-weight:600;padding:8px 12px;white-space:nowrap;border:1px solid #dcdad3;border-radius:9px;background:#fff}
+#hold{justify-content:center;gap:6px;font-size:14px}
+#hold:disabled{color:#77736d}
+#hold:enabled:hover,.taskBtns button:hover,.staffOps button:hover,.raceTools button:hover{background:var(--paper)}
+.bookBtns .primary{margin-top:0;min-height:46px;flex:auto;line-height:1.35;padding:11px 6px}
+.queueHint{font-size:12px;color:var(--sub);margin-top:9px}
+.slots button.taken{background:#f6f5f2;color:#736f68;border-color:#f6f5f2;text-decoration:line-through}
+.slots button.taken span{display:inline-block;margin-left:6px;font-weight:bold;line-height:1;color:#a43816;font-size:16px}
+.slots button.heldTime{background:#ffeed5;border-color:#e5bb7d;color:#844916}
+.slots button svg{width:14px;height:14px;margin-left:5px;vertical-align:-2px}
+#pending:not([hidden]){border:1px solid #eedbc2;border-radius:11px;background:#fff8ea;padding:11px 12px;margin-top:14px;justify-content:space-between;flex-wrap:wrap}
+#pending b,#pending span{display:block}
+#pending b{font-size:14px;color:#794518}
+#pending span{font-size:12px;color:#695746;margin-top:3px}
+#pending time{font-variant-numeric:tabular-nums;margin-left:5px}
+.taskBtns button{padding:6px 9px}
+.staffOps{justify-content:space-between;border-block:1px solid var(--edge);padding:13px 0;flex-wrap:wrap}
+.raceTools{margin-top:16px;justify-content:flex-end;flex-wrap:wrap}
+.raceTools button:first-child,#reviewHold,.staffOps #moveFrom{color:#963715;border-color:#e7bba6}
+.clients button[data-pending]:not([data-pending=""])::after{content:"";display:inline-block;width:6px;height:6px;background:#7960c8;border-radius:50%;vertical-align:2px;margin-left:6px}
+.clients button[data-pending=hold]::after{background:#ed872c;box-shadow:0 0 0 2px #ffdfbf}
+td button[draggable=true]{cursor:grab}
+td button[draggable=true]:active{cursor:grabbing}
+td button.origin{opacity:.65;outline:1px dashed currentColor}
+td button.onHold{background:#fff2df;color:#73430c;border:1px dashed #cc903c}
+td button.onHold small{font-variant-numeric:tabular-nums;font-weight:600}
+td button .qBadge{position:absolute;top:1px;right:1px;line-height:15px;min-width:15px;border-radius:6px;color:white;background:#694d98;font-size:10px;font-style:normal}
+td button:has(.qBadge) span{max-width:calc(100% - 12px)}
+.dragging td button.free{background:#f4f8f3}
+.dragging td button.destination{background:#fff3ed;box-shadow:inset 0 0 0 2px #c14924}
+.dragging td button.destination:is(.free,.preview){background:#effaf6;color:#287346;box-shadow:inset 0 0 0 2px #419960}
+@media(max-width:650px){#moveTip{padding:0 12px 12px;line-height:1.4;font-size:12px}#moveTip.picking{padding:8px 12px}#stopMove{white-space:nowrap}.raceTools{justify-content:start}.raceTools button{flex:auto}.taskBtns button{min-height:35px}}
+@media(max-width:440px){.bookBtns .primary{font-size:14px}.bookBtns #hold{padding:8px 10px;font-size:13px}.clients button{padding-inline:8px}.clients button[data-pending]:not([data-pending=""])::before{display:none}.clients button[data-pending]:not([data-pending=""])::after{margin-left:4px}}
+@media(max-width:355px){.tools{gap:2px}.top h1::after{display:none}.clients button{padding-inline:6px}.clients button[data-pending]:not([data-pending=""])::after{margin-left:2px}.actions{flex-wrap:wrap}}
+
+/* A compact control strip stays above both calendars on all screens. */
+.console { margin-top:24px; scroll-margin-top:14px; }
+.shelf, .modes, .inject, .report, .ledger li, #auditPanel li { display:flex; align-items:center; }
+.shelf { padding:14px 20px; justify-content:space-between; gap:12px; }
+.shelf h2::before { content:""; display:block; width:9px; height:9px; flex:none; border-radius:50%; background:#dc4318; box-shadow:0 0 0 4px #ffefe7; margin-inline:4px; }
+.modes { padding:3px; gap:3px; background:var(--paper); border-radius:12px; }
+.modes button, .inject { font-size:13px; font-weight:600; min-height:34px; padding:6px 13px; color:#585954; border-radius:9px; white-space:nowrap; }
+.modes [aria-pressed=true] { color:var(--ink); background:white; box-shadow:0 1px 4px #26180824; }
+.modes button:hover, .inject:hover { color:#a53915; }
+.inject { display:inline-flex; cursor:pointer; gap:7px; padding-inline:6px; }
+.inject input { margin:0; width:17px; height:17px; cursor:pointer; accent-color:#c44017; }
+.inject:has(input:checked) { color:#963715; }
+.scenario { background:#fdfcf8; padding:15px 20px; min-height:76px; }
+.scenario .branch, .scenario #race { min-height:40px; }
+#race { padding-inline:18px; color:white; background:#c53b12; border-color:#b83913; }
+#race:enabled:hover { color:white; background:#a53612; }
+#outcome { background:white; padding:18px 20px 16px; }
+.report { display:grid; grid-template-columns: 1fr 1.2fr; gap:28px; align-items:start; }
+.reading span, .ledger code, #auditPanel code, .stamp { font:12px/1.5 ui-monospace,Consolas,monospace; }
+.reading span { color:var(--sub); }
+.reading h3 { font-size:21px; letter-spacing:-.6px; line-height:1.25; margin-block:5px 7px; }
+.reading p, #receipt, #auditPanel p, #schemaPanel p { color:#62615b; font-size:14px; line-height:1.5; }
+.ledger { list-style:none; display:grid; padding:0; gap:5px; }
+.ledger li { background:#f6f5f0; padding:8px 12px; font-size:13px; gap:14px; border-radius:8px; }
+.ledger li.accept { background:#e2f3e9; color:var(--green); }
+.ledger li.undo { background:#f0ecfc; color:#514587; }
+.ledger li.reject { background:#fff0e7; color:#953812; }
+.ledger code:last-child { margin-left:auto; white-space:nowrap; }
+.raceTools { padding-top:12px; border-top:1px solid var(--edge); }
+#receipt { margin-right:auto; font-size:13px; }
+.raceTools button { min-height:40px; }
+#schemaPanel,#auditPanel { padding:16px 20px; background:#fdfcf8; border-top:1px solid var(--edge); }
+#auditPanel ol { padding:0; max-height:335px; overflow:auto; margin-top:10px; }
+#auditPanel li { padding:10px 4px; gap:12px; font-size:13px; display:grid; grid-template-columns:158px 90px 115px auto 88px; }
+#auditPanel li+li { border-top:1px solid var(--edge); }
+#auditPanel .stamp { color:#646059; }
+#auditPanel .ok { color:var(--green); }
+#auditPanel .warn { color:#a53915; }
+#auditPanel code { text-align:right; white-space:nowrap; }
+#auditPanel ol:focus-visible { outline:2px solid #785ed8; }
+.erd, .spine, .leaves, .leaves>div, .trail { display:flex; align-items:center; }
+.erd { margin:16px 0; font-size:14px; }
+.spine { flex:2; }
+.trail { flex:1; padding-left:30px; flex-direction:column; margin-left:30px; border-left:1px solid #d8d6cf; align-items:stretch; }
+.leaves { flex:1.24; flex-direction:column; gap:8px; align-items:stretch; }
+.entity { border:1px solid #dedcd4; border-radius:10px; background:white; flex:1; overflow:hidden; }
+.entity strong,.entity code { display:block; padding:7px 12px; }
+.entity strong { color:var(--green); background:#e3f1e9; }
+.spine .entity:last-child strong { color:#a53814; background:#ffebde; }
+.entity code { font:12px/1.4 ui-monospace,Consolas,monospace; color:#55544f; overflow-wrap:anywhere; }
+.join { position:relative; flex:none; display:grid; place-items:center; width:72px; color:#55544f; font:11px/1.2 ui-monospace,Consolas,monospace; }
+.join::before, .leaves>div:not(:nth-child(2)) .join::after { content:''; position:absolute; inset:50% 0 auto 0; height:1px; background:#aaa69c; }
+.join span { position:relative; z-index:1; padding:3px; background:#fdfcf8; }
+.leaves>div { position:relative; }
+.leaves .join { position:static; }
+.leaves .join::before { width:72px; }
+.leaves>div:not(:nth-child(2)) .join::after { inset:50% auto auto 0; height:calc(100% + 8px); width:1px; }
+.leaves>div:last-child .join::after { transform:translateY(-100%); }
+.trail .join { width:100%; height:34px; }
+.trail .join::before { inset:0 50% 0 auto; height:auto; width:1px; }
+@media (max-width:980px) {
+  .scenario { flex-wrap:wrap; }
+  .scenario-label { flex-basis:100%; }
+  .controls { width:100%; margin:0; }
+  #auditPanel li { grid-template-columns:142px 80px 93px auto 75px; gap:8px; }
+  .erd { flex-wrap:wrap; gap:16px 0; }
+  .trail { flex:1 0 100%; flex-direction:row; margin:0; padding:14px 0 0; border:0; border-top:1px solid #d8d6cf; align-items:center; }
+  .trail .join { width:72px; }
+  .trail .join::before { inset:50% 0 auto 0; width:auto; height:1px; }
+}
+@media (max-width:760px) {
+  .shelf { flex-direction:column; align-items:stretch; gap:12px; padding:15px; }
+  .modes button { flex:1; padding-inline:6px; min-height:38px; }
+  .report { grid-template-columns:1fr; gap:12px; }
+  .raceTools { gap:7px; }
+  #receipt { flex-basis:100%; }
+  #auditPanel li { grid-template-columns:1fr 1fr; gap:4px; }
+  #auditPanel .stamp { grid-column:1/-1; }
+  #auditPanel .moment { grid-column:1/-1; }
+  #auditPanel li>span:nth-child(3) { text-align:right; }
+  #auditPanel code { position:absolute; right:0; top:10px; }
+  #auditPanel li { position:relative; }
+}
+@media (max-width:650px) {
+  .console { margin-top:15px; }
+  .modes button { font-size:12px; padding-inline:2px; }
+  .controls { display:grid; grid-template-columns:1fr 1fr; gap:6px 10px; }
+  .scenario { padding:13px 15px; }
+  .scenario .branch, .scenario #race, .inject { min-height:42px; }
+  .inject { padding-inline:0; }
+  .controls #race { width:100%; }
+  #outcome, #schemaPanel, #auditPanel { padding:14px 15px; }
+  .reading h3 { font-size:18px; }
+  .reading p { font-size:13px; }
+  .ledger li { gap:8px; padding:8px; }
+  .raceTools button { white-space:normal; padding:7px 10px; font-size:12px; }
+  .shelf h2 { font-size:18px; }
+  .erd { display:block; }
+  .entity strong,.entity code { padding:7px; }
+  .entity code { font-size:11px; }
+  .spine { flex-direction:column; align-items:stretch; }
+  .spine .join { width:100%; height:34px; }
+  .spine .join::before { inset:0 50% 0 auto; height:auto; width:1px; }
+  .leaves { margin:12px 0 14px 12px; }
+  .leaves>div:first-child .join::after { transform:none; top:-12px; height:calc(50% + 12px); }
+  .leaves>div:last-child .join::after { height:calc(200% + 18px); }
+  .trail .join { width:48px; }
+  .slots button, .clients button { min-height:40px; }
+  #lang, #help, #reset { justify-content:center; min-width:38px; min-height:40px; }
+}
+@media (max-width:375px) {
+  .scenario, #outcome, #auditPanel, #schemaPanel, .shelf { padding-inline:11px; }
+  .controls select { padding-left:8px; font-size:13px; }
+  .controls .inject { font-size:12px; }
+  #slotLabel { font-size:13px; }
+  .ledger li { font-size:12px; }
+  .ledger code { font-size:11px; }
+  .modes button { font-size:11px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .ledger li { animation:enter .27s ease-out both; }
+  .ledger li:nth-child(2) { animation-delay:.07s; }
+  .ledger li:nth-child(n+3) { animation-delay:.14s; }
+  @keyframes enter { from { opacity:.6; transform:translateY(4px); } }
+}
+
+.film-links { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:16px 0 30px; color:var(--sub); border-top:1px solid var(--edge); font-size:14px; }
+.film-links a { color:#963715; font-weight:600; text-underline-offset:4px; padding-block:8px; }
+#pending:not([hidden]),.taskBtns {flex-wrap:wrap}
+#staffCancel {color:#963715;border-color:#e7bba6}
+@media(max-width:650px){.taskBtns button{min-height:44px;white-space:normal}}
+
+</style>
 </head>
 <body>
-<header>
- <div class="bar">
-  <a class="brand" href="../" aria-label="NC-s"><img src="../icon.svg" alt="">NC-s</a>
-  <nav aria-label="Portfolio">
-   <a href="../#projects" data-zh="精選作品">Projects</a>
-   <a href="../#lab" data-zh="互動實驗室">Harbour Lab</a>
-  </nav>
-  <button type="button" id="lang" lang="zh-Hant" aria-label="切換到繁體中文">繁中</button>
- </div>
-</header>
-<main>
- <div class="intro">
-  <div class="kicker"><span>02 / 03</span><span data-zh="作品示範">Walkthrough</span></div>
-  <h1 lang="en">Booking Engine</h1>
-  <p id="description" data-zh="幾位顧客同時預約同一時段。操作紀錄顯示，即使重送請求，仍只有一筆預約成功。第二次測試模擬寫入失敗，日曆隨即還原。">Several guests request the same slot. The audit log shows a single booking, even after a retry. In a second test, a failed write rolls back the change.</p>
-  <button hidden class="play" type="button" aria-controls="film" data-state="play">
-   <svg class="start" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l12-7z" fill="currentColor"/></svg>
-   <svg class="pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12m8-12v12" stroke-width="4"/></svg>
-   <svg class="replay" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8a7 7 0 1 1 1 6M3 2v6h6"/></svg>
-   <span>Play video</span>
-  </button>
- </div>
- <video id="film" aria-label="Booking Engine · Silent walkthrough" aria-describedby="description" controls playsinline muted preload="metadata" width="1280" height="832" poster="poster.webp" src="walkthrough.mp4"></video>
+
+<header><div class="wrap top">
+<div class="project-id"><a class="projects" aria-label="Back to NC-s projects" title="Back to NC-s projects" href="https://nc-s.github.io/#projects"><strong>NC-s</strong> <span>/</span> <b id="projectLabel">Projects</b></a><h1><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+CjxnIHN0cm9rZT0iI2VkNTUyOSIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiPgo8cGF0aCBpZD0icmF5cyIgZD0iTTI0IDN2MTJNMjQgMzN2MTJNMyAyNGgxMk0zMyAyNGgxMiIvPgo8cGF0aCB0cmFuc2Zvcm09InJvdGF0ZSgzMCAyNCAyNCkiIGQ9Ik0yNCAzdjEyTTI0IDMzdjEyTTMgMjRoMTJNMzMgMjRoMTIiLz4KPHBhdGggdHJhbnNmb3JtPSJyb3RhdGUoNjAgMjQgMjQpIiBkPSJNMjQgM3YxMk0yNCAzM3YxMk0zIDI0aDEyTTMzIDI0aDEyIi8+CjwvZz48L3N2Zz4K" alt="">Sunroom</h1></div><span class="title" id="brandTitle">Booking Engine</span>
+<div class="tools"><span class="local"><i></i><span id="sim">Local simulation</span></span>
+<button id="lang" class="tool" lang="zh-Hant">繁中</button>
+<button id="help" class="tool" aria-label="How it works"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3l-1 1v1m0 3v.1"/></svg><span id="helpLabel">How it works</span></button>
+<button id="reset" class="tool"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 9M3 4v6h6"/></svg><span id="resetLabel">Reset</span></button>
+</div>
+</div></header>
+<noscript><style>main{display:none!important}</style><p class="js-note">Book a studio, change the time and see how the calendar handles competing requests. Enable JavaScript to use this demo.</p></noscript>
+<main class="wrap">
+<section class="console card" aria-labelledby="scenarioTitle">
+  <div class="shelf">
+    <h2 id="scenarioTitle">Test a booking conflict</h2>
+    <div class="modes" role="group" aria-label="Booking tools" id="modePicker">
+      <button id="showConflict" aria-controls="scenarioPanel" aria-pressed="true">Conflict test</button>
+      <button id="showAudit" aria-controls="auditPanel" aria-pressed="false">Audit log</button>
+      <button id="showSchema" aria-controls="schemaPanel" aria-pressed="false">Data model</button>
+    </div>
+  </div>
+  <div id="scenarioPanel">
+    <div class="scenario">
+      <div class="scenario-label"><strong id="slotLabel"></strong><p id="hint"></p></div>
+      <div class="controls">
+        <label class="branch"><select id="guests" aria-label="Guests">
+          <option value="2">2 guests</option><option value="3">3 guests</option>
+          <option value="5">5 guests</option><option value="8">8 guests</option>
+        </select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>
+        <label class="branch order"><select id="order" aria-label="First request"></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>
+        <label class="inject"><input type="checkbox" id="inject"><span id="injectText">Fail first write</span></label>
+        <button id="race" aria-controls="outcome">Run test</button>
+      </div>
+    </div>
+    <div id="outcome" aria-live="polite" aria-atomic="true" hidden></div>
+  </div>
+  <div id="auditPanel" hidden></div>
+  <div id="schemaPanel" hidden></div>
+</section>
+<div class="panels">
+<section aria-labelledby="guestTitle">
+<div class="section-title"><h2 id="guestTitle"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18h4"/></svg><span id="guestLabel">Guest booking</span></h2>
+<div class="clients" id="clients" role="group" aria-label="Switch guest"><button data-owner="guest" aria-pressed="true">Alex</button><button data-owner="robin" aria-pressed="false">Robin</button></div></div>
+<div class="card client">
+<div id="hero"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3NjAiIGhlaWdodD0iMzU2IiB2aWV3Qm94PSIwIDAgNzYwIDM1NiI+CiA8ZGVmcz4KICAgPGxpbmVhckdyYWRpZW50IGlkPSJ3YWxsIiB4Mj0iLjc1IiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iI2QzYTU4YyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2VmYzk5YyIvPjwvbGluZWFyR3JhZGllbnQ+CiAgIDxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM3Nzk5YWYiLz48c3RvcCBvZmZzZXQ9Ii43NCIgc3RvcC1jb2xvcj0iI2ZmZTNhYyIvPjwvbGluZWFyR3JhZGllbnQ+CiAgIDxsaW5lYXJHcmFkaWVudCBpZD0ic29mYSIgeDI9IjEiIHkyPSIuMjUiPjxzdG9wIHN0b3AtY29sb3I9IiM5NjNkMjkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlMzc1NDQiLz48L2xpbmVhckdyYWRpZW50PgogICA8Y2xpcFBhdGggaWQ9IndpbmRvdyI+PHBhdGggZD0iTTI3NyAyNDhWMTA2YTEyNyAxMjcgMCAwIDEgMjU0IDB2MTQyeiIvPjwvY2xpcFBhdGg+CiAgIDxwYXR0ZXJuIGlkPSJ3aW5kb3dzIiB3aWR0aD0iMTIiIGhlaWdodD0iMTQiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiPjxyZWN0IHg9IjIiIHk9IjIiIHdpZHRoPSI1IiBoZWlnaHQ9IjkiIGZpbGw9IiNmZmYyYmUiIG9wYWNpdHk9Ii40OCIvPjwvcGF0dGVybj4KICAgPHBhdHRlcm4gaWQ9InN0cmlwZXMiIHdpZHRoPSI3IiBoZWlnaHQ9IjQiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiIHBhdHRlcm5UcmFuc2Zvcm09InJvdGF0ZSg0MSkiPjxwYXRoIGQ9Ik0wIDB2NCIgc3Ryb2tlPSIjNzc0MjNiIiBzdHJva2Utd2lkdGg9IjMiLz48L3BhdHRlcm4+CiAgIDxmaWx0ZXIgaWQ9ImdyYWluIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjUzIiBudW1PY3RhdmVzPSIzIiBzdGl0Y2hUaWxlcz0ic3RpdGNoIi8+PGZlQ29sb3JNYXRyaXggdHlwZT0ic2F0dXJhdGUiIHZhbHVlcz0iMCIvPjwvZmlsdGVyPgogPC9kZWZzPgogPHBhdGggZmlsbD0idXJsKCN3YWxsKSIgZD0iTTAgMGg3NjB2MzU2SDB6Ii8+CiA8cGF0aCBmaWxsPSIjZmFkZGFiIiBkPSJNMCAwaDMzNkw5MyAyNzlIMHoiLz4KIDxwYXRoIGQ9Ik0wIDI2M2g3NjB2OTNIMHoiIGZpbGw9IiNjNDkxNzciLz4KIDxwYXRoIGQ9Im0yMzQgMjYzLTgzIDkzSDBsMTM4LTkzek01MzQgMjYzbC01MiA5M0gxNzBsOTEtOTN6IiBmaWxsPSIjZmZkYjljIi8+CiA8cGF0aCBkPSJNMjYzIDI0OFYxMDZhMTQxIDE0MSAwIDAgMSAyODIgMHYxNDJ6IiBmaWxsPSIjZmZlM2FkIi8+CiA8ZyBjbGlwLXBhdGg9InVybCgjd2luZG93KSI+CiAgPHBhdGggZmlsbD0idXJsKCNza3kpIiBkPSJNMjc3IDBoMjU0djI0OEgyNzd6Ii8+CiAgPGNpcmNsZSBjeD0iNDUyIiBjeT0iNzEiIHI9IjQwIiBmaWxsPSIjZmZmM2M5Ii8+CiAgPHBhdGggZmlsbD0iI2U1YmI5ZiIgZD0ibTIzOSAxNTMgNzctNDIgNDUgMjAgNjEtMTEgNzktMzAgNTMgMTl2MTIzSDI0MHoiLz4KICA8cGF0aCBmaWxsPSIjODU5NDk4IiBkPSJNMjYxIDE2N2gyMnYtMzJoMTl2MjJoMTlWOTRoMTh2ODJoMjN2LTMwaDM0djI0aDEyVjgxaDRWNjdoNXYxNGg4djUzaDEzdjI0aDI1di0yNWgyNHYtMjBoMjF2NDVoMzl2NzNIMjU2eiIvPgogIDxwYXRoIGZpbGw9InVybCgjd2luZG93cykiIGQ9Ik0yNjEgMTY3aDIydi0zMmgxOXYyMmgxOVY5NGgxOHY4MmgyM3YtMzBoMzR2MjRoMTJWODFoMTd2NTNoMTN2MjRoMjV2LTI1aDI0di0yMGgyMXY0NWgzOXY3M0gyNTZ6Ii8+CiAgPHBhdGggZmlsbD0iIzQxNTg2NCIgZD0iTTI2OSAxNTVoNDV2MjNoMzF2LTI0aDEydjI2aDI0di02MWgxOHYyOWgyNXYtMTRoMTR2NDdoMjZ2LTE0aDM3di0zNWg0MHYxMjBIMjY5eiIvPgogIDxwYXRoIGZpbGw9InVybCgjd2luZG93cykiIGQ9Ik0yNjkgMTU1aDQ1djIzaDMxdi0yNGgxMnYyNmgyNHYtNjFoMTh2MjloMjV2LTE0aDE0djQ3aDI2di0xNGgzN3YtMzVoNDB2MTIwSDI2OXoiLz4KICA8cGF0aCBzdHJva2U9IiNmZmYzY2QiIHN0cm9rZS13aWR0aD0iOCIgZD0iTTI3MyAxMjBoMjYxTTM1NyAwdjIzOU00NTMgMHYyMzkiLz4KIDwvZz4KIDxwYXRoIGZpbGw9IiNhMjYzNTAiIGQ9Ik01ODYgMzhoMTAwdjExNEg1ODZ6Ii8+CiA8cGF0aCBmaWxsPSIjZmZlMmI1IiBkPSJNNTkxIDQzaDkwdjEwNGgtOTB6Ii8+CiA8cGF0aCBmaWxsPSIjYWQ1MDM2IiBkPSJNNjA4IDEyOVY5NWEyOCAyOCAwIDAgMSA1NiAwdjM0eiIvPgogPGNpcmNsZSBjeD0iNjM2IiBjeT0iODciIHI9IjE3IiBmaWxsPSIjZmZkMjhiIi8+CiA8cGF0aCBmaWxsPSIjNjYzNzJhIiBkPSJNNjA4IDExNmg1NnYxM2gtNTZ6Ii8+CiA8cGF0aCBkPSJNNTI3IDI0N2gtNTVMMjgyIDM1NmgxMTRsMTAzLTc1aDQ2eiIgZmlsbD0iI2ZmZjBjNCIgb3BhY2l0eT0iLjU1Ii8+CiA8ZWxsaXBzZSBmaWxsPSIjNmU0NzNhIiBjeD0iNDA1IiBjeT0iMjk4IiByeD0iMjEzIiByeT0iMTciIG9wYWNpdHk9Ii41Ii8+CiA8cGF0aCBmaWxsPSIjNjczOTI4IiBkPSJNMjYwIDIzOGgyODB2NjFoLTExbC05LTMxSDI4MmwtOSAzMWgtMTN6Ii8+CiA8cmVjdCB4PSIyNTQiIHk9IjE3NyIgd2lkdGg9IjI5MSIgaGVpZ2h0PSI4NSIgcng9IjI4IiBmaWxsPSJ1cmwoI3NvZmEpIi8+CiA8cmVjdCB4PSIyNjYiIHk9IjE4MyIgd2lkdGg9IjEyOCIgaGVpZ2h0PSI2MSIgcng9IjE2IiBmaWxsPSIjZDY2OTM5Ii8+CiA8cmVjdCB4PSIzOTciIHk9IjE4MyIgd2lkdGg9IjEzMyIgaGVpZ2h0PSI2MSIgcng9IjE2IiBmaWxsPSIjZjY4YjQ5Ii8+CiA8cmVjdCB4PSIyNjgiIHk9IjIzMyIgd2lkdGg9IjI3MCIgaGVpZ2h0PSIyOSIgcng9IjEyIiBmaWxsPSIjZmI5YjU1Ii8+CiA8cmVjdCB4PSIyMzUiIHk9IjIxOCIgd2lkdGg9IjMzMCIgaGVpZ2h0PSI2NSIgcng9IjIxIiBmaWxsPSJ1cmwoI3NvZmEpIi8+CiA8cmVjdCB4PSIyNjciIHk9IjIzNyIgd2lkdGg9IjI2MiIgaGVpZ2h0PSIyNCIgcng9IjEwIiBmaWxsPSIjZmZhMzVlIi8+CiA8cGF0aCBmaWxsPSIjYmQ1MDM0IiBkPSJNMjY4IDI2MmgyNjJ2NkgyNjh6Ii8+CiA8cmVjdCB4PSIyMzUiIHk9IjIxMSIgd2lkdGg9IjM5IiBoZWlnaHQ9IjY3IiByeD0iMTciIGZpbGw9IiNhZjRhMzEiLz4KIDxyZWN0IHg9IjUyNyIgeT0iMjExIiB3aWR0aD0iMzgiIGhlaWdodD0iNjYiIHJ4PSIxNiIgZmlsbD0iI2Y1ODM0NCIvPgogPHJlY3QgeD0iNDI5IiB5PSIxNzYiIHdpZHRoPSI1NCIgaGVpZ2h0PSI1NiIgcng9IjEyIiBmaWxsPSIjZmZkZWIxIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTMgNDU2IDIwNCkiLz4KIDxyZWN0IHg9IjQ2NCIgeT0iMTg2IiB3aWR0aD0iNTAiIGhlaWdodD0iNDgiIHJ4PSI3IiBmaWxsPSIjZmZlOGJiIiB0cmFuc2Zvcm09InJvdGF0ZSgxMCA0ODkgMjEwKSIvPgogPHJlY3QgeD0iNDY0IiB5PSIxODYiIHdpZHRoPSI1MCIgaGVpZ2h0PSI0OCIgcng9IjciIGZpbGw9InVybCgjc3RyaXBlcykiIHRyYW5zZm9ybT0icm90YXRlKDEwIDQ4OSAyMTApIi8+CiA8cGF0aCBkPSJNNjUxIDI0OFE2MTYgMTY5IDU3OSAxMzdNNjUxIDI0N1E2MDUgMTgxIDU4MCAxODFNNjQ5IDIzNXEtOC01NyA1LTk1TTY1MCAyNDdxMTctNzkgNjYtMTE1TTY1OSAyNDFxMzUtNTggOTktNTYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJjNDkzYyIgc3Ryb2tlLXdpZHRoPSI1Ii8+CiA8ZyBmaWxsPSIjMjU0YjQxIj48cGF0aCBkPSJNNjMyIDIxMHEtMzktMTYtNTYtNzkgNDQgMTQgNTYgNzlNNjQ2IDE5OHEtMTctNDggMTEtODAgMTMgNDktMTEgODBNNjE1IDIwMHEtNTAgMi02MC0yNiAzOC0xIDYwIDI2TTY3MSAxOTVxLTEtNTcgNTgtODEtMTQgNjItNTggODFNNjgxIDIxNHEyOC01NCA3OS0zNS0xOCAzMy03OSAzNSIvPjwvZz4KIDxwYXRoIGQ9Ik02MTYgMjMwaDgybC0xMiA2OXEtMjggMTItNTkgMHoiIGZpbGw9IiNmZmU1YjAiLz4KIDxwYXRoIGQ9Ik02MTYgMjMwaDI0bDUgNzMtMTgtNHoiIGZpbGw9IiNiNTg1NjYiLz4KIDxwYXRoIGQ9Ik0zNSAwaDMydjM1NkgzNXoiIGZpbGw9IiNkYTk5NzUiLz4KIDxwYXRoIGQ9Ik02NiAwaDZ2MzUxaC02eiIgZmlsbD0iIzlmNWQ0MyIvPgogPHBhdGggZD0iTTAgMGg0OHYzNTZIMHoiIGZpbGw9IiM5MDUwNDEiLz4KIDxnIGZpbGw9IiMyMjIzMjYiPjxwYXRoIGQ9Ik0xMjcgMTQ0aDEydjQwaC0xMnpNODYgMTQybC0yNS01NiAyNC02MCA3MS0xNyA1NiA0NCAxIDYyLTYxIDQweiIvPgogPHBhdGggZD0iTTEzMiAxNjUgNTUgMzUyaDlsNjgtMTU4IDggMTYxaDEwbC0xMS0xNjAgNzcgMTU1aDlsLTg1LTE4M3oiLz4KIDwvZz4KIDxwYXRoIGQ9Im0xNTEgMTQ5IDUtMTMwIDQ2IDM4djU1eiIgZmlsbD0iI2ZmZWRjZCIvPgogPHBhdGggZD0iTTE0NSAxNTEgODggMTM3bC0yMS01MSAyMy01MyA2MC0xNXoiIGZpbGw9IiM0MDMxMmQiLz4KIDxwYXRoIGQ9Ik0xMjYgMTQ1IDY3IDg2bDYxIDE4LTM4LTcxIDU2IDczeiIgZmlsbD0iIzMwMjcyYiIvPgogPHBhdGggZD0iTTQzOCAyODVoODJsLTE3IDcxaC04bDUtNTVoLTQ1bDEgNTVoLTh6IiBmaWxsPSIjODE1MTNjIi8+CiA8ZWxsaXBzZSBjeD0iNDc3IiBjeT0iMjg4IiByeD0iNzgiIHJ5PSIxNiIgZmlsbD0iIzUyM2IzMyIvPjxlbGxpcHNlIGN4PSI0NzciIGN5PSIyODMiIHJ4PSI3OCIgcnk9IjEzIiBmaWxsPSIjZjJjODk0Ii8+CiA8cGF0aCBkPSJNNDMzIDI2NWgyN3YxN2gtMjd6IiBmaWxsPSIjZmFmMWQ4Ii8+PHBhdGggZD0iTTQ1NiAyNjhxMTkgMCAyIDEwIiBmaWxsPSJub25lIiBzdHJva2U9IiNmYWYxZDgiIHN0cm9rZS13aWR0aD0iNCIvPgogPHBhdGggZmlsdGVyPSJ1cmwoI2dyYWluKSIgb3BhY2l0eT0iLjA5NSIgZD0iTTAgMGg3NjB2MzU2SDB6Ii8+Cjwvc3ZnPgo=" alt="An orange sofa and studio lights in front of the Hong Kong skyline"><label class="branch"><svg viewBox="0 0 24 24"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg><select id="location" aria-label="Guest branch"></select><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></label></div>
+<div class="guest-body">
+<div class="venue"><div><h3 id="studio"></h3><p id="studioLabel">Private studio rental</p></div><div class="rate"><strong id="price"></strong><p id="duration">60 minutes</p></div></div>
+<div id="pending" hidden></div><div id="guest"></div>
+</div>
+</div>
+</section>
+<section aria-labelledby="staffTitle">
+<div class="section-title"><h2 id="staffTitle"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="17" rx="3"/><path d="M7 2v5m10-5v5M2 10h20"/></svg><span id="staffLabel">Staff calendar</span></h2><span class="byline" id="timezone">Hong Kong time</span></div>
+<div class="card staff">
+<div class="bar">
+<div class="week"><button data-week="-1" title="Previous week">‹</button><strong id="range"></strong><button data-week="1" title="Next week">›</button></div>
+<label class="branch"><select id="office" aria-label="Staff branch"></select><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></label>
+</div>
+<div id="moveTip" role="status"></div>
+<div id="tablewrap"><table id="week"></table></div>
+</div>
+</section>
+</div>
+<section class="activity" aria-labelledby="activityTitle"><div class="section-title"><h2 id="activityTitle"><svg viewBox="0 0 24 24"><path d="M1 12h6l3-9 4 18 3-9h6"/></svg><span id="logLabel">Activity log</span></h2><button id="more" hidden></button></div><ol id="log" class="card"></ol></section>
 </main>
-<footer>
- <a rel="prev" href="../system-observatory/"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6"/></svg>System Observatory</a>
- <a rel="next" href="../model-viewer/">3D Model Viewer<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></a>
-</footer>
+<footer class="wrap film-links"><span id="fiction">Fictional bookings · Hong Kong time</span><a href="https://nc-s.github.io/booking-engine/film.html" target="_blank" rel="noopener noreferrer" id="film">Watch walkthrough ↗</a></footer>
+<div class="sr-only" id="announce" role="status" aria-atomic="true"></div>
+<dialog id="modal" aria-labelledby="modalTitle"><h2 id="modalTitle"></h2><div id="modalContent"></div><div class="actions"><button id="back">Close</button><button id="proceed"></button></div></dialog>
+<script>
+// This single-writer simulator runs the same booking rules in the browser and in Node.
+// Multiple guests take snapshots together. The writer processes those snapshots in order.
+(function (root) {
+  'use strict'
+  const branches = [
+    { name: 'Sheung Wan', studio: 'The Loft', price: 480 },
+    { name: 'Wan Chai', studio: 'The Atrium', price: 560 },
+    { name: 'Tai Hang', studio: 'The Hideaway', price: 420 }
+  ]
+  const names = ['Mika W.', 'Jules F.', 'Rowan Y.', 'Suki K.', 'Marco C.', 'Zoë T.', 'Elliot S.', 'Nora L.', 'Luca M.', 'Jess H.', 'Amaya P.', 'Arthur L.', 'Toby O.', 'Katie Z.', 'Hazel T.', 'Eden K.']
+  const kinds = ['Portrait', 'Product', 'Editorial', 'Lookbook']
+  const guests = Object.freeze({
+    guest: 'Alex Chan', robin: 'Robin Lee', kai: 'Kai Lo', tess: 'Tess Sun',
+    niko: 'Niko Li', mina: 'Mina Lam', sam: 'Sam Yip', drew: 'Drew Lau'
+  })
+  const guestIds = Object.keys(guests)
+  const days = 21
+  const opening = 9, closing = 18
+  const key = (branch, day, hour) => [branch, day, hour].join('/')
+  const invalid = (b, d, h) => ![b,d,h].every(Number.isInteger) ||
+    b < 0 || b >= branches.length || d < 0 || d >= days || h < opening || h >= closing
+  const position = ({key, branch, day, hour}) => ({key, branch, day, hour})
+  const fingerprint = s => s ? [s.key, s.epoch, s.version, s.branch, s.day, s.hour] : null
+
+  function createEngine() {
+    const records = new Map(), revisions = new Map(), customers = new Map()
+    const holds = new Map(), queues = new Map(), tasks = new Map()
+    const receipts = new Map(), updates = [], audit = []
+    let epoch = 0, serial = 0
+
+    const bump = slot => revisions.set(slot.key, (revisions.get(slot.key) || 0) + 1)
+    function write(slot, data) {
+      if (data) records.set(slot.key, {...position(slot), ...data})
+      else records.delete(slot.key)
+      bump(slot)
+    }
+    function read(branch, day, hour) {
+      if (invalid(branch, day, hour)) throw new RangeError('Invalid studio time')
+      const id = key(branch, day, hour)
+      return {
+        key: id, branch, day, hour, epoch, version: revisions.get(id) || 0,
+        hold: holds.has(id) ? {...holds.get(id)} : null,
+        waiting: [...(queues.get(id) || [])],
+        booking: records.has(id) ? {...records.get(id)} : null
+      }
+    }
+    function reset() {
+      epoch++
+      serial = 0
+      for (const map of [records, revisions, customers, holds, queues, tasks, receipts]) map.clear()
+      updates.length = audit.length = 0
+      const times = [[9,12,16],[10,11,14,17],[9,13,16],[10,12,15],[11,14,16,17],[9,10,13,15],[11,12,16]]
+      for (let b = 0; b < branches.length; b++) {
+        for (let d = 0; d < days; d++) {
+          const chosen = times[(d + 3*b + Math.floor(d/7)*2 + 5) % 7]
+          for (const h of chosen) {
+            if (b === 0 && d === 9 && h === 14) continue
+            const kind = (d*5 + h + b) % 4
+            write(read(b,d,h), {
+              owner:'staff', name:names[(13*d + h + b) % names.length],
+              kind:kinds[kind], colour:kind
+            })
+          }
+        }
+      }
+    }
+    function valid(s) {
+      return s && !invalid(s.branch,s.day,s.hour) && s.key === key(s.branch,s.day,s.hour) &&
+        s.epoch === epoch && s.version === (revisions.get(s.key) || 0)
+    }
+    const fresh = s => s ? read(s.branch,s.day,s.hour) : null
+    const current = (id = 'guest') => fresh(customers.get(id))
+    const pending = id => fresh(tasks.get(id))
+    function log(event, owner, s, requestId = null, source = null) {
+      if (!s || invalid(s.branch,s.day,s.hour)) return
+      audit.push({
+        sequence: audit.length + 1, at: Date.now(), event, owner, requestId,
+        slot: position(s), source: source ? position(source) : null,
+        expected: s.version, actual: revisions.get(s.key) || 0
+      })
+    }
+    function notify(event, id, s) {
+      updates.push({event, id, slot: position(s)})
+      log(event, id, s)
+    }
+    function grant(s, id, event, now = Date.now()) {
+      holds.set(s.key, {owner:id, until:now + 60000})
+      tasks.set(id, position(s))
+      bump(s)
+      notify(event, id, s)
+    }
+    function promote(s, now) {
+      const q = queues.get(s.key)
+      if (!q?.length) return
+      if (q.length === 1) queues.delete(s.key)
+      else queues.set(s.key, q.slice(1))
+      grant(fresh(s), q[0], 'offered', now)
+    }
+    function withdraw(id, event = 'left', now) {
+      const s = pending(id)
+      if (!s) return false
+      tasks.delete(id)
+      if (s.hold?.owner === id) {
+        holds.delete(s.key)
+        bump(s)
+        notify(event === 'expired' ? event : 'released', id, s)
+        promote(s, now)
+      } else {
+        const rest = s.waiting.filter(person => person !== id)
+        if (!rest.length) queues.delete(s.key)
+        else queues.set(s.key,rest)
+        notify('left', id, s)
+      }
+      return true
+    }
+    function expire(now = Date.now()) {
+      let changed = false
+      for (const {owner, until} of [...holds.values()]) {
+        if (now >= until) changed = withdraw(owner, 'expired', now) || changed
+      }
+      return changed
+    }
+    function request(s, id, queue = false) {
+      expire()
+      if (!valid(s) || !guestIds.includes(id) || tasks.has(id)) return false
+      const occupant = records.get(s.key) || holds.get(s.key)
+      if (queue) {
+        if (!occupant || occupant.owner === id) return false
+        queues.set(s.key, [...(queues.get(s.key) || []), id])
+        tasks.set(id, position(s))
+        notify('joined', id, s)
+      } else {
+        if (occupant) return false
+        grant(s, id, 'held')
+      }
+      return true
+    }
+    function move(from, to) {
+      expire()
+      if (!valid(from) || !valid(to) || !records.has(from.key) || records.has(to.key) || holds.has(to.key)) {
+        log('blocked', 'staff', to, null, from)
+        return false
+      }
+      const {owner,name,kind,colour} = records.get(from.key)
+      write(from, null)
+      write(to, {owner,name,kind,colour})
+      if (owner !== 'staff') customers.set(owner, position(to))
+      log('moved', 'staff', to, null, from)
+      promote(from)
+      return true
+    }
+
+    // Values in these maps are replaced rather than mutated. A shallow savepoint
+    // therefore covers the booking, both indexes, the FIFO queue and pending holds.
+    function atomic(change) {
+      const maps = [records, revisions, customers, holds, queues, tasks]
+      const before = maps.map(map => new Map(map))
+      const notices = updates.length, events = audit.length
+      try {
+        return change()
+      } catch (error) {
+        maps.forEach((map, i) => {
+          map.clear()
+          before[i].forEach((value, key) => map.set(key, value))
+        })
+        updates.length = notices
+        audit.length = events
+        throw error
+      }
+    }
+
+    const simulateFailure = Symbol('before commit')
+    function reserve(s, owner = 'guest', old = null, options = {}) {
+      if (!guestIds.includes(owner) && owner !== 'staff') return {ok:false, reason:'owner'}
+      let requestId = options.requestId
+      if (requestId === undefined) {
+        do {
+          requestId = 'R' + String(++serial).padStart(3,'0')
+        } while (receipts.has(JSON.stringify([owner, requestId])))
+      }
+      if (typeof requestId !== 'string' || !requestId) return {ok:false, reason:'key'}
+      const id = JSON.stringify([owner, requestId])
+      const payload = JSON.stringify([fingerprint(s), fingerprint(old)])
+      const receipt = receipts.get(id)
+      // Replay the original response even when the live calendar has since changed.
+      if (receipt) {
+        if (receipt.payload !== payload) {
+          log('mismatch', owner, s, requestId, old)
+          return {ok:false, reason:'key', requestId}
+        }
+        log('replayed', owner, s, requestId, old)
+        return {...structuredClone(receipt.result), replayed:true}
+      }
+
+      expire()
+      const held = customers.get(owner)
+      function finish(result, event) {
+        const response = {...result, requestId}
+        receipts.set(id, {payload, result:structuredClone(response)})
+        log(event, owner, s, requestId, old)
+        return response
+      }
+      if (!valid(s) || records.has(s.key) || (holds.has(s.key) && holds.get(s.key).owner !== owner)) {
+        return finish({ok:false, reason:'changed'}, 'blocked')
+      }
+      if ((held?.key || null) !== (old?.key || null) || (old && (!valid(old) || owner === 'staff'))) {
+        return finish({ok:false, reason:'original'}, 'blocked')
+      }
+      try {
+        atomic(() => {
+          if (holds.delete(s.key)) tasks.delete(owner)
+          if (old) write(old, null)
+          write(s, owner === 'staff'
+            ? {owner, name:'Walk-in', kind:'Walk-in', colour:1}
+            : {owner, name:guests[owner], kind:'Guest', colour:owner === 'guest' ? 4 : 5})
+          if (owner !== 'staff') customers.set(owner, position(s))
+          if (old) promote(old)
+          if (options.failBeforeCommit) throw simulateFailure
+        })
+      } catch (error) {
+        if (error !== simulateFailure) throw error
+        // No final receipt on a transient failure. The same request may retry.
+        log('rollback', owner, s, requestId, old)
+        return {ok:false, reason:'rollback', requestId}
+      }
+      return finish({ok:true, slot:fresh(s)}, old ? 'moved' : 'confirmed')
+    }
+    function cancel(s) {
+      if (!valid(s) || !records.has(s.key)) return {ok:false, reason:'changed'}
+      const id = records.get(s.key).owner
+      customers.delete(id)
+      write(s, null)
+      log('cancelled', id, s)
+      promote(s)
+      return {ok:true}
+    }
+    function compete(target, first, count = 2, failFirst = false) {
+      expire()
+      if (!Number.isInteger(count) || count < 2 || count > guestIds.length) return null
+      const ids = guestIds.slice(0, count)
+      if (!ids.includes(first) || !valid(target) || records.has(target.key) || holds.has(target.key)) return null
+      const order = [first, ...ids.filter(id => id !== first)]
+      // All reads precede the first write. No real sockets or server are involved.
+      const attempts = order.map(owner => ({owner, old:current(owner), draft:fresh(target)}))
+      attempts.forEach((a, index) => {
+        const before = fresh(target).version
+        a.result = reserve(a.draft, a.owner, a.old, {failBeforeCommit:failFirst && index === 0})
+        a.before = before
+        a.after = fresh(target).version
+      })
+      return attempts
+    }
+    reset()
+    return {
+      read, reserve, cancel, current, reset, compete, request, withdraw, pending, expire, move,
+      drain: () => updates.splice(0),
+      audit: () => structuredClone(audit)
+    }
+  }
+  const api = {branches, guests, days, opening, closing, createEngine}
+  if (typeof module !== 'undefined' && module.exports) module.exports = api
+  else root.Sunroom = api
+})(typeof globalThis !== 'undefined' ? globalThis : this)
+
+</script>
+<script>
+(() => {
+'use strict'
+const {createEngine,branches,days,opening,closing}=Sunroom;
+const db=createEngine();
+const $=id=>document.getElementById(id);
+const time=n=>String(n).padStart(2,'0')+':00';
+const num=d=>d+7;
+const people=Sunroom.guests;
+const first=owner=>people[owner].split(' ')[0];
+let replays=0;
+let zh=window.NCSLang?.zh ?? new URLSearchParams(location.search).get('lang')?.startsWith('zh') ?? false;
+const tr=(en,tc)=>zh?tc:en;
+const branchName=b=>tr(branches[b].name,['上環','灣仔','大坑'][b]);
+const weekday=d=>tr(['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][d%7],'週'+'一二三四五六日'[d%7]);
+const dayLabel=d=>tr(weekday(d)+' '+num(d)+' Dec','12 月 '+num(d)+' 日（'+weekday(d)+'）');
+const describe=s=>branchName(s.branch)+' / '+dayLabel(s.day)+' '+time(s.hour);
+const kind=k=>tr(k,({Portrait:'人像',Product:'產品',Editorial:'雜誌',Lookbook:'造型',Guest:'網上預約','Walk-in':'即場預約'})[k]);
+const weekControls='<div class="week"><button data-week="-1">‹</button><button data-week="1">›</button></div>';
+let owner,branch,day,draft,editing,notes,events,expanded,race;
+const current=()=>db.current(owner);
+const aria=(id,title)=>$(id).setAttribute('aria-label',title);
+const slotOf=key=>db.read(...key.split('/').map(Number));
+const isMine=(s,id=owner)=>s?.hold?.owner===id;
+const available=s=>!s.booking&&(!s.hold||isMine(s));
+const stamp=until=>{
+  const n=Math.max(0,Math.ceil((until-Date.now())/1000));
+  return '0'+Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+};
+const countdown=s=>'<time data-until="'+s.hold.until+'">'+stamp(s.hold.until)+'</time>';
+const clockIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+let moving=null,dragging=null;
+function pendingView(){
+  const me=db.pending(owner), row=$('pending');
+  row.hidden=!me;
+  if(!me){row.innerHTML='';return}
+  const mine=isMine(me);
+  const badge=mine?tr('Held for ','暫留給 ')+first(owner)+' '+countdown(me):tr('Waitlist','候補')+' #'+(me.waiting.indexOf(owner)+1)+' · '+first(owner);
+  row.innerHTML='<div><b>'+badge+'</b><span>'+describe(me)+'</span></div><div class="taskBtns">'+
+    (mine&&draft?.key!==me.key?'<button id="reviewHold">'+tr('Review','查看')+'</button>':'')+
+    (me.booking&&!mine?'<button id="staffCancel">'+tr('Staff · Cancel booking','職員取消預約')+'</button>':'')+
+    '<button id="withdraw">'+(mine?tr('Release','放棄暫留'):tr('Leave','退出候補'))+'</button></div>';
+}
+function handleUpdates(){
+  const labels={
+    offered:['Waitlist offer','輪候成功'],held:['Held','已暫留'],expired:['Hold expired','暫留到期'],
+    joined:['Waitlisted','加入候補'],released:['Hold released','暫留已釋出'],left:['Left waitlist','退出候補']
+  };
+  for(const u of db.drain()){
+    const [en,tc]=labels[u.event];
+    log(en,tc,()=>people[u.id]+' / '+describe(u.slot)+(['held','offered'].includes(u.event)?tr(' · 60 seconds',' · 60 秒'):''),u.event==='expired');
+    if(u.id===owner&&u.event==='expired')notes={expired:true};
+    if(u.id===owner&&u.event==='offered')notes=null;
+  }
+  if(draft){
+    const fresh=slotOf(draft.key);
+    if(fresh.version!==draft.version)draft=available(fresh)&&(!draft.hold||fresh.hold||!notes?.expired)?fresh:null;
+  }
+}
+function tick(){
+  if(db.expire()){
+    const focus=document.activeElement?.dataset?.cell;
+    render();
+    if(focus)$('week').querySelector('[data-cell="'+focus+'"]')?.focus({preventScroll:true});
+    return;
+  }
+  document.querySelectorAll('[data-until]').forEach(el=>{
+    const display=stamp(+el.dataset.until);
+    if(el.textContent!==display)el.textContent=display;
+  });
+}
+let ticker=null;
+function updateClock(){
+  const running=['guest','robin'].some(id=>isMine(db.pending(id),id));
+  if(running&&!ticker)ticker=setInterval(tick,250);
+  else if(!running&&ticker){clearInterval(ticker);ticker=null}
+}
+function join(s,id=owner){
+  const ok=db.request(s,id,true);
+  if(!ok)log('Changed','已變更',()=>tr('That place is no longer available.','該時段的候補情況已變更。'),true);
+  else if(id===owner)notes=null;
+  render();
+}
+function occupied(s,staff=false){
+  const person=s.booking?.name||people[s.hold.owner], me=db.pending(owner);
+  const q=s.waiting, already=me?.key===s.key;
+  const joinable=(s.booking||s.hold).owner!==owner&&!me;
+  let text='<p>'+describe(s)+' HKT<br>'+person+' · '+(s.booking?kind(s.booking.kind):tr('Held ','暫留 ')+countdown(s))+'</p>';
+  if(q.length)text+='<p>'+tr('Waitlist','候補名單')+' · '+q.map(first).join(' → ')+'</p>';
+  if(joinable)text+='<p>'+tr('When the time opens, the next guest has 60 seconds to confirm. Any existing booking stays in place until then.','時段釋出後，下一位候補顧客有 60 秒確認，原有預約在確認前不受影響。')+'</p>';
+  if(me&&!already)text+='<p>'+tr('Release your hold or leave your waitlist before joining another.','請先放棄暫留或退出原有候補名單。')+'</p>';
+  if(staff&&s.booking)text+='<div class="staffOps"><button id="moveFrom">'+tr('Move booking','更改時段')+'</button><button class="danger" id="releaseFrom">'+tr('Cancel booking','取消預約')+'</button></div>';
+  const myTurn=s.hold?.owner===owner;
+  dialog(tr('Studio time','攝影室時段'),text,joinable?tr('Join waitlist · ','加入候補 · ')+first(owner):already?(myTurn?tr('Review hold','查看暫留'):tr('Leave waitlist','退出候補')):'',
+    joinable?()=>join(s):already?()=>{
+      db.expire();
+      const active=db.pending(owner);
+      if(active?.key===s.key&&s.version===active.version){
+        if(myTurn)showHold(active);
+        else {db.withdraw(owner);render()}
+      }else render();
+    }:null);
+  if(staff&&s.booking){
+    $('moveFrom').onclick=()=>{
+      $('modal').close();moving=s;render();
+      $('week').querySelector('[data-cell="'+s.day+','+s.hour+'"]')?.focus({preventScroll:true});
+    };
+    $('releaseFrom').onclick=()=>{$('modal').close();details(s)};
+  }
+}
+function showHold(s){
+  if(db.expire()){render();return}
+  if(!s||!isMine(s))return;
+  changeView(s.branch,s.day,s.hour);
+  $('book')?.focus({preventScroll:true});
+  $('book')?.scrollIntoView({block:'nearest'});
+}
+function moveTo(s,target){
+  moving=null;
+  if(s.key===target.key){render();return}
+  const full=s.booking.name;
+  if(!db.move(s,target)){
+    log('Move blocked','改期失敗',()=>full+' / '+describe(target),true);
+    render();
+    dialog(tr('Time unavailable','未能更改時段'),'<p>'+tr('That time is booked or held. The original booking is unchanged.','該時段已被預約或暫留，原來的預約維持不變。')+'</p>');
+    return;
+  }
+  log('Moved','已改期',()=>full+' / '+describe(s)+' → '+describe(target));
+  if(s.booking.owner===owner){existing()}
+  else {notes=null;render()}
+  $('week').querySelector('[data-cell="'+target.day+','+target.hour+'"]')?.focus({preventScroll:true});
+}
+function restoreDrag(){
+  dragging=null;
+  $('week').classList.remove('dragging');
+  $('week').querySelectorAll('.destination,.origin').forEach(el=>el.classList.remove('destination','origin'));
+}
+const targetCell=e=>e.target.closest('[data-cell]');
+const fromButton=button=>db.read(branch,...button.dataset.cell.split(',').map(Number));
+$('week').addEventListener('dragstart',e=>{
+  const button=targetCell(e);
+  if(!button||!fromButton(button).booking){e.preventDefault();return}
+  dragging=fromButton(button);
+  e.dataTransfer.effectAllowed='move';
+  e.dataTransfer.setData('text/plain','Sunroom');
+  button.classList.add('origin');
+  $('week').classList.add('dragging');
+});
+$('week').addEventListener('dragover',e=>{
+  const button=targetCell(e);
+  if(!dragging||!button)return;
+  e.preventDefault();e.dataTransfer.dropEffect='move';
+  const old=$('week').querySelector('.destination');
+  if(old!==button){old?.classList.remove('destination');button.classList.add('destination')}
+});
+$('week').addEventListener('dragleave',e=>{
+  if(!e.relatedTarget||!e.currentTarget.contains(e.relatedTarget))$('week').querySelector('.destination')?.classList.remove('destination');
+});
+$('week').addEventListener('drop',e=>{
+  const button=targetCell(e);
+  if(!dragging||!button)return;
+  e.preventDefault();
+  const from=dragging;
+  restoreDrag();
+  moveTo(from,fromButton(button));
+});
+document.addEventListener('dragend',restoreDrag);
+document.addEventListener('keydown',e=>{
+  if(moving&&e.key==='Escape'&&!$('modal').open){
+    const active=targetCell(e)?.dataset.cell;
+    moving=null;
+    render();
+    if(active)$('week').querySelector('[data-cell="'+active+'"]')?.focus({preventScroll:true});
+  }
+});
+document.addEventListener('visibilitychange',tick);
+$('week').addEventListener('keydown',e=>{
+  const delta=({ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]})[e.key];
+  const active=targetCell(e);
+  if(!active||!delta||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  e.preventDefault();
+  const slot=fromButton(active), dayStep=slot.day+delta[0], hourStep=slot.hour+delta[1];
+  const button=$('week').querySelector('[data-cell="'+dayStep+','+hourStep+'"]');
+  if(button){
+    button.focus({preventScroll:true});
+    button.scrollIntoView({inline:'center',block:'nearest'});
+  }
+});
+
+function language(){
+  document.documentElement.lang=tr('en','zh-Hant');
+  document.title=tr('Sunroom · Booking Engine · NC-s','Sunroom · 預約系統 · NC-s');
+  const labels={
+    brandTitle:tr('Booking Engine','預約系統'),projectLabel:tr('Projects','作品'),sim:tr('Local simulation','本機模擬'),
+    guestLabel:tr('Guest booking','顧客預約'),staffLabel:tr('Staff calendar','員工日曆'),timezone:tr('Hong Kong time','香港時間'),
+    studioLabel:tr('Private studio rental','私人攝影室租用'),duration:tr('60 minutes','60 分鐘'),lang:tr('繁中','EN'),
+    helpLabel:tr('How it works','使用說明'),resetLabel:tr('Reset','重設'),logLabel:tr('Activity log','操作紀錄'),
+    showConflict:tr('Conflict test','搶位測試'),showAudit:tr('Audit log','審計紀錄'),
+    showSchema:tr('Data model','資料模型'),injectText:tr('Fail first write','首筆回滾')
+  };
+  for(const [id,value] of Object.entries(labels))$(id).textContent=value;
+  $('fiction').textContent=tr('Fictional bookings · Hong Kong time','模擬預約 · 香港時間');
+  $('film').textContent=tr('Watch walkthrough ↗','觀看示範影片 ↗');
+  $('film').href='https://nc-s.github.io/booking-engine/film.html?lang='+document.documentElement.lang;
+  const back=document.querySelector('.projects');
+  back.href='https://nc-s.github.io/?lang='+document.documentElement.lang+'#projects';
+  back.title=tr('Back to NC-s projects','返回 NC-s 作品集');
+  back.setAttribute('aria-label',back.title);
+  $('lang').lang=tr('zh-Hant','en');
+  aria('lang',tr('切換至繁體中文','Switch to English'));
+  aria('location',tr('Guest branch','顧客分店'));
+  aria('office',tr('Staff branch','員工分店'));
+  aria('clients',tr('Switch guest','切換顧客'));
+  aria('help',labels.helpLabel);
+  aria('reset',labels.resetLabel);
+  aria('order',tr('Whose request arrives first?','誰的預約會先處理？'));
+  aria('modePicker',tr('Booking tools','預約工具'));
+  aria('guests',tr('Number of guests','顧客人數'));
+  for(const item of $('guests').options)item.textContent=item.value+tr(' guests',' 位顧客');
+  $('inject').title=tr('Roll back the first request just before it commits.', '模擬首筆請求在提交前失敗並回滾。');
+  refreshOrder();
+  document.querySelector('#hero img').alt=tr('An orange sofa and studio lights in front of the Hong Kong skyline','攝影室裡的橙色梳化、燈具和窗外的香港天際線');
+  for(const id of ['location','office']){
+    $(id).innerHTML=branches.map((b,i)=>'<option value="'+i+'">'+branchName(i)+'</option>').join('');
+    $(id).onchange=()=>changeView(+$(id).value,day);
+  }
+}
+$('lang').onclick=()=>{
+  zh=!zh;
+  window.NCSLang?.set(zh);
+  language();
+  render();
+  $('announce').textContent=tr('English selected.','已切換至繁體中文。');
+};
+function log(en,tc,text,warn=false){
+  events.unshift({en,tc,text,warn});
+  $('announce').textContent=tr(en,tc)+' · '+text();
+}
+function drawLog(){
+  $('log').innerHTML=events.slice(0,expanded?events.length:3).map((e,i)=>
+    '<li class="'+(e.warn?'warn':'')+'"><span>#'+String(events.length-i).padStart(2,'0')+'</span><b>'+tr(e.en,e.tc)+'</b><div>'+e.text()+'</div></li>').join('');
+  $('more').hidden=events.length<=3;
+  $('more').textContent=expanded?tr('Show latest','顯示最近紀錄'):tr('Show all','顯示全部')+' ('+events.length+')';
+}
+$('more').onclick=()=>{expanded=!expanded;drawLog()};
+function reset(){
+  moving=null;dragging=null;db.reset();owner='guest';branch=0;day=9;draft=db.read(branch,day,14);editing=false;notes=null;race=null;events=[];expanded=false;
+  $('guests').value='2';
+  $('inject').checked=false;
+  refreshOrder();
+  $('order').value='robin';
+  replays=0;
+  log('Ready','準備就緒',()=>tr('Three fictional studios share one calendar. No real reservations or payments.','三間虛構攝影室共用同一套日曆。所有預約及付款均為模擬。'));
+  render();
+}
+function dialog(title,body,label,fn){
+  $('modalTitle').textContent=title;
+  $('modalContent').innerHTML=body;
+  $('back').textContent=fn?tr('Go back','返回'):tr('Close','關閉');
+  $('proceed').hidden=!fn;
+  $('proceed').textContent=label || '';
+  $('proceed').onclick=()=>{$('modal').close();if(fn)fn()};
+  $('modal').showModal();
+}
+$('back').onclick=()=>$('modal').close();
+$('help').onclick=()=>dialog(tr('How it works','使用說明'),tr(
+  '<p>This local simulation uses fictional guests, studios and reservations for 7–27 December 2026, Hong Kong time (UTC+8). All changes stay in this tab.</p>'+
+  '<p><b>Switch guests.</b> Alex and Robin can each hold one booking. Select a studio, date and time to book or reschedule. Their bookings also appear in the staff calendar.</p>'+
+  '<p><b>Test a conflict.</b> Choose an open time and who goes first. Up to eight guests read the same slot version. The first valid write wins. Select Fail first write to restore the previous state just before commit, then let the next guest try. Resend the winning request to reuse its receipt. Open Audit log for a history of the requests.</p>'+
+  '<p><b>Hold or wait.</b> Hold an open time for 60 seconds or select a booked time to join its waitlist. Each guest can have one pending request. When the slot opens, the first in line gets 60 seconds to book it before it passes to the next person. Check the guest tabs for offers.</p>'+
+  '<p><b>Manage the calendar.</b> Drag a reservation to an open time, or select it and choose Move booking, then pick a time. Use arrow keys to navigate, Enter to select or Esc to stop moving. On phones, swipe the calendar sideways. Reset or reload to start over.</p>',
+  '<p>這是本機模擬，顧客、攝影室及預約均為虛構。示範日期為 2026 年 12 月 7 至 27 日，使用香港時間（UTC+8）。所有變更只限本分頁。</p>'+
+  '<p><b>切換顧客。</b>Alex 和 Robin 各可持有一個預約。選擇分店、日期和時段，即可預約或改期，員工日曆會同步更新。</p>'+
+  '<p><b>模擬搶位。</b>選擇空檔和處理次序。最多八人同時讀取一個空檔，只有首筆成功寫入的預約會生效。勾選「首筆回滾」，模擬首筆預約在提交前失敗，自動還原資料，再交給下一位顧客。重送成功的請求可沿用原有收據。在「審計紀錄」可查看處理過程。</p>'+
+  '<p><b>暫留及候補。</b>顧客可暫留空檔 60 秒，或點選已被預約的時段加入候補。每位顧客只可有一個暫留或候補時段。時段一旦釋出，首位候補顧客可於 60 秒內確認，逾時再輪到下一位。切換顧客可查看候補結果。</p>'+
+  '<p><b>管理日曆。</b>拖動預約至空檔，或點選預約並按「更改時段」，再選空檔。用方向鍵移動、Enter 選取、Esc 中止操作。手機版日曆可左右滑動。按「重設」或重新載入即可復原。</p>'));
+$('reset').onclick=()=>dialog(tr('Reset the simulation?','重設模擬？'),tr('<p>Restore the sample bookings and clear guest changes, request receipts and both logs.</p>', '<p>還原範例預約，清除所有顧客的變更、請求收據及兩份紀錄。</p>'), tr('Reset','重設'),reset);
+function changeView(b,d,h=null){
+  if(d<0||d>=days)return;
+  moving=null;branch=b;day=d;editing=!!current();
+  draft=h===null?null:db.read(b,d,h);
+  notes=null;
+  render();
+}
+function existing(){
+  const s=current();
+  if(s){branch=s.branch;day=s.day}
+  editing=false;draft=null;notes=null;
+  render();
+}
+function changeOwner(next){
+  if(next===owner||!people[next])return;
+  moving=null;owner=next;
+  $('order').value=owner==='guest'?'robin':'guest';
+  const task=db.pending(owner);
+  if(isMine(task)){showHold(task);return}
+  if(current()){existing();return}
+  if(draft&&!available(draft))draft=null;
+  notes=null;editing=false;
+  render();
+}
+function cancel(s){
+  if(!db.cancel(s).ok){log('Changed','已變更',()=>tr('The reservation has already changed.','預約已變更。'),true);render();return}
+  log('Cancelled','已取消',()=>s.booking.name+' / '+describe(s));
+  if(s.booking.owner===owner){
+    editing=false;branch=s.branch;day=s.day;draft=db.read(branch,day,s.hour);
+    if(!available(draft))draft=null;
+    notes={canceled:true,offered:!draft};
+  }else notes=null;
+  render();
+  if(isMine(db.pending(owner))) {
+    const next=$('reviewHold') || $('book');
+    next?.focus({preventScroll:true});
+    $('pending').scrollIntoView({block:'nearest'});
+  }
+}
+function details(s){
+  const r=s.booking, own=owner===r.owner;
+  dialog(own?tr('Cancel your booking?','取消你的預約？'):tr('Cancel booking for '+r.name+'?', '取消 '+r.name+' 的預約？'),
+    '<p>'+branches[s.branch].studio+' · '+branchName(s.branch)+'</p><p>'+dayLabel(s.day)+' '+time(s.hour)+' – '+time(s.hour+1)+' HKT</p>'+
+    '<p>'+tr('If someone is waiting, they will have 60 seconds to take this time.','如有顧客輪候，首位候補顧客將有 60 秒確認時段。')+'</p>',own?tr('Cancel booking','取消預約'):tr('Release slot','釋出時段'),()=>cancel(s));
+}
+function record(a){
+  const {owner:id,draft:slot,old,result}=a;
+  if(result.ok){
+    const text=()=>people[id]+' / '+(old?describe(old)+' → ':'')+describe(slot);
+    if(old)log('Rescheduled','已改期',text);
+    else log('Confirmed','已確認',text);
+  }else if(result.reason==='rollback'){
+    log('Rollback','已回滾',()=>people[id]+' / '+describe(slot)+' · '+tr('No change committed.','未提交變更。'),true);
+  }else log('Conflict','時段衝突',()=>people[id]+' / '+describe(slot)+' · '+tr('Already taken. No duplicate booking created.','時段已被預約，沒有重複訂位。'),true);
+}
+function submit(test, showResult = true){
+  if(db.expire()){render();return}
+  if(!draft||test&&draft.hold)return;
+  moving=null;
+  const old=current(), item=draft;
+  let result;
+  if(test){
+    const attempts=db.compete(item,$('order').value,Number($('guests').value),$('inject').checked);
+    if(attempts){
+      race=attempts;
+      replays=0;
+      attempts.forEach(record);
+      result=attempts.find(a=>a.owner===owner).result;
+    }
+  }else{
+    result=db.reserve(item,owner,old);
+    record({owner,draft:item,result,old});
+  }
+  if(result?.ok)existing();
+  else{
+    draft=null;
+    notes={hour:item.hour,kept:!!old};
+    render();
+  }
+  if(test && race && showResult){
+    $('outcome').focus({preventScroll:true});
+    if(document.querySelector('.console').getBoundingClientRect().top<0)document.querySelector('.console').scrollIntoView({block:'start'});
+  }
+}
+// Keep the race reproducible. When guests rerun it without a new selection,
+// use the first open time following the previous experiment.
+function nextOpening(s) {
+  const slotsPerDay = closing - opening
+  for (let n = 1; n <= days * slotsPerDay; n++) {
+    const i = (s.day * slotsPerDay + s.hour - opening + n) % (days * slotsPerDay)
+    const slot = db.read(s.branch, Math.floor(i / slotsPerDay), i % slotsPerDay + opening)
+    if (!slot.booking && !slot.hold) return slot
+  }
+  return null
+}
+function target() {
+  if (draft) return draft.hold ? null : draft
+  if (!race) return null
+  const prev = race[0].draft
+  return nextOpening({branch,day,hour:prev.hour})
+}
+function runTest(showResult = true) {
+  const slot = target()
+  if (!slot) return
+  if (!draft) {
+    day = slot.day
+    branch = slot.branch
+    draft = slot
+    notes = null
+  }
+  submit(true, showResult)
+}
+function refreshOrder() {
+  const selected = $('order').value
+  const ids = Object.keys(people).slice(0, Number($('guests').value))
+  $('order').replaceChildren(...ids.map(id => new Option(first(id) + tr(' first',' 優先'), id)))
+  $('order').value = ids.includes(selected) ? selected : 'robin'
+}
+$('guests').onchange = refreshOrder
+$('race').onclick = () => runTest()
+
+// Replay the exact request, including its stale version, rather than looking up
+// availability again. A replay must never produce a new calendar entry.
+function repeatWinner(winner) {
+  const {requestId} = winner.result
+  const reply = db.reserve(winner.draft, winner.owner, winner.old, {requestId})
+  if (!reply.replayed) return
+  replays++
+  log('Replayed','已重送', () => requestId + ' / ' + people[winner.owner] + ' · ' +
+    tr('Same receipt, no new write.', '沿用原有收據，沒有再次寫入。'))
+  historyView()
+  drawLog()
+  $('replay').focus({preventScroll:true})
+}
+function historyView() {
+  const box = $('outcome')
+  box.hidden = !race
+  if (!race) {
+    box.replaceChildren()
+    return
+  }
+  const winner = race.find(a => a.result.ok)
+  const other = race.find(a => !a.result.ok && ['guest','robin'].includes(a.owner))
+  const slot = slotOf(winner.draft.key)
+  const same = winner.result.slot.version === slot.version
+  const v = winner.draft.version
+  const won = first(winner.owner), lost = first(other.owner)
+  const rollback = race[0].result.reason === 'rollback'
+  const failed = race.length - 1 - Number(rollback)
+  const summary = tr('1 confirmed', '1 筆確認') +
+    (failed ? ' · ' + failed + tr(' blocked', ' 筆衝突') : '') +
+    (rollback ? tr(' · 1 rollback',' · 1 筆回滾') : '')
+  const countLabel = race.length === 2 ? 'Both' : 'All ' + race.length
+  const common = tr(countLabel + ' guests read the same free slot at v' + v + '.',
+    race.length + ' 位顧客均讀取了版本 v' + v + ' 的同一空檔。')
+  const detail = rollback ?
+    tr(first(race[0].owner) + '’s write failed before commit. The slot and any prior booking were restored. ',
+      first(race[0].owner) + ' 在提交前寫入失敗，時段及原有預約已復原。') : ''
+  const explanation = detail +
+    (winner.old ? tr(won + ' moved from ' + describe(winner.old) + '. ', won + ' 從 ' + describe(winner.old) + ' 改期。')
+                : tr(won + ' booked the slot. ', won + ' 成功預約。')) +
+    (failed ? tr('Requests with the old version could no longer claim it.', '舊版本的申請無法再預約此時段。') : '') +
+    (other.old ? tr(' ' + lost + ' kept the original booking at ', '已保留 ' + lost + ' 的原預約時段 ') + describe(other.old) : '')
+  const rows = race.map(a => {
+    const ok = a.result.ok, undone = a.result.reason === 'rollback'
+    const badge = ok ? tr(' confirmed',' 預約成功') : undone ? tr(' rolled back',' 已回滾') : tr(' blocked',' 預約失敗')
+    const status = ok ? 'accept' : undone ? 'undo' : 'reject'
+    const rev = 'v' + v + (ok ? ' → v' : undone ? ' ↩ v' : ' ≠ v') + a.after
+    return '<li class="' + status + '"><code>' + a.result.requestId + '</code><b>' +
+      first(a.owner) + badge + '</b><code>' + rev + '</code></li>'
+  })
+  const buttons = ['<button id="replay">' + tr('Resend ', '重送 ') + winner.result.requestId + '</button>']
+  if (same && !db.pending(other.owner)) buttons.push('<button id="queueLost">' + tr('Join waitlist · ', '加入候補 · ') + lost + '</button>')
+  if (same) buttons.push('<button id="retry">' + tr('Find another time · ', '另選空檔 · ') + lost + '</button>')
+  const receipt = replays ?
+    tr('Replayed ' + replays + '×. Same receipt, no new write. Current slot version is v' + slot.version + '.',
+       '已重送 ' + replays + ' 次。收據相同，沒有再次寫入。時段現為 v' + slot.version + '。') :
+    tr('Resend the winning request to test idempotency.', '重送成功的請求，測試冪等性。')
+  box.innerHTML =
+    '<div class="report"><div class="reading"><span>' + describe(winner.draft) + '</span><h3>' + summary +
+    '</h3><p>' + common + ' ' + explanation + '</p></div><ol class="ledger">' + rows.join('') + '</ol></div>' +
+    '<div class="raceTools"><p id="receipt">' + receipt + '</p>' + buttons.join('') + '</div>'
+  $('replay').onclick = () => repeatWinner(winner)
+  if ($('queueLost')) $('queueLost').onclick = () => {
+    join(slot, other.owner)
+    if (owner !== other.owner) changeOwner(other.owner)
+    $('withdraw')?.focus({preventScroll:true})
+    $('pending').scrollIntoView({block:'nearest'})
+  }
+  if ($('retry')) $('retry').onclick = () => {
+    const free = nextOpening(winner.draft)
+    if (free) {
+      changeOwner(other.owner)
+      changeView(free.branch,free.day,free.hour)
+      $('book').focus()
+      return
+    }
+    dialog(tr('No openings','沒有空檔'),'<p>'+tr('Please try another studio.','請選擇其他分店。')+'</p>')
+  }
+}
+
+function scenarioView() {
+  const next = target()
+  $('race').disabled = !next
+  $('slotLabel').textContent = next ?
+    (draft ? '' : tr('Next · ', '下次 · ')) + describe(next) + ' HKT' :
+    tr('Choose a free time', '請選擇空檔')
+  $('hint').textContent = draft?.hold ?
+    tr('Release your hold to test competing requests.', '請先放棄暫留，再模擬預約衝突。') :
+    next ? tr('Guests compete for one slot. Choose who writes first.', '多位顧客同時搶位，選擇先處理哪一筆申請。') :
+    tr('Select an open time in the calendar below.', '請在下方日曆選取可預約的時段。')
+  $('race').textContent = !draft && next ? tr('Run again','再試一次') : tr('Run test','測試搶位')
+}
+
+const auditLabels = {
+  confirmed:['Confirmed','已預約'], moved:['Moved','已改期'], cancelled:['Cancelled','已取消'],
+  blocked:['Conflict','預約衝突'], rollback:['Rollback','已回滾'], replayed:['Replay','沿用收據'],
+  mismatch:['Key rejected','冪等鍵不符'], offered:['Offered','輪候成功'], held:['Hold','已暫留'],
+  expired:['Expired','已過期'], joined:['Waitlisted','加入候補'], released:['Released','釋出時段'], left:['Left queue','退出候補']
+}
+const timestamp = new Intl.DateTimeFormat('en-GB', {
+  timeZone:'Asia/Hong_Kong', hour12:false, hour:'2-digit', minute:'2-digit', second:'2-digit'
+})
+function auditView() {
+  const entries = db.audit().reverse()
+  const intro = tr('Newest first. Versions show what each request read and the slot state after processing. Reset clears the log.',
+    '最新紀錄在最上方。版本分別表示請求讀取的版本和處理後的時段版本。重設會清除紀錄。')
+  const rows = entries.map(a => {
+    const label = tr(...auditLabels[a.event])
+    const category = ['rollback','blocked','mismatch'].includes(a.event) ? 'warn' : 'ok'
+    return '<li><span class="stamp">#' + a.sequence + ' · ' + timestamp.format(a.at) + ' HKT</span>' +
+      '<b class="' + category + '">' + label + '</b><span>' + (a.owner === 'staff' ? tr('Staff','職員') : first(a.owner)) +
+      (a.requestId ? ' · ' + a.requestId : '') + '</span>' +
+      '<span class="moment">' + (a.source ? describe(a.source) + ' → ' : '') + describe(a.slot) + '</span>' +
+      '<code>v' + a.expected + ' → v' + a.actual + '</code></li>'
+  })
+  $('auditPanel').innerHTML = rows.length ?
+    '<p>' + intro + '</p><ol tabindex="0" aria-label="' + tr('Audit events','審計事件') + '">' + rows.join('') + '</ol>' :
+    '<p>' + tr('Run a conflict test or book a studio to see the first event.', '試一次搶位測試或預約攝影室，便可看到第一筆紀錄。') + '</p>'
+}
+function schemaView() {
+  const entity = (key, title, columns) =>
+    '<div class="entity"><strong>' + tr(key,title) + '</strong><code>' + columns + '</code></div>'
+  const line = name => '<div class="join"><span>' + name + '</span></div>'
+  const cells = [
+    entity('Booking','預約','slot_id · PK / FK<br>guest_id · unique'),
+    entity('Hold','暫留','slot_id · PK / FK<br>guest_id, expires_at'),
+    entity('Waitlist','候補名單','slot_id · FK<br>position, guest_id')
+  ]
+  $('schemaPanel').innerHTML =
+    '<p>' + tr('Conceptual entity relationships. The simulator uses in-memory maps in this tab.', '實體關聯示意圖。模擬器使用目前分頁的記憶體資料。') + '</p>' +
+    '<div class="erd"><div class="spine">' + entity('Studio','攝影室','studio_id · PK') +
+    line('1 → N') + entity('Slot','時段','slot_id · PK<br>studio_id · FK<br>day, hour, version') +
+    '</div><div class="leaves">' + cells.map((card,i) => '<div>' + line(i === 2 ? '1 → N' : '1 → 0..1') + card + '</div>').join('') +
+    '</div><div class="trail">' + entity('Request','請求','guest_id + key · PK<br>slot_id · FK<br>payload, receipt') +
+    line('1 → N') + entity('Audit event','審計事件','sequence · PK<br>slot_id · FK<br>request_key?, event') +
+    '</div></div><p>' + tr('Each studio has one slot per date and hour. A slot can have one booking or one hold. Queue positions are unique per slot. A request can appear in multiple audit events when replayed.',
+    '每間攝影室按日期和小時分配時段，每個時段最多有一筆預約或暫留。每個候補名次只屬一人。重送同一筆請求會產生多筆審計事件。') + '</p>'
+}
+let consoleMode = 'conflict'
+const modes = {
+  conflict:['showConflict','scenarioPanel','Test a booking conflict','模擬預約衝突'],
+  audit:['showAudit','auditPanel','Audit log','審計紀錄'],
+  schema:['showSchema','schemaPanel','Entity relationships','資料關聯圖']
+}
+function panel(mode) {
+  consoleMode = Object.hasOwn(modes,mode) ? mode : 'conflict'
+  $('scenarioTitle').textContent = tr(...modes[consoleMode].slice(2))
+  for (const [key,[button,body]] of Object.entries(modes)) {
+    $(button).setAttribute('aria-pressed', String(key === consoleMode))
+    $(body).hidden = key !== consoleMode
+  }
+  if (consoleMode === 'audit') auditView()
+  if (consoleMode === 'schema') schemaView()
+}
+for (const [mode, [button]] of Object.entries(modes)) {
+  $(button).onclick = () => {
+    panel(mode)
+    history.replaceState(history.state, '', '#' + mode)
+  }
+}
+function route() {
+  const page = location.hash.slice(1)
+  panel(page)
+  if (page === 'conflict' && !race && draft && !draft.hold) {
+    $('guests').value = '3'
+    refreshOrder()
+    runTest(false)
+  }
+}
+window.addEventListener('hashchange',route)
+function guestView(){
+  const held=current(),info=branches[branch];
+  $('studio').textContent=info.studio;
+  $('price').textContent='HK$'+info.price;
+  $('hero').dataset.branch=branch;
+  if(held&&!editing){
+    $('guest').innerHTML='<div class="success" role="status"><h3><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7 12 4 4 6-8"/></svg>'+tr('Booking confirmed','預約已確認')+'</h3><p>'+tr(dayLabel(day)+' 2026','2026 年 '+dayLabel(day))+'<br><b>'+time(held.hour)+' – '+time(held.hour+1)+' HKT</b></p><p>'+people[owner]+' / '+branchName(branch)+'</p></div>'+
+      '<button class="primary" id="move">'+tr('Change time or branch','更改時間或分店')+'</button><button class="quiet danger" id="cancel">'+tr('Cancel booking','取消預約')+'</button>';
+    return;
+  }
+  const start=day-day%7;
+  let dates='',times='',count=0;
+  for(let d=start;d<start+7;d++){
+    dates+='<button data-day="'+d+'" aria-pressed="'+(d===day)+'"><small>'+weekday(d)+'</small>'+num(d)+'</button>';
+  }
+  for(let h=opening;h<closing;h++){
+    const s=db.read(branch,day,h);
+    const open=available(s),mine=isMine(s),self=s.booking?.owner===owner;
+    const label=time(h)+(self?tr(' · Your booking',' · 你的預約'):mine?tr(' · On hold for you',' · 已為你暫留'):open?'':tr(' · Waitlist',' · 候補'));
+    if(open)count++;
+    times+='<button aria-label="'+label+'" title="'+label+'" class="'+(mine?'heldTime':open?'':'taken')+'" '+(self?'disabled':'')+' data-hour="'+h+'" aria-pressed="'+(draft?.hour===h)+'">'+time(h)+(mine?clockIcon:(!open&&!self?'<span>+</span>':''))+'</button>';
+  }
+  const note=!notes?'':notes.expired?'<div class="note warn">'+tr('Hold expired. Select an open time to try again.','暫留已到期，請重新選取空檔。')+'</div>':notes.offered?'<div class="note">'+tr('Cancelled. The next guest has 60 seconds to confirm.','預約已取消，下一位候補顧客有 60 秒確認。')+'</div>':notes.canceled?'<div class="note">'+tr('Booking cancelled. This time is available again.','預約已取消，時段重新開放。')+'</div>':
+    '<div class="note warn" role="alert"><b>'+time(notes.hour)+tr(' was just taken.',' 已被預約。')+'</b>'+tr(' Choose another time.','請選擇其他時段。')+(notes.kept?tr(' Your original booking is safe.','你原本的預約已保留。'):'')+'</div>';
+  const pending=db.pending(owner);
+  const action=draft?.hold&&!editing?tr('Confirm ','確認 '):editing?tr('Move booking to ','改期至 '):tr('Book ','預約 ');
+  $('guest').innerHTML=(editing&&held?'<div class="note">'+tr('Current booking','目前預約')+'<br><b>'+describe(held)+'</b></div>':'')+
+    '<div class="row">'+tr('December 2026','2026 年 12 月')+weekControls+'</div><div class="days">'+dates+'</div>'+
+    '<div><div class="row">'+tr('Select a time','選擇時段')+'<small>'+count+tr(' available',' 個空檔')+'</small></div><div class="slots">'+times+'</div><p class="queueHint">'+tr('Tap a time marked + to join the waitlist.','點選有 + 的時段加入候補。')+'</p></div>'+
+    note+'<div class="bookBtns">'+(!pending?'<button id="hold" '+(!draft?'disabled':'')+'>'+clockIcon+tr('Hold 60s','暫留 60 秒')+'</button>':'')+'<button class="primary" id="book" '+(!draft?'disabled':'')+'>'+
+    (draft?action+time(draft.hour):count?tr('Select a time','選擇時段'):tr('Choose another day','選擇其他日期'))+'</button></div>'+
+    (editing?'<button class="quiet" id="keep">'+tr('Keep current booking','保留目前預約')+'</button>':'');
+}
+function staffView(){
+  const start=day-day%7;
+  $('range').textContent=tr(num(start)+' – '+num(start+6)+' Dec 2026','2026 年 12 月 '+num(start)+'–'+num(start+6)+' 日');
+  $('moveTip').innerHTML=moving?'<b>'+moving.booking.name+' · '+tr('Choose an open time','選擇空檔')+'</b><button id="stopMove">'+tr('Cancel move','取消改期')+'</button>':
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 3-3 3 3M12 2v20M9 19l3 3 3-3M5 9l-3 3 3 3M2 12h20M19 9l3 3-3 3"/></svg>'+tr('Drag a booking to reschedule, or select it to move or cancel.','拖動預約即可改期，也可點選預約更改時段或取消。');
+  $('moveTip').className=moving?'picking':'';
+  let out='<thead><tr><th scope="col">HKT</th>';
+  for(let d=start;d<start+7;d++){
+    out+='<th scope="col" class="'+(d===day?'today':'')+'"><button data-day="'+d+'"><small>'+weekday(d)+'</small>'+num(d)+'</button></th>';
+  }
+  out+='</tr></thead><tbody>';
+  for(let h=opening;h<closing;h++){
+    out+='<tr><th scope="row">'+time(h)+'</th>';
+    for(let d=start;d<start+7;d++){
+      const item=db.read(branch,d,h),r=item.booking,preview=draft?.key===item.key;
+      const held=item.hold,q=item.waiting.length;
+      const label=describe(item)+' / '+(r?r.name+' '+kind(r.kind):held?tr('Held for ','暫留給 ')+first(held.owner):preview?tr('Selected','已選取')+' '+first(owner):tr('Available','可預約'))+(q?tr(' · Waiting ',' · 候補 ')+q:'');
+      out+='<td><button draggable="'+!!r+'" data-cell="'+d+','+h+'" aria-label="'+label+'" title="'+label+'" class="'+(moving?.key===item.key?'origin ':'')+(r?'c'+r.colour:held?'onHold':preview?'preview':'free')+'">'+
+        (r?'<span>'+r.name+'</span><small>'+kind(r.kind)+'</small>':held?'<span>'+first(held.owner)+'</span><small>'+countdown(item)+'</small>':preview?'<span>'+tr('Selected','已選取')+'</span><small>'+first(owner)+'</small>':'+')+(q?'<i class="qBadge">'+q+'</i>':'')+'</button></td>';
+    }
+    out+='</tr>';
+  }
+  $('week').innerHTML=out+'</tbody>';
+  const active=$('week').querySelector('.today');
+  if(active && $('tablewrap').clientWidth<$('week').offsetWidth){
+    const box=$('tablewrap').getBoundingClientRect(),cell=active.getBoundingClientRect();
+    $('tablewrap').scrollLeft+=cell.x+cell.width/2-box.x-box.width/2;
+  }
+  scenarioView();
+}
+function render(){
+  for(const id of ['location','office'])$(id).value=branch;
+  handleUpdates();pendingView();guestView();staffView();historyView();drawLog();updateClock();panel(consoleMode);
+  document.querySelectorAll('[data-week]').forEach(el=>{
+    const n=day+(+el.dataset.week*7);
+    el.disabled=n<0||n>=days;
+    el.title=+el.dataset.week<0?tr('Previous week','上一週'):tr('Next week','下一週');
+    el.setAttribute('aria-label',el.title);
+  });
+  document.querySelectorAll('[data-owner]').forEach(el=>{
+    const id=el.dataset.owner,s=db.current(id);
+    el.setAttribute('aria-pressed',String(owner===id));
+    const task=db.pending(id);
+    el.dataset.pending=task?(isMine(task,id)?'hold':'waiting'):'';
+    el.title=people[id]+' · '+(s?describe(s):tr('No booking','沒有預約'))+(task?' · '+(isMine(task,id)?tr('Held','暫留'):tr('Waitlisted','候補'))+' '+describe(task):'');
+    el.setAttribute('aria-label',el.title);
+  });
+}
+document.addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if(!button||button.disabled)return;
+  const {week,day:d,hour,cell,owner:next}=button.dataset;
+  const container=button.closest('.client,.staff');
+  let query='';
+  if(next){changeOwner(next);return}
+  if(week){changeView(branch,day+7*Number(week));query='[data-week="'+week+'"]'}
+  else if(d){changeView(branch,+d);query='[data-day="'+d+'"]'}
+  else if(hour){
+    const selected=db.read(branch,day,+hour);
+    if(!available(selected)){occupied(selected);return}
+    changeView(branch,day,+hour);query='[data-hour="'+hour+'"]'}
+  else if(cell){
+    const [n,h]=cell.split(',').map(Number);
+    const s=db.read(branch,n,h);
+    if(moving){moveTo(moving,s);return}
+    if(s.booking||s.hold)occupied(s,true);
+    else {changeView(branch,n,h);query='[data-cell="'+cell+'"]'}
+  }
+  else if(button.id==='hold'&&draft){db.request(draft,owner);notes=null;render();query='#book'}
+  else if(button.id==='reviewHold'){showHold(db.pending(owner))}
+  else if(button.id==='staffCancel'){
+    const pending=db.pending(owner);
+    if(pending?.booking)details(pending);
+  }
+  else if(button.id==='withdraw'){db.withdraw(owner);render();query='#hold'}
+  else if(button.id==='stopMove'){moving=null;render()}
+  else if(button.id==='book'){submit(false);query='#move'}
+  else if(button.id==='move'){changeView(branch,day);query='[data-day="'+day+'"]'}
+  else if(button.id==='keep'){existing();query='#move'}
+  else if(button.id==='cancel')details(current());
+  if(query)container?.querySelector(query)?.focus({preventScroll:true});
+});
+$('outcome').tabIndex=-1;
+language();
+reset();
+
+route();
+})();
+
+</script>
 </body>
 </html>

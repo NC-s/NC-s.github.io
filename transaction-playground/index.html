@@ -1,0 +1,2388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b1119">
+<title>Transaction Playground · NC-s</title>
+<style>:root {
+  --bg:#0b1017;--panel:#111923;--line:#273341;--soft:#192532;--text:#f0f5fa;
+  --muted:#a2b0c0;--a:#61defa;--b:#cab1ff;--ok:#9cedba;--warn:#ffcb7d;--bad:#ffa593;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  font:15px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;
+  background:var(--bg);color:var(--text);
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse 60% 340px at 30% -20%,#11343d80,transparent)}
+h1,h2,h3,p,ol,dl,dd{margin:0}
+button,input,summary{font:inherit}
+button,summary{cursor:pointer;color:inherit;touch-action:manipulation}
+button{background:none;border:1px solid transparent;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:7px;min-height:35px;font-size:.88rem;font-weight:550;transition:background .14s,color .14s,border-color .14s}
+button:hover:enabled{color:white;background:#233143}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid #8be8fe;outline-offset:3px}
+svg{height:17px;width:17px;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+small,.mono,code{font:12px/1.45 var(--mono);font-variant-numeric:tabular-nums}
+small{font-size:11px;letter-spacing:.075em;text-transform:uppercase;color:var(--muted)}
+.wrap{width:min(1160px,92%);margin:auto}
+.bar,.brand,.tools,.intro,.tools>div,.group,.caption,.deck,.action,.over,.result,.ledger,.view,.frame,.playbuttons,summary{display:flex;align-items:center}
+.bar,.intro,.tools,.caption,.deck,.over,.result,.ledger,.view,.frame,summary{justify-content:space-between}
+.dot{display:inline-block;width:7px;height:7px;background:var(--ok);border-radius:50%;margin-right:7px;vertical-align:1px}
+.intro{gap:10px;margin:27px 0 22px}
+h1{font-size:clamp(1.9rem,3.3vw,2.68rem);font-weight:670;line-height:1.16;letter-spacing:-.046em}
+:lang(zh-Hant) h1{letter-spacing:.01em}
+.intro p{margin-top:8px;color:#b5c1ce}
+.link{color:var(--a);padding:0 10px}
+.tools{gap:14px;margin-bottom:16px}
+.tools>div{gap:12px}
+.group{padding:3px;border:1px solid var(--line);background:#090e14;border-radius:10px;gap:2px}
+.group button{padding:0 13px;font-size:.85rem;color:var(--muted);gap:6px;white-space:nowrap}
+.group button[aria-pressed=true]{background:#243242;color:white;box-shadow:inset 0 0 0 1px #364b60,0 1px 4px #0004}
+.group button[data-mode=unsafe][aria-pressed=true]{color:var(--bad);background:#402627;box-shadow:inset 0 0 0 1px #764446}
+.group svg{width:15px;height:15px}
+.shell{border:1px solid #2f3e4e;border-radius:16px;background:#101822;overflow:hidden;box-shadow:0 14px 40px #0002}
+.caption{gap:12px;border-bottom:1px solid var(--line);padding:12px 22px;font-size:13px;color:#bbc9d7}
+.caption p{display:flex;gap:10px;align-items:center}
+.caption svg{color:var(--a)}
+.tag{color:var(--ok);border-radius:6px;background:#193028;font:12px/1.4 var(--mono);padding:4px 9px;white-space:nowrap}
+.tag[data-tone=bad]{background:#402627;color:var(--bad)}
+.tag[data-tone=warn]{background:#382c1d;color:var(--warn)}
+.deck{position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 90%,#112431bb,transparent 75%),radial-gradient(circle,#23303e 1px,transparent 1.15px) 0 0/16px 16px,#0c131c;padding:24px 3%;align-items:center}
+.tx,.vault{border-radius:13px;min-width:0;position:relative}
+.tx{width:30%;padding:15px 18px;background:linear-gradient(110deg,color-mix(in srgb,var(--t) 5%,#131d28),#131d28);border:1px solid color-mix(in srgb,var(--t) 25%,#25303b)}
+.tx[data-active=true]{border-color:var(--t);box-shadow:0 0 22px color-mix(in srgb,var(--t) 9%,transparent)}
+#A{--t:var(--a)}
+#B{--t:var(--b)}
+.over{gap:8px}
+.tx h2{display:flex;align-items:center;gap:10px;font-size:1rem;font-weight:620;letter-spacing:-.015em}
+.mark{width:28px;height:28px;background:color-mix(in srgb,var(--t) 11%,transparent);border:1px solid color-mix(in srgb,var(--t) 37%,#151c23);display:inline-grid;place-content:center;border-radius:7px;font:600 15px var(--mono);color:var(--t)}
+.retry{padding:0 7px;min-height:28px;font-size:12px;color:var(--t);border:1px solid var(--line);background:#0c131c77}
+.retry svg{width:13px;height:13px}
+.status{margin:13px 0 12px;font-weight:600;color:var(--t);font-size:1.26rem;letter-spacing:-.02em;line-height:1.4}
+[data-tone=warn]{color:var(--warn)}
+[data-tone=bad]{color:var(--bad)}
+[data-tone=good]{color:var(--ok)}
+dl{padding-top:10px;border-top:1px solid #ffffff17;display:grid;grid-template-columns:auto auto;gap:7px 4px;line-height:1.25;font-size:13px}
+dt{color:var(--muted)}
+dd{justify-self:end;font-family:var(--mono);font-size:12px}
+.vault{width:25%;padding:16px 18px;background:linear-gradient(170deg,#202f3f,#162231);border:1px solid #4a5c71;box-shadow:0 4px 25px #0003}
+.vault h2{display:flex;align-items:center;gap:9px;font-size:.96rem}
+.vault h2 svg{color:#d8e8fc}
+.vault .mono{color:#bfcbd9}
+.ticket{position:relative;margin:14px 0 13px;display:flex;align-items:center;color:#092436;background:linear-gradient(115deg,#b5f4ff,#67dbfa);border-radius:7px;padding:6px 15px 6px 13px;gap:10px;overflow:hidden}
+.ticket:after,.ticket:before{position:absolute;content:'';width:13px;height:13px;border-radius:100%;background:#1c2a39;top:calc(50% - 6.5px);left:-7px}
+.ticket:after{left:auto;right:-7px}
+.ticket[data-empty=true]{color:#273748;background:linear-gradient(115deg,#d5deec,#a9b8c9)}
+#count{font-size:46px;line-height:1;font-weight:680;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.ticket .desc{flex:1;font-size:13px;line-height:1.1;font-weight:600}
+.desc b{display:block;opacity:.78;font:10px/1.5 var(--mono);margin-top:4px;letter-spacing:.04em}
+.barcode{width:21%;height:40px;border-left:1px dashed #203b4388;padding-left:5%;background-clip:content-box;background-image:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 3px,currentColor 3px 4px,transparent 4px 6px,currentColor 6px 9px,transparent 9px 11px)}
+.ledger{font-size:13px;gap:6px;color:#d1dbe8;margin:4px 0}
+.ledger:last-child{margin-bottom:0}
+.ledger svg{width:15px;height:15px;color:#afc3d9}
+.ledger span{display:flex;align-items:center;gap:6px}
+.ledger b{font:600 13px var(--mono)}
+.wire{flex:1;height:2px;background:#354453;position:relative;color:var(--muted)}
+.wire b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#101a24;border:1px solid #384759}
+.wire svg{height:15px;width:15px}
+.wire[data-flow=lock]{background:currentColor}
+.wire[data-flow=lock] b{border-color:currentColor}
+.wire[data-flow=wait]{color:var(--warn);background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 9px)}
+#wa[data-flow=lock]{color:var(--a)}
+#wb[data-flow=lock]{color:var(--b)}
+.wire[data-flow=wait] b{border-color:currentColor}
+.trace{background:#131e2a;border-block:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+.trace>div{min-width:0;padding:17px 22px}
+.trace .prompt{display:flex;align-items:center;gap:10px}
+#actor{color:var(--a)}
+#actor[data-who=B]{color:var(--b)}
+#actor[data-who=S]{color:var(--muted)}
+.trace h3{font-size:1.02rem;font-weight:650}
+#message{margin-top:6px;font-size:13px;line-height:1.45;color:#b5c4d4;min-height:2.9em}
+.trace .statement{min-height:102px;background:#0d151f;border-left:1px solid var(--line);display:flex;align-items:center;gap:12px;padding-block:13px}
+.statement small{align-self:start;letter-spacing:0;opacity:.8;font-size:11px}
+code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.48;color:#cad8e6}
+code b{color:#72ddfa;font-weight:500}
+code i{color:var(--b);font-style:normal}
+.transport{padding:14px 22px;background:#111a24}
+.frame{gap:18px}
+.playbuttons{gap:4px}
+.playbuttons button{min-width:35px;color:#c0d0df}
+.playbuttons .primary{font-weight:650;color:#071d21;background:var(--a);min-width:104px;padding-inline:13px;margin-right:7px}
+.playbuttons .primary:hover{background:#a5eeff;color:#0a2120}
+.primary svg{fill:currentColor}
+#next{background:#1f3042;color:white;padding:0 11px;border:1px solid #32465b}
+#next:hover{background:#2e4258}
+.meter{display:flex;gap:11px;align-items:center;flex:1}
+#progress{white-space:nowrap;min-width:65px;text-align:right;color:#bfd0df}
+input[type=range]{cursor:pointer;appearance:none;flex:1;min-width:0;background:linear-gradient(to right,var(--a) var(--pct),#324355 var(--pct)) center/100% 4px no-repeat;height:27px;margin:0;border:0}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:12px;height:12px;background:#edf7fc;border-radius:50%;box-shadow:0 0 0 3px #8296a333}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;background:#edf7fc;border:0;border-radius:50%}
+#speed{font:12px var(--mono);padding-inline:10px;background:#1a2633;color:#d7e2f0;border:1px solid #2c3b4b}
+.lower{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px;margin-top:16px}
+.sheet{border:1px solid var(--line);border-radius:13px;background:#101823;padding:18px 21px}
+.sheet h2{font-size:1rem;font-weight:600;letter-spacing:-.01em}
+.sheet h2 svg{margin-right:8px;color:var(--muted)}
+.view small{text-transform:none;letter-spacing:0;font-size:12px}
+.timeline{list-style:none;max-height:215px;overflow:auto;padding:0 6px 0 0;margin:11px -6px 0 0;scrollbar-width:thin;scrollbar-color:#354453 transparent}
+.event{width:100%;display:grid;grid-template-columns:22px 20px 1fr auto;gap:10px;align-items:center;text-align:left;padding:6px 9px;color:#c2cfdd;font-size:13px;font-weight:450}
+.event span:first-child{color:var(--muted);font:11px var(--mono)}
+.event .mono{font-size:11px;color:#9aadc0}
+.event .badge{font:600 11px var(--mono);border-radius:5px;text-align:center;background:#293342;color:#b9c9dc;line-height:20px}
+[data-who=A] .badge{color:var(--a);background:#13394d}
+[data-who=B] .badge{color:var(--b);background:#342b47}
+.event[aria-current=step]{background:#203242;color:#fff;border-color:#354d61}
+.event.future{color:#8496a9}
+.event:hover{color:white}
+.result{border-bottom:1px solid #26313e;padding:11px 0;gap:8px}
+.result:last-of-type{border-bottom:none}
+.result button{min-height:28px;font-size:13px;justify-content:start;color:#cfdeef;text-align:left;padding-inline:4px}
+.result button svg{width:12px;height:12px;opacity:.72}
+.result.chosen button{color:var(--a)}
+.result .mono{text-align:right;font-size:12px}
+#rule{font-size:12.5px;color:#b3c2d3;line-height:1.55;padding:9px 4px 0}
+details{margin:18px 0 30px;font-size:13px;color:var(--muted);padding:0 4px}
+summary{justify-content:flex-start;gap:7px;font-weight:550;width:fit-content}
+summary::-webkit-details-marker{display:none}
+summary svg{transition:transform .2s}
+details[open] summary svg{transform:rotate(90deg)}
+details p{margin:9px 0;max-width:96ch;line-height:1.6}
+:lang(zh-Hant) small{font-size:12px}
+@media (max-width:1010px) {
+ .tools>div{flex:1;display:grid;gap:5px}.group button{padding-inline:7px;flex:1}
+ .tx{width:30%;padding:13px}.vault{padding:14px;width:28%}
+ .deck{padding:20px 2%}.ticket{padding:6px 11px}
+ .tx h2{font-size:14px}.mark{width:23px;height:23px}
+ .barcode{display:none}
+}
+@media (max-width:800px) {
+ .wrap{width:94%}.tools{display:grid;grid-template-columns:1fr;gap:10px}.tools>div{display:flex;gap:14px}.tools small{width:85px}.group{flex:1}
+ .intro{margin:23px 0 16px}.intro p{font-size:14px}.intro .link{display:none}
+ .deck{display:grid;grid-template-columns:1fr 1fr;gap:15px 11px;padding:14px}
+ .tx{width:100%;grid-row:2}.vault{width:100%;grid-row:1;grid-column:1/3;display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:3px 14px;padding:11px 16px}
+ .vault .over{grid-row:1;grid-column:2}.vault .ledger{margin:0}.ticket{grid-row:1/4;grid-column:1;margin:0}.barcode{display:block}
+ .wire{display:none}
+ .trace{grid-template-columns:1fr}.trace>div{padding:13px 15px}#message{min-height:0}
+ .trace .statement{border-top:1px solid var(--line);border-left:0;min-height:63px;padding:10px 15px}
+ .caption{padding:11px 16px}.transport{padding:12px 14px}
+ .frame{flex-wrap:wrap;gap:5px}.meter{order:-1;min-width:100%}
+ .lower{grid-template-columns:1fr;gap:13px}.sheet{padding:15px}
+}
+@media (max-width:520px) {
+ .wrap{width:94%}.bar{min-height:50px}.brand small{display:none}.bar .action{gap:10px}.bar small{font-size:10px}
+ .intro{margin:19px 0 15px}.intro p{font-size:13px;margin-top:6px}
+ .tools>div{display:block}.tools small{display:none}.group button{font-size:12px;padding:0 4px;min-height:33px;gap:3px}.group svg{display:none}.tools{gap:6px;margin-bottom:10px}
+ .caption p{font-size:12px}.caption p svg{display:none}.caption{padding:10px 12px;gap:8px}.tag{font-size:11px;padding:4px 6px}
+ .deck{padding:10px;gap:10px 7px}.tx{padding:11px 9px}.vault{padding:9px 10px;gap:3px 10px}.vault h2{gap:5px;font-size:13px}.vault h2 svg{width:14px}
+ .tx h2{gap:5px;font-size:13px}.tx .mark{width:21px;height:21px;font-size:13px}.status{font-size:15px;margin:8px 0}
+ .over{gap:3px}.retry{padding-inline:3px;font-size:11px;gap:3px}.retry svg{display:none}
+ dt,dd,.ledger,.ledger b{font-size:11px}dl{gap:5px 0;padding-top:7px}
+ #count{font-size:38px}.ticket{gap:7px}.ticket .desc{font-size:12px}.barcode{display:none}
+ .trace .prompt{gap:7px}.trace h3{font-size:14px}#message{font-size:12px;margin-top:4px}
+ .trace>div{padding:11px 12px}.trace .statement{gap:6px;padding:10px 12px}.statement small{display:none}code{font-size:11.5px}
+ .transport{padding:7px 10px 11px}.playbuttons{gap:2px}.playbuttons .primary{min-width:77px;padding-inline:6px;margin-right:4px}.playbuttons button{min-width:30px;font-size:12px}#next{padding-inline:7px}
+ #speed{padding-inline:6px;font-size:11px}.event{gap:5px;font-size:12px;padding-inline:4px}.event .mono{font-size:10px}
+}
+@media(max-width:365px){.tx h2 .name{display:none}.playbuttons .primary{min-width:67px}.vault{grid-template-columns:.85fr 1fr}#next{padding-inline:4px}.event .mono{display:none}.event{grid-template-columns:20px 20px 1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Scenario picker, model invariant and stable transport */
+select{appearance:auto;font-weight:600;line-height:1.3;font-family:inherit;font-size:14px;background:#142130;color:var(--text);border:1px solid #384b60;border-radius:9px;padding:0 15px;min-height:43px;min-width:212px;cursor:pointer}
+select:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.tools label{display:flex}
+#share{font-size:12px}
+#copied:not(:empty){position:fixed;z-index:6;top:55px;right:4%;padding:8px 13px;font-size:13px;color:var(--a);background:#152938;border:1px solid #264957;border-radius:8px;box-shadow:0 5px 15px #0005}
+#fallback{font:12px var(--mono);background:#0b1119;color:var(--a);border:1px solid var(--line);border-radius:7px;width:100%;padding:10px;margin-bottom:10px}
+.inspectbar,.inspectbar>div{display:flex;align-items:center;gap:9px}
+.inspectbar{margin-top:10px;min-height:38px;justify-content:space-between;background:#101b26;border:1px solid var(--line);border-radius:10px;padding:5px 13px 5px 21px;color:#d0dce8;font:13px/1.5 var(--mono)}
+#decision{font:550 13px/1.3 Inter,system-ui,sans-serif}
+#decision[aria-pressed=true]{background:#133242;border-color:#276781}
+.pulse{width:6px;height:6px;background:var(--a);border-radius:50%;flex:none}
+.inspectbar>div:has([data-tone=bad]) .pulse{background:var(--bad)}
+.caption{min-height:55px}
+.trace>div{min-height:116px}
+.status{min-height:1.4em}
+.tx{min-height:194px}
+.event[aria-current=step]{box-shadow:inset 2px 0 var(--a)}
+.event:focus-visible{outline-offset:-2px}
+#actor{white-space:nowrap}
+@media(max-width:1010px) {
+ .tools>.picker{flex:0 1 270px}
+ .tools>.methods{flex:1 1 auto}
+ #guard button{padding-inline:10px}
+}
+@media(max-width:800px){
+ .wrap{width:min(94%,690px)}
+ .picker select{min-width:0;flex:1}
+ .tools .methods{min-width:0}
+ #guard button{padding-inline:6px}
+ .tx{min-height:0}
+ .trace>div{min-height:92px}
+ .trace .statement{min-height:83px}
+ html{scroll-padding-bottom:calc(116px + env(safe-area-inset-bottom))}
+ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+ .transport{position:fixed;bottom:0;left:0;right:0;z-index:4;box-shadow:0 -5px 30px #040c1599;border-top:1px solid #364858;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+ .frame{max-width:690px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px}
+ .frame .meter{grid-area:1/1/2/2;min-width:0;gap:7px}
+ .frame .playbuttons{grid-area:2/1/3/3;justify-content:space-between}
+ #decision{grid-area:1/2/2/4;justify-self:end}
+ #speed{grid-area:2/3/3/4}
+ .playbuttons{gap:9px}
+ .playbuttons button{min-height:40px;min-width:38px}
+ .transport .primary{min-width:100px}
+ #speed{min-height:40px}
+ #seek{display:block;max-width:100%;width:1px}
+ .inspectbar{padding:6px 12px}
+ #speed{min-width:43px}
+ .intro p{max-width:56ch}
+ .brand small{display:none}
+}
+@media(max-width:600px){
+ .tools>div{gap:6px}
+ .tools .picker{display:flex;align-items:center;gap:12px}
+ .picker label small{display:block;color:#afc0d1;font-size:11px;min-width:0;width:auto}
+ select{padding-inline:9px;min-height:39px}
+ .methods small{display:none}
+ .group button{white-space:normal;line-height:1.2;min-height:37px}
+ .methods #guard button{font-size:12px;padding-inline:3px}
+ .group{flex:1}
+ #guard[data-size="4"] button:first-child{flex:.85}
+ #guard[data-size="4"] button:nth-child(2){flex:.95}
+ #guard[data-size="4"] button:nth-child(n+3){flex:1.15}
+ #guard[data-scenario=concurrent][data-size="4"] button:nth-child(2){flex:1.2}
+ .inspectbar{padding:5px 8px 5px 12px;gap:4px;font-size:12px}
+ .inspectbar>div{gap:6px}
+ #decision{padding:4px 6px;gap:5px;font-size:12px}
+ .playbuttons{gap:4px}
+ .playbuttons button{min-width:35px}
+ .transport .primary{min-width:85px}
+ .action #share{padding-inline:5px}
+ .status{font-size:15px}
+ .tx{padding-inline:10px}
+ .tx dl{font-size:12px}
+ dt,dd{min-width:0}
+ .deck .tx .status{font-size:clamp(13px,3.8vw,16px);min-height:23px}
+ .tx dl :is(dt,dd){font-size:11px}
+}
+@media(max-width:400px){
+ .action small{font-size:0}
+ .action small .dot{display:none}
+ .tx .over{min-height:25px}
+ .playbuttons{gap:1px}
+ .playbuttons button{min-width:31px}
+ .transport .primary{min-width:72px}
+ .status{margin:7px 0}
+ #decision svg{display:none}
+ .ticket{padding:6px 9px}
+ #count{font-size:32px}
+ .tx{padding-inline:8px}
+}
+@media(max-width:345px){
+ .tx dl :is(dt,dd){font-size:10px}
+ .deck{padding-inline:7px}
+ .tx{padding-inline:6px}
+ .transport .primary{min-width:65px}
+ .sheet{padding:12px}
+ .group button{font-size:11px}
+ .result .mono{font-size:11px}
+ .playbuttons button{min-width:29px}
+ .playbuttons{gap:0}
+}
+
+/* Side-by-side playback keeps both committed ledgers visible at phone widths. */
+[hidden],#lab[data-paired=true] :is(.deck,.trace){display:none!important}
+#split{padding:0 10px;background:#142130;color:var(--a);border-color:#34505e;min-height:42px;white-space:nowrap}
+#split[aria-pressed=true]{background:#143646;border-color:var(--a)}
+#duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--bg);border-bottom:1px solid var(--line);padding:18px;gap:14px}
+#duel article{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#131e2a;min-width:0}
+#duel .over{padding:10px 16px;background:#172434;border-bottom:1px solid var(--line);min-height:59px}
+#duel h2,#duel select{font-size:15px;font-weight:650}
+#duel select{padding:5px 9px;min-height:38px;min-width:0;background:#101a25}
+#duel small{letter-spacing:0}
+.tallies,.balance,.issued{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 16px}
+.tallies{border:0;padding:14px 0}
+.tallies>div{display:flex;align-items:center;justify-content:space-between;flex:1;border:1px solid #354c61;background:#172634;padding:6px 14px;border-radius:8px}
+.tallies dd{font:600 26px/1.3 var(--mono)}
+.balance{background:#193028;padding:9px 12px;font-size:13px;border-radius:7px}
+.balance[data-tone=bad]{background:#402627}
+.issued{color:var(--muted);font-size:13px;margin-block:14px}
+.issued b{font:12px/1.5 var(--mono);color:var(--text)}
+.pairEvent{border-block:1px solid var(--line);padding:12px 16px;min-height:124px}
+.pairEvent h3{font-size:15px;margin-block:3px}
+.pairEvent p{font-size:13px;color:#b5c4d4}
+#duel code{background:#0d151f;color:#9bdef2;padding:12px 16px;min-height:96px}
+#lab:is([data-scenario=compensation],[data-scenario=write-skew]) :is(.barcode,.ledger svg){display:none}
+#lab[data-scenario=compensation] #count{font-size:33px}
+#lab[data-scenario=compensation] #lot{display:none}
+#lab[data-scenario=compensation] .ticket{min-height:57px}
+#lab[data-scenario=compensation] .over{flex-wrap:wrap}
+#lab[data-scenario=write-skew] .ledger{flex-wrap:wrap}
+@media(max-width:1150px){
+ .tools,.tools>div{gap:8px}
+ #guard button{padding-inline:7px}
+ .picker select{min-width:0;padding-inline:7px}
+}
+@media(min-width:801px) and (max-width:1060px){
+ .tools>div{display:flex;gap:6px}
+ .tools small,.tools label{display:none}
+ .tools>.picker{flex:1}
+ .picker select{flex:1}
+ .group{width:100%}
+ .group button{white-space:normal;line-height:1.25}
+ .frame{gap:9px}
+ .meter{min-width:0}
+ #seek{width:1px}
+ #decision{padding-inline:5px}
+}
+@media(max-width:800px){
+ #split{min-height:39px}
+ #duel{padding:10px;gap:8px}
+ .tallies>div{flex-direction:column-reverse;gap:3px;padding:5px}
+ .issued,.balance{flex-direction:column;align-items:flex-start;gap:3px}
+ #duel .over,.pairEvent,#duel code{padding:9px}
+ .tallies,.balance,.issued{margin-inline:9px;gap:5px}
+ .pairEvent{min-height:162px}
+}
+@media(max-width:600px){
+ .picker:has(#split:not([hidden])) label{display:none}
+ #split{font-size:12px;gap:5px}
+ #duel .over{flex-direction:column;align-items:flex-start;gap:4px}
+ #duel h2,#duel select{font-size:13px;max-width:100%;min-height:33px;line-height:31px}
+ #duel select{width:100%;padding:1px 3px}
+ .balance{padding:6px}
+ .tallies,.issued{margin-block:9px;padding:0}
+ #duel .mono,.issued,.issued b,.tallies dt,#duel code{font-size:11px}
+ .tallies>div{padding:4px 2px}
+ .tallies dd{font-size:21px}
+ .pairEvent{min-height:210px}
+ .pairEvent h3{font-size:13px}
+ .pairEvent p{font-size:12px}
+ #lab[data-scenario=compensation] #count{font-size:25px}
+ #lab[data-scenario=compensation] .ticket{gap:5px}
+ #lab[data-scenario=compensation] .tx .name{display:none}
+ #lab[data-scenario=compensation] #B .name{display:inline}
+ #lab[data-scenario=write-skew] .ledger b{font-size:11px}
+ #lab[data-scenario=write-skew] .ledger{gap:2px}
+ #lab[data-scenario=write-skew] .vault{grid-template-columns:.85fr 1fr}
+}
+@media(max-width:365px){
+ #split svg{display:none}
+ #split{padding-inline:5px}
+ #duel{gap:4px;padding:6px}
+ #duel .over,.pairEvent,#duel code{padding:6px}
+ .tallies,.balance,.issued{margin-inline:6px;gap:3px}
+ .pairEvent{min-height:240px}
+}
+@media(max-width:365px){
+ h1{font-size:clamp(21px,7.75vw,28px)}
+ .tools{grid-template-columns:minmax(0,1fr)}
+ .picker{min-width:0}
+ .picker select{width:1px;font-size:13px}
+ .methods #guard button{font-size:11px;padding-inline:2px}
+}
+@media(max-width:315px){
+ #decision,.frame #progress{font-size:11px}
+ .frame #progress{min-width:50px}
+ .frame{column-gap:3px}
+ .deck{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ticket{padding-inline:7px}
+ .ticket .desc{font-size:11px}
+}
+
+/* Portfolio navigation / shared sizing across the three offline labs. */
+header.lab-head {
+  --nav-edge:#2b3a47;
+  --nav-accent:var(--a);
+  background:#0a1119;
+  border-bottom:1px solid #26323e;
+  font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  color:#eff6fd;
+}
+.lab-head .lab-nav,.lab-nav a,.lab-nav .nav-tools,.lab-nav button,.lab-nav .local-caption,.lab-nav .locales {
+  display:flex;
+  align-items:center;
+}
+.lab-head .lab-nav { height:auto; min-height:64px; margin:auto; gap:8px; justify-content:space-between }
+.lab-nav a { gap:9px; min-height:40px; color:inherit; text-decoration:none }
+.lab-nav a:hover,.lab-nav a:hover .lab-back { color:var(--nav-accent) }
+.lab-nav a strong { font-size:17px; letter-spacing:-.04em; font-weight:750; white-space:nowrap }
+.lab-nav .lab-mark { width:27px; height:27px; color:var(--nav-accent); stroke:currentColor; stroke-width:1.7; fill:none }
+.lab-nav .lab-back {
+  color:#b2bfd0;
+  font-size:13px;
+  padding-left:13px;
+  margin-left:4px;
+  border-left:1px solid #354759;
+  line-height:16px;
+}
+.lab-nav .nav-tools { gap:8px }
+.lab-nav .local-caption { color:#b3c1ce; font-size:12px; margin-right:10px; gap:8px }
+.lab-nav .local-caption::before { content:''; height:6px; width:6px; border-radius:50%; background:var(--nav-accent); box-shadow:0 0 9px #3ed5ff4d }
+.lab-head .lab-nav button {
+  font:550 12px/1.2 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  justify-content:center;
+  min-height:36px;
+  padding:5px 10px;
+  border:1px solid var(--nav-edge);
+  color:#c7d7e6;
+  gap:7px;
+  border-radius:8px;
+  background:transparent;
+  white-space:nowrap;
+  margin:0;
+}
+.lab-head .lab-nav button:hover { background:#182532; color:white; border-color:#496175 }
+.lab-head .lab-nav :focus-visible { outline:2px solid var(--nav-accent); outline-offset:3px }
+.lab-nav #share:before { display:none }
+.lab-nav button svg,.lab-nav a svg.exit-mark { width:16px; height:16px; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round; stroke-linecap:round; fill:none; flex-shrink:0 }
+.lab-nav .locales { padding:2px; gap:2px; border:1px solid var(--nav-edge); border-radius:9px; background:#080e15 }
+.lab-head .locales button { font-weight:600; min-height:30px; min-width:36px; padding:4px 8px; color:#aabaca; border-radius:6px; border:0 }
+.lab-head .locales button[aria-pressed=true] { color:var(--nav-accent); background:#133648 }
+main h1#labTitle {
+  font:680 clamp(26px, 2.9vw, 38px)/1.18 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  letter-spacing:-.045em;
+  color:#f1f6fb;
+  margin:0;
+  text-wrap:balance;
+}
+:lang(zh-Hant) main h1#labTitle {letter-spacing:0}
+@media(max-width:800px){
+  .lab-nav .local-caption { display:none }
+}
+@media(max-width:610px){
+  .lab-head .lab-nav { min-height:56px }
+  .lab-nav a { gap:6px }
+  .lab-nav .nav-tools { gap:5px }
+  .lab-head .lab-nav .nav-tools > button { min-height:36px; width:36px; padding:0 }
+  .lab-nav .nav-tools > button span {display:none}
+  .lab-nav .lab-mark { width:23px; height:23px }
+  .lab-nav .lab-back { font-size:12px; padding-left:8px; margin-left:1px }
+  .lab-nav a svg.exit-mark {width:13px}
+  .lab-nav a strong { font-size:15px }
+  .lab-head .locales button { padding:3px 6px; min-width:32px }
+  .lab-nav .locales { gap:1px }
+  main h1#labTitle {font-size:clamp(22px,6.3vw,27px)}
+}
+@media(max-width:369px){
+  .lab-nav a strong {display:none}
+  .lab-nav .lab-back {border:0; padding-left:0}
+}
+
+/* Follow the same charge from the saved order to the refund job. */
+#recovery{display:flex;align-items:center;gap:16px;padding:11px 22px;background:#101f2b;border-bottom:1px solid var(--line)}
+#recovery dl{border:0;padding:0;grid-template-columns:1.55fr 1.2fr 1fr 1fr;flex:1;max-width:810px;gap:24px}
+#recovery dt{font-size:12px}
+#recovery dd{margin-top:4px;justify-self:start;line-height:1.4;font-weight:550}
+.recovery-actions{margin-left:auto}
+.recovery-actions button{border-color:#305b74;color:var(--a);padding-inline:13px;background:#122e40}
+.recovery-actions #crash{color:var(--warn);border-color:#644d30;background:#2e241e}
+.recovery-actions #crash:hover{background:#422f21}
+#outcomes[data-scenario=isolation] .result{display:grid;gap:3px}
+#outcomes[data-scenario=isolation] .mono{text-align:left;padding-inline:4px;line-height:1.6}
+#outcomes[data-scenario=isolation] .view small{text-align:right}
+#lab[data-scenario=compensation] .tx .status{overflow-wrap:anywhere}
+#lab[data-scenario=compensation] .tx dl{column-gap:5px}
+#lab[data-scenario=compensation] .tx dt{overflow-wrap:anywhere}
+#lab[data-scenario=compensation] .tx dd{white-space:nowrap}
+@media(max-width:800px){
+ #recovery{padding:11px 16px;scroll-margin-top:8px}
+ .recovery-actions button{min-height:40px;padding-inline:9px}
+ .tx .retry{min-height:32px}
+ .event,.result button{min-height:40px}
+ #lab[data-scenario=compensation] .trace .statement{min-height:84px}
+}
+@media(max-width:620px){
+ #recovery{padding:10px 12px}
+ #recovery dt,#recovery dd{font-size:clamp(10px,2.9vw,12px)}
+ .recovery-actions button{font-size:13px}
+ .view{gap:8px;flex-wrap:wrap}
+ .result{flex-wrap:wrap;gap:0 6px;padding:6px 0}
+ .result .mono{margin-left:auto}
+ #outcomes[data-scenario=isolation] .mono{margin:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .tx{transition:border-color .2s,box-shadow .2s}
+ .tx[data-active=true] .mark{animation:tx-focus .32s ease-out}
+ #lab .wire[data-flow=wait]{animation:waiting .95s linear infinite}
+ .result button svg,button:not(.event){transition:transform .16s,background .16s,color .16s,border-color .16s}
+ .result button:hover svg{transform:translateX(3px)}
+ button:enabled:active:not(.event){transform:scale(.97)}
+ @keyframes tx-focus{50%{transform:scale(1.07);box-shadow:0 0 12px color-mix(in srgb,var(--t) 32%,transparent)}}
+ @keyframes waiting{to{background-position:9px 0}}
+}
+
+/* The durable order, refund queue, worker and provider have independent state. */
+#lab[data-scenario=compensation][data-reconciled=true] #strategy{font-weight:650;color:var(--ok);font-variant-numeric:tabular-nums}
+#recovery dl>div{position:relative}
+#recovery dl>div+div::before{content:"→";position:absolute;top:50%;left:-22px;transform:translateY(-50%);color:#648799}
+#next:not([data-gate=""]){color:var(--warn);border-color:#866539}
+#next:not([data-gate=""]) svg{display:none}
+.meter:has(input) #progress{font-variant-numeric:tabular-nums}
+.frame:has(#next:not([data-gate=""])) #progress{color:var(--warn)}
+@media(max-width:880px){
+ #recovery{display:grid;grid-template-columns:1fr;gap:8px}
+ #recovery dl{gap:18px}
+ #recovery dl>div+div::before{left:-16px}
+ .recovery-actions{margin:0}
+ .recovery-actions button{width:100%}
+}
+@media(max-width:600px){
+ #recovery dl{grid-template-columns:1.3fr 1fr .9fr .94fr;gap:12px}
+ #recovery dl>div+div::before{left:-12px;font-size:11px}
+ #recovery dd{overflow-wrap:anywhere}
+ #guard[data-size="5"]{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+ #guard[data-size="5"] button{min-width:0;overflow-wrap:anywhere}
+}
+@media(max-width:425px){
+ #guard[data-size="5"] button{font-size:11px;padding-inline:1px}
+ #recovery dl{grid-template-columns:1.2fr 1fr .9fr 1fr}
+}
+@media(max-width:370px){
+ #recovery dl{grid-template-columns:1.56fr 1.1fr .92fr .95fr}
+ #recovery dl>div+div::before{top:7px}
+ #intentState{letter-spacing:-.02em;text-wrap:balance}
+}
+
+/* The tour follows the real controls. Keep its help and transport independent
+   of the layout and type rules of the individual experiments. */
+:root{--tour-accent:#70e7f7}
+.nc-bar,.nc-transport,.nc-dialog{font:500 13px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#ecf2fa}
+.nc-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:-6px 0 13px}
+.nc-bar::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#899cb43d,transparent);margin-left:8px}
+.nc-bar button,.nc-transport button,.nc-dialog button{display:inline-flex;justify-content:center;align-items:center;gap:7px;white-space:nowrap;min-height:34px;padding:6px 10px;background:transparent;color:#bfccdd;font:inherit;font-weight:550;font-size:12px;border:1px solid transparent;border-radius:8px;transition:color .14s,background .14s,transform .14s}
+.nc-bar button:first-child{background:color-mix(in srgb,var(--tour-accent) 10%,transparent);color:var(--tour-accent);border-color:color-mix(in srgb,var(--tour-accent) 33%,transparent)}
+.nc-bar button:hover,.nc-transport button:enabled:hover,.nc-dialog button:hover{background:#a6c8ff1c;color:white}
+.nc-bar button:active,.nc-transport button:enabled:active{transform:translateY(1px)}
+.nc-bar svg,.nc-dialog svg,.nc-transport svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.nc-dialog{padding:0;border:1px solid #394554;box-shadow:0 20px 90px #0009;background:#101722;border-radius:18px;max-width:calc(100vw - 24px);width:535px;max-height:85dvh;overscroll-behavior:contain}
+.nc-dialog::backdrop{background:#04070cc7;backdrop-filter:blur(6px)}
+.nc-dialog .nc-top{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid #aabbd921}
+.nc-top h2{font-size:16px;margin:0;font-weight:600;letter-spacing:-.02em}
+.nc-body{padding:20px 23px 23px}
+.nc-body h3{font-size:21px;font-weight:600;line-height:1.3;letter-spacing:-.023em;margin:0 0 15px}
+.nc-body h4{margin:17px 0 4px;font:600 11.5px/1.55 var(--mono);letter-spacing:.055em;text-transform:uppercase;color:var(--tour-accent)}
+.nc-dialog .nc-body p{margin:0;color:#c5d0df;line-height:1.56;font-size:14px}
+.nc-body .nc-keyline{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #aabbd91e;padding:10px 0}
+.nc-keyline:first-child{padding-top:0}
+.nc-keyline kbd{font:600 12px var(--mono);border-radius:6px;background:#1e2939;border:1px solid #3c495c;min-width:35px;text-align:center;padding:4px 8px;color:#edf4ff;white-space:nowrap}
+.nc-body p.nc-footnote{margin-top:14px;font-size:12px;color:#afbed2}
+.nc-transport{position:fixed;inset:auto 12px calc(13px + env(safe-area-inset-bottom));margin-inline:auto;width:min(815px,calc(100% - 24px));z-index:100;display:flex;align-items:center;gap:16px;background:#121b28;border:1px solid #4b596c;box-shadow:0 16px 65px #0008;border-radius:15px;padding:16px 18px 15px;max-height:50dvh;overflow:auto}
+.nc-transport[hidden]{display:none}
+.nc-transport b{color:var(--tour-accent);font:600 11.5px/1.5 var(--mono);letter-spacing:.03em}
+.nc-transport p{font-size:14px;line-height:1.45;margin:4px 0 0;color:#eef3fb}
+.nc-caption{flex:1}
+.nc-player{display:flex;align-items:center;gap:3px;flex:none}
+.nc-player button{background:#1d293a;color:#ebf1ff;min-width:36px;min-height:36px;border-color:#344255}
+.nc-player button:disabled{opacity:.42}
+.nc-player #tourPause{background:var(--tour-accent);color:#101722;border:0;min-width:82px}
+.nc-player #tourPause:hover{color:#070b11;filter:brightness(1.08)}
+.nc-player #tourExit{background:transparent;border-color:transparent;margin-left:4px}
+.nc-progress{position:absolute;top:0;left:0;right:0;height:3px;display:flex;gap:4px}
+.nc-progress span{flex:1;background:#384253;overflow:hidden}
+.nc-progress span::before{content:'';height:100%;display:block;background:var(--tour-accent);transform-origin:left;transform:scaleX(var(--played,0))}
+.nc-highlight{outline:2px solid color-mix(in srgb,var(--tour-accent) 78%,transparent)!important;outline-offset:4px}
+body.nc-touring{padding-bottom:calc(var(--tour-clearance,180px) + 42px)!important}
+body.nc-touring :is(.transport,.opsdock,.gateways){position:static}
+@media(max-width:690px){
+ .nc-bar{gap:2px;margin:-3px 0 10px}
+ .nc-bar button{font-size:12px;min-height:36px;padding-inline:7px;gap:5px}
+ .nc-bar::after,.nc-bar #keyHelp span{display:none}
+ .nc-bar #keyHelp{margin-left:auto;min-width:36px}
+ .nc-transport{flex-direction:column;align-items:stretch;gap:10px;padding:11px 13px;inset-inline:8px;width:calc(100% - 16px);bottom:calc(8px + env(safe-area-inset-bottom))}
+ .nc-player{gap:6px}
+ .nc-player button{min-height:38px;min-width:39px}
+ .nc-player #tourExit{margin-left:auto}
+ .nc-transport p{font-size:13px}
+ .nc-body{padding:16px}
+}
+@media(max-height:475px){
+ .nc-transport{padding:9px 11px;gap:8px;bottom:4px}
+ .nc-transport p{font-size:12px;margin-top:0}
+ .nc-player button{min-height:32px}
+}
+@media(prefers-reduced-motion:reduce){
+ .nc-bar button,.nc-transport button{transition:none!important;transform:none!important}
+}
+
+/* Keyboard access and offline setup on narrow screens. */
+.nc-dialog .nc-load{display:grid;gap:10px;font-size:14px}
+.nc-load textarea{font:13px/1.5 var(--mono);width:100%;min-width:0;max-width:100%;padding:12px;border-radius:8px;resize:vertical;box-sizing:border-box;border:1px solid #566276;background:#0d131e;color:#ecf2fa;overflow-wrap:anywhere}
+.nc-load textarea[aria-invalid=true]{border-color:#ffad9b}
+.nc-dialog .nc-load .nc-invalid{color:#ffad9b;font-size:13px}
+.nc-invalid:empty{display:none}
+.nc-load p.nc-footnote{margin:0}
+.nc-dialog .nc-load button{color:#101722;background:var(--tour-accent);justify-self:end;min-height:40px;font-size:13px;padding-inline:15px;margin-top:6px}
+.nc-dialog .nc-load button:hover{color:#101722;background:var(--tour-accent);filter:brightness(1.06)}
+.nc-bar :focus-visible,.nc-dialog :focus-visible,.nc-transport :focus-visible{outline:2px solid var(--tour-accent);outline-offset:2px}
+.nc-dialog .nc-top button{min-width:38px;min-height:38px}
+.nc-bar button .nc-short{display:none}
+.nc-bar button[aria-expanded=true]{border-color:var(--tour-accent)}
+@media(max-width:475px){
+ .nc-bar button:has(.nc-short) span:first-of-type{display:none}
+ .nc-bar button .nc-short{display:inline}
+ .nc-bar button{min-height:40px;padding-inline:5px}
+ .nc-bar button#keyHelp{min-width:34px}
+}
+@media(max-width:359px){
+ .nc-bar button{gap:3px;padding-inline:4px}
+ .nc-bar button:has(.nc-short) svg{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ .nc-dialog[open]{animation:nc-open .15s ease-out}
+ .nc-transport:not([hidden]){animation:nc-open .18s ease-out}
+ @keyframes nc-open{from{opacity:.45;translate:0 4px}}
+}
+
+.nc-load textarea,.nc-load textarea::placeholder{word-break:break-all}
+.nc-load textarea::placeholder{color:#a2aec0}
+.nc-check{display:flex;align-items:center;gap:8px;color:var(--tour-accent);margin-bottom:8px;cursor:pointer}
+.nc-check input[type=checkbox]{appearance:auto;width:18px;height:18px;accent-color:var(--tour-accent);margin:0}
+.nc-check input::after,.nc-check input::before{display:none}
+
+.nc-bar #testEvidence{color:var(--ok);font-variant-numeric:tabular-nums}
+.nc-checklist{padding-left:18px;margin:6px 0 0;color:#d9e5f4;font-size:14px}
+.nc-checklist li+li{margin-top:5px}
+.nc-checklist li::marker{color:var(--ok)}
+.nc-dialog .nc-command{display:block;color:var(--ok);overflow-wrap:anywhere;white-space:pre-wrap}
+.nc-log{color:#c1d1de;font:12px/1.65 var(--mono);background:#0b1017;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px}
+@media(max-width:690px){
+ .nc-bar #testEvidence{font-size:11px}
+ .nc-bar #testEvidence svg{display:none}
+ .nc-bar:has(#loadSetup) #testEvidence{order:5}
+}
+@media(max-width:359px){
+ .nc-bar #testEvidence{padding-inline:1px;font-size:10px}
+}
+</style>
+</head>
+<body>
+<header class="lab-head">
+  <nav class="lab-nav wrap" aria-label="NC-s">
+    <a id="portfolio" href="https://nc-s.github.io/?lang=en#projects" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">
+      <svg class="lab-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 10 16 3l13 7-13 7z" fill="currentColor" fill-opacity=".15"/><path d="m3 16 13 7 13-7M3 22l13 7 13-7"/><path d="m11 10 5-2.8 5 2.8-5 2.7Z" stroke="none" fill="currentColor"/></svg>
+      <strong>NC-s</strong>
+      <span id="backLink" class="lab-back">Portfolio</span>
+      <svg class="exit-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+    </a>
+    <div class="nav-tools">
+      <span class="local-caption" id="localCaption">Local simulation</span>
+      <button type="button" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13 4-4m-6 1-2 2a4 4 0 0 0 6 6l2-2m-4-8 2-2a4 4 0 1 1 6 6l-2 2"/></svg><span id="shareText">Copy setup</span></button>
+      
+      <div role="group" aria-label="Language / 語言" class="locales">
+        <button lang="en" aria-label="English" id="en" aria-pressed="true">EN</button>
+        <button lang="zh-Hant" aria-label="繁體中文" id="zh" aria-pressed="false">繁中</button>
+      </div>
+    </div>
+  </nav>
+</header>
+<main class="wrap">
+  <div class="intro"><div><h1 id="labTitle" data-t="title"></h1><p id="summary"></p></div>
+    <button class="link" id="jump"><span data-t="compare"></span><i data-icon="down"></i></button>
+  </div>
+  <div class="tools">
+    <div class="picker"><label for="scenario"><small data-t="scenario"></small></label><select id="scenario"></select><button id="split" aria-pressed="false" aria-controls="duel"><i data-icon="compare"></i><span data-t="sideBySide"></span></button></div>
+    <div class="methods"><small id="guardLabel" data-t="guard"></small><div class="group" id="guard" role="group" aria-labelledby="guardLabel"></div></div>
+  </div>
+  <div id="copied" role="status"></div>
+  <input readonly id="fallback" hidden data-hint="share">
+  <section class="shell" id="lab">
+    <div class="caption"><p><i data-icon="info"></i><span id="strategy"></span></p><div class="tag" id="health"></div></div>
+    <div id="recovery" hidden>
+      <dl aria-live="polite">
+        <div><dt data-t="orderFlow"></dt><dd id="intentState"></dd></div>
+        <div><dt data-t="outboxFlow"></dt><dd id="jobState"></dd></div>
+        <div><dt data-t="workerFlow"></dt><dd id="workerState"></dd></div>
+        <div><dt data-t="providerFlow"></dt><dd id="providerState"></dd></div>
+      </dl>
+      <div class="recovery-actions">
+        <button id="crash"><i data-icon="undo"></i><span id="crashLabel"></span></button>
+        <button id="restart" hidden><i data-icon="reset"></i><span data-t="restartWorker"></span></button>
+        <button id="recover" hidden><i data-icon="retry"></i><span data-t="runRecovery"></span></button>
+        <button id="dispatch" hidden><i data-icon="arrow"></i><span data-t="sendRefund"></span></button>
+        <button id="resend" hidden><i data-icon="retry"></i><span data-t="resend"></span></button>
+        <button id="reconcile" hidden><i data-icon="check"></i><span id="reconcileLabel" data-t="closeJob"></span></button>
+      </div>
+    </div>
+    <div id="duel" hidden>
+      <article id="primarySale"><div class="over"><h2 id="primaryTitle"></h2><small id="primaryStep"></small></div><div id="primaryStats"></div></article>
+      <article id="otherSale"><div class="over"><select id="opponent" data-hint="otherStrategy"></select><small id="otherStep"></small></div><div id="otherStats"></div></article>
+    </div>
+    <div class="deck">
+      <article class="tx" id="A"></article>
+      <div id="wa" class="wire" aria-hidden="true"></div>
+      <article class="vault">
+        <div class="over"><h2><i data-icon="db"></i><span id="store"></span></h2><span class="mono" id="version"></span></div>
+        <div class="ticket"><b id="count"></b><div class="desc"><span id="availableTitle"></span><b id="lot">LOT 07</b></div><div class="barcode"></div></div>
+        <div class="ledger"><span><i data-icon="lock"></i><span id="lockTitle"></span></span><b id="owner"></b></div>
+        <div class="ledger"><span><i data-icon="receipt"></i><span id="orderTitle"></span></span><b id="orders"></b></div>
+      </article>
+      <div id="wb" class="wire" aria-hidden="true"></div>
+      <article class="tx" id="B"></article>
+    </div>
+    <div class="trace">
+      <div aria-live="polite" aria-atomic="true"><div class="prompt"><small id="actor"></small><h3 id="event"></h3></div><p id="message"></p></div>
+      <div class="statement"><small id="syntax">SQL</small><code id="sql"></code></div>
+    </div>
+    <div class="transport" role="group" data-hint="controls">
+      <div class="frame">
+        <div class="playbuttons">
+          <button id="play" class="primary"></button>
+          <button id="reset" data-hint="reset"><i data-icon="reset"></i></button>
+          <button id="back" data-hint="back"><i data-icon="back"></i></button>
+          <button id="next"><span id="nextLabel" data-t="step"></span><i data-icon="next"></i></button>
+          <button id="end" data-hint="end"><i data-icon="end"></i></button>
+        </div>
+        <div class="meter"><input id="seek" type="range" min="0" value="0" data-hint="seek"><span id="progress" class="mono"></span></div>
+        <button id="speed"></button>
+        <button id="decision" class="link"><i data-icon="race"></i><span data-t="turn"></span></button>
+      </div>
+    </div>
+  </section>
+  <div class="inspectbar"><div><span class="pulse"></span><span id="takeaway"></span></div>
+  </div>
+  <div class="lower">
+    <section class="sheet">
+      <div class="view"><h2><i data-icon="log"></i><span id="timelineTitle"></span></h2><small data-t="inspect"></small></div>
+      <ol class="timeline" id="events"></ol>
+    </section>
+    <section class="sheet" id="outcomes" tabindex="-1">
+      <div class="view"><h2><i data-icon="compare"></i><span data-t="compare"></span></h2><small id="outcomeTiming"></small></div>
+      <div id="results"></div><p id="rule"></p>
+    </section>
+  </div>
+  <details><summary><i data-icon="chev"></i><span data-t="model"></span></summary><p data-t="model1"></p><p data-t="model2"></p><p data-t="model3"></p><p data-t="model4"></p></details>
+</main>
+<script>
+(function(){
+'use strict'
+// One journal per experiment. Capture each step before any later mutation.
+const requestKey = w => 'REQ-0' + (w === 'A' ? 1 : 2)
+const fresh = w => ({
+  status: 'ready', key: requestKey(w), seen: null, stage: null, receipt: null
+})
+function journal() {
+  const events = []
+  const s = {A: fresh('A'), B: fresh('B'), stock: 1, v: 0, owner: null, receipts: {}}
+  const emit = (who, op, title, body, sql, focus=false) => {
+    events.push({who, op, title, body, sql, focus, state: JSON.parse(JSON.stringify(s))})
+  }
+  return {s, emit, events}
+}
+
+
+
+// A fixed READ COMMITTED schedule exposes the decision each writer makes.
+function checkout(policy,story,retries=[]){
+ const {s,emit,events}=journal()
+ const readSQL="SELECT qty, version FROM stock\nWHERE lot = 7"+(policy==='lock'?' FOR UPDATE':'')+";"
+ function begin(w){
+  s[w]=fresh(w);s[w].status='opened'
+  emit(w,'BEGIN',['Open checkout','開始購票'],['No receipt exists for '+requestKey(w)+'. Start a new transaction for one ticket.',requestKey(w)+' 尚未有收據，開啟新交易購買一張票。'],"BEGIN;\nSELECT id FROM receipts WHERE req_key = '"+requestKey(w)+"';")
+ }
+ function wait(w,op,sql){
+  if(!s.owner||s.owner===w)return false
+  s[w].status='waiting'
+  emit(w,op,['Wait for the row','等候資料列解鎖'],[s.owner+' holds the row lock. This statement is blocked until that transaction ends.',s.owner+' 仍持有列鎖。此語句須等候該交易結束。'],sql)
+  return true
+ }
+ function read(w){
+  if(policy==='lock'){
+   if(wait(w,'WAIT',readSQL))return
+   s.owner=w
+  }
+  s[w].seen={qty:s.stock,v:s.v};s[w].status='readStock'
+  emit(w,'SELECT',policy==='lock'?['Lock and read','鎖定並讀取庫存']:['Read inventory','讀取庫存'],
+   [w+' sees '+s.stock+' available at version '+s.v+'. '+(policy==='lock'?'The row stays locked until commit or rollback.':'This read takes no row lock.'),
+    w+' 讀到版本 '+s.v+' 的餘票為 '+s.stock+'。'+(policy==='lock'?'提交或回滾前仍持有列鎖。':'讀取時不持有列鎖。')],readSQL)
+  if(!s.stock){
+   s.owner=null;s[w].status='sold'
+   emit(w,'ROLLBACK',['No tickets left','已無餘票'],['The latest committed stock is zero. End this attempt without issuing a receipt.','已提交的庫存為零，結束交易，不發出收據。'],'ROLLBACK;',true)
+  }
+ }
+ function write(w){
+  const lane=s[w],seen=lane.seen
+  const guard=policy==='atomic'?' AND qty > 0':policy==='version'?' AND version = '+seen.v+' AND qty > 0':''
+  const sql='UPDATE stock SET qty = '+(policy==='unsafe'?seen.qty-1:'qty - 1')+', version = version + 1\nWHERE lot = 7'+guard+(policy==='atomic'?' RETURNING qty':'')+';'
+  if(wait(w,'WAIT',sql))return
+  if(policy==='atomic' && s.stock<1){
+   lane.status='sold'
+   emit(w,'ROLLBACK',['No row returned','沒有傳回資料列'],['The writer rechecks the condition. Quantity is now zero, so it cannot issue a receipt.','寫入前重新檢查條件。庫存已是零，不能發出收據。'],sql+'\nROLLBACK;',true)
+   return
+  }
+  if(policy==='version'&&(seen.v!==s.v||s.stock<1)){
+   lane.status='conflict'
+   emit(w,'ROLLBACK',['Reject stale write','拒絕舊版本寫入'],['The update matched no rows. Version '+seen.v+' is now '+s.v+'. Roll back and retry with a fresh read.', '更新沒有命中任何資料列。版本已從 '+seen.v+' 變成 '+s.v+'。請回滾後重新讀取。'],sql+'\nROLLBACK;',true)
+   return
+  }
+  s.owner=w
+  lane.stage=(policy==='unsafe'?seen.qty:s.stock)-1;lane.status='pending'
+  const stale=policy==='unsafe'&&seen.v!==s.v
+  emit(w,'UPDATE',stale?['Overwrite from a stale read','根據舊資料覆寫']:['Stage stock change','暫存庫存變更'],
+   stale?['B writes the client value 0 over the current 0. No condition guards the last ticket.','B 以客戶端計算的 0 覆蓋目前的 0。這次寫入沒有檢查是否尚有餘票。']:
+   ['Only '+w+' sees the proposed stock of '+lane.stage+'. Committed inventory has not changed yet.', '只有 '+w+' 可見暫存庫存 '+lane.stage+'，已提交的庫存仍未改變。'],sql,stale)
+ }
+ function finish(w,fail=false,lose=false){
+  const lane=s[w]
+  if(lane.stage===null)return
+  const id='R-'+(w==='A'?'101':'102')
+  lane.status='reserved';lane.receipt='staged'
+  emit(w,'INSERT',['Stage receipt','暫存收據'],['The receipt and stock update belong to one transaction. They will commit or roll back together.','收據與庫存更新屬同一筆交易，須一同提交或回滾。'],"INSERT INTO receipts (id, req_key, lot)\nVALUES ('"+id+"', '"+requestKey(w)+"', 7);")
+  if (w==='A' && fail && story==='payment') {
+   lane.status='declined'
+   emit(w,'DECLINE',['Payment declined','付款被拒'],['A local authorisation check fails before commit. No charge was captured. Both changes remain private.','提交前的本機付款授權檢查失敗，沒有扣款。兩項變更仍未提交。'],'-- Local authorisation result = DECLINED',true)
+  }
+  s.owner=null
+  if(fail){
+   lane.status='failed';lane.stage=null;lane.receipt=null
+   emit(w,'ROLLBACK',['Abort both changes','撤銷兩項變更'],['A discards both changes. B can proceed with the original quantity and version.','提交前發生模擬錯誤，收據與庫存變更均已取消。B 可以繼續。'],'ROLLBACK;',story==='abort')
+   return
+  }
+  s.stock=lane.stage;s.v++;s.receipts[requestKey(w)]=id
+  lane.stage=null;lane.status=lose?'lost':'done';lane.receipt=lose?'?':id
+  const over=Object.keys(s.receipts).length>1
+  emit(w,'COMMIT',lose?['Committed, reply lost','已提交，回應遺失']:over?['Two receipts for one ticket','一張票出現兩張收據']:['Publish both changes','提交兩項變更'],
+   lose?['The commit succeeded, but A did not receive the reply. The receipt is durable in the model.','提交成功，但 A 沒有收到回應。模擬資料庫已保存收據。']:
+   over?['Stock is zero, yet there are two receipts. Inspect B’s stale write or replay with a guard.','餘票為零，卻出現兩張收據。檢視 B 的舊值寫入，或改用其他策略重播。']:
+   [w+' owns the ticket. The stock update and receipt '+id+' become visible together and the lock is released.', w+' 成功購票。庫存與收據 '+id+' 同時生效，列鎖已釋放。'],'COMMIT;',lose)
+ }
+ function retry(w){
+  const id=s.receipts[requestKey(w)]
+  if(id){
+   s[w]={...fresh(w),status:'reused',receipt:id}
+   emit(w,'REPLAY',['Return the existing receipt','取回原有收據'],['The key '+requestKey(w)+' already maps to '+id+'. Return it without another inventory update.',requestKey(w)+' 已對應收據 '+id+'，直接回傳，無須再扣庫存。'],"SELECT id FROM receipts WHERE req_key = '"+requestKey(w)+"';")
+  }else{
+   begin(w);if(policy!=='atomic')read(w)
+   if(policy==='atomic'||s[w].status==='readStock'){write(w);finish(w)}
+  }
+ }
+ emit('S','INIT',['One ticket available','僅餘一張票'],['Use Step to inspect each statement, or Play to run the scenario. Both buyers request one ticket.','兩位買家各要一張票。按「下一步」檢查個別語句，或按「播放」執行整個情境。'],"SELECT qty, version FROM stock WHERE lot = 7;")
+ begin('A');begin('B')
+ if(policy!=='atomic'){read('A');read('B')}
+ write('A')
+ if(policy!=='lock')write('B')
+ finish('A',story==='abort'||story==='payment',story==='retry')
+ if(policy==='lock')read('B')
+ if(s.B.status!=='sold'){write('B');finish('B')}
+ if(story==='retry')retry('A')
+ retries.forEach(retry)
+ return events
+}
+
+
+
+
+// A and B are concurrent connections from the same account. The ledger is
+// unique on (account, key) and stores the canonical payload with its receipt.
+function concurrent(policy) {
+  const {s,emit,events} = journal()
+  s.A.payload='Standard'
+  s.B.payload=policy==='mismatch'?'Student':'Standard'
+  if (policy!=='newkey') s.B.key=s.A.key
+  s.claims={}
+  const claim = w => {
+    const {key,payload}=s[w]
+    const sql="INSERT INTO requests (account, key, fare)\nVALUES (42, '"+key+"', '"+payload+"')\nON CONFLICT DO NOTHING RETURNING key;"
+    const owner=s.claims[key]
+    if (owner && owner!==w) {
+      s[w].status='waiting'
+      emit(w,'WAIT',['Same key in flight','相同請求正在處理'],['A has an uncommitted row for this account and key. B waits on the unique constraint.','A 對此帳戶和識別碼的寫入尚未提交，唯一限制令 B 等候。'],sql)
+      return
+    }
+    if (s.receipts[key]) {
+      s[w].status='checking'
+      emit(w,'CONFLICT',['The key already exists','識別碼已存在'],['A committed. B’s pending insert returns no row. A new statement can now fetch the saved payload.','A 已提交，B 等候中的新增操作沒有傳回資料列。下一句查詢可以讀到已儲存的內容。'],sql)
+      const saved=s.receipts[key]
+      const same=payload===saved.payload
+      s[w].status=same?'reused':'rejected'
+      s[w].receipt=same?saved.id:null
+      emit(w,same?'REPLAY':'409',same?['Reuse the original receipt','沿用原有收據']:['Reject the changed fare','拒絕不同票種'],
+        same?['The account, key and fare match. B returns the same receipt without taking another ticket.','帳戶、識別碼及票種相符。B 沿用原有收據，不再扣減庫存。']:
+        ['One key now names two different fares. The API rejects this request with 409 and keeps the original order.','同一識別碼出現兩種票種。API 回傳 409 並保留原訂單。'],
+        "SELECT fare, receipt FROM requests\nWHERE account = 42 AND key = '"+key+"';\n"+(same?'COMMIT;':'ROLLBACK;'),true)
+      return
+    }
+    s.claims[key]=w
+    s[w].status='claimed'
+    emit(w,'INSERT',['Claim a request key','登記請求識別碼'],[w+' reserves '+key+' for the '+payload+' fare. The key and ticket must commit together.',w+' 為 '+payload+' 票種登記 '+key+'，識別碼與扣票操作須一併提交。'],sql)
+  }
+  const update=w=>{
+    const sql='UPDATE stock SET qty = qty - 1, version = version + 1\nWHERE lot = 7 AND qty > 0 RETURNING qty;'
+    if (s.owner && s.owner!==w) {
+      s[w].status='waiting'
+      emit(w,'WAIT',['Wait for stock','等候庫存解鎖'],['B has a new key. It competes for inventory independently of A.','B 使用另一識別碼，須獨立競爭庫存。'],sql)
+      return
+    }
+    if (s.stock===0) {
+      s[w].status='sold'
+      delete s.claims[s[w].key]
+      emit(w,'ROLLBACK',['New request, no stock','新請求，沒有餘票'],['The same customer can place another order with a new key. This one fails because stock is zero.','同一顧客可用新識別碼再次下單。這次因餘票為零而失敗。'],sql+'\nROLLBACK;',true)
+      return
+    }
+    s[w].status='pending'
+    s[w].stage=s.stock-1
+    s.owner=w
+    emit(w,'UPDATE',['Reserve one ticket','暫存一張票'],['Only the key owner can reserve this ticket for the request. The update is still private.','只有取得該識別碼的交易可以為此請求扣票，更新尚未提交。'],sql)
+  }
+  const finish=(w,abort)=>{
+    const {key,payload,stage}=s[w]
+    s[w].stage=null
+    s.owner=null
+    delete s.claims[key]
+    if (abort) {
+      s[w].status='failed'
+      emit(w,'ROLLBACK',['Release the key and stock','釋放識別碼和庫存'],['The first attempt aborts. B’s blocked insert can now claim the same key and process the order.','首次嘗試失敗。B 的寫入恢復執行，可取得相同識別碼並處理訂單。'],'ROLLBACK;',true)
+      return
+    }
+    const id=w==='A'?'R-101':'R-102'
+    s.stock=stage
+    s.v++
+    s.receipts[key]={id,payload}
+    s[w].receipt=id
+    s[w].status='done'
+    emit(w,'COMMIT',['Commit the receipt','提交收據'],['The receipt and stock change become visible together. The key now identifies the saved result.','收據與庫存同時生效。此識別碼現已對應這份結果。'],
+      "UPDATE requests SET receipt = '"+id+"'\nWHERE account = 42 AND key = '"+key+"';\nCOMMIT;")
+  }
+  emit('S','INIT',['One account, two requests','一個帳戶，兩個請求'],['Watch two connections compete for the same request key or use a new key for a separate order.','比較兩條連線競爭同一識別碼，以及用新識別碼另行下單。'],'-- UNIQUE (account, key)')
+  for (const w of ['A','B']) {
+    s[w].status='opened'
+    emit(w,'BEGIN',['Open request','開始請求'],['A client sends '+s[w].key+' for account 42.','客戶端為帳戶 42 發送 '+s[w].key+'。'],'BEGIN ISOLATION LEVEL READ COMMITTED;')
+  }
+  claim('A')
+  update('A')
+  claim('B')
+  if (s.B.status==='claimed') update('B')
+  finish('A',policy==='takeover')
+  if (!s.claims[s.B.key]) claim('B')
+  if (s.B.status==='claimed'||s.B.status==='waiting') update('B')
+  if (s.B.stage!==null) finish('B',false)
+  return events
+}
+
+
+
+// Two audit transactions lock two lots. No ticket is sold in this exercise.
+function deadlock(policy) {
+  const {s,emit,events}=journal()
+  s.holders={7:null,8:null}
+  s.cycle=false
+  s.aborts=0
+  for (const w of ['A','B']) Object.assign(s[w], {held:[],need:null,attempt:1})
+  const lock=(w,lot)=>{
+    const row=s[w],owner=s.holders[lot]
+    const sql='SELECT qty FROM stock\nWHERE lot = '+lot+' FOR UPDATE;'
+    if (owner && owner!==w) {
+      row.need=lot
+      row.status='waiting'
+      s.cycle=s.holders[s[owner].need]===w
+      emit(w,'WAIT',s.cycle?['A waits for B, B waits for A','兩筆交易互相等候']:['Wait for lot '+lot,'等候批次 '+lot],
+        s.cycle?['Each transaction needs a row held by the other. Neither can proceed without intervention.','兩筆交易都在等候對方持有的資料列，雙方均無法前進。']:
+        [owner+' holds lot '+lot+'. Waiting alone does not form a cycle.',owner+' 持有批次 '+lot+' 的鎖。單向等候沒有形成循環。'],sql,s.cycle||policy==='ordered')
+      return
+    }
+    row.need=null
+    row.status='holding'
+    row.held.push(lot)
+    s.holders[lot]=w
+    emit(w,'LOCK',['Lock lot '+lot,'鎖定批次 '+lot],[w+' holds this row until its transaction finishes.',w+' 持有資料列的鎖直到交易結束。'],sql)
+  }
+  const close=(w,abort)=>{
+    const row=s[w]
+    row.held.forEach(l=>s.holders[l]=null)
+    row.held=[]
+    row.need=null
+    row.status=abort?'failed':'done'
+    s.cycle=false
+    if (abort) s.aborts++
+    emit(w,abort?'40P01':'COMMIT',abort?['Abort B and release its locks','中止 B 並釋放鎖']:['Finish the audit','完成核對'],
+      abort?['B is the chosen victim in this run. PostgreSQL may abort either participant. A can now continue.','本次示範選擇中止 B。PostgreSQL 可能中止任一方，A 現可繼續。']:
+      [w+' finishes checking both rows and releases both locks. No inventory was changed.',w+' 核對完兩筆庫存後釋放兩個鎖，庫存量不變。'],abort?'-- SQLSTATE 40P01\nROLLBACK;':'COMMIT;')
+  }
+  emit('S','INIT',['Two lots to audit','核對兩個批次'],['Each audit needs exclusive row locks on lots 7 and 8. Compare the two acquisition orders.','每次核對須取得批次 7 和 8 的資料列鎖。比較兩種取得次序。'],'-- Two independent sessions')
+  for (const w of ['A','B']) {
+    s[w].status='opened'
+    emit(w,'BEGIN',['Start an audit','開始核對'],[w+' starts a transaction.',w+' 開始交易。'],'BEGIN;')
+  }
+  lock('A',7)
+  lock('B',policy==='ordered'?7:8)
+  lock('A',8)
+  if (s.A.need) {
+    lock('B',7)
+    if (!s.cycle) throw Error('Expected a wait cycle')
+    close('B',true)
+    lock('A',8)
+  }
+  close('A',false)
+  if (s.aborts) {
+    s.B.attempt++
+    s.B.status='opened'
+    emit('B','RETRY',['Retry the whole audit','重新開始整筆交易'],['After a short backoff, B opens a fresh transaction and locks the rows in ascending order.','稍作等候後，B 重新開始交易，依次鎖定編號較小的資料列。'],'BEGIN;')
+  }
+  lock('B',7)
+  lock('B',8)
+  close('B',false)
+  return events
+}
+
+// Releasing the victim's locks breaks the cycle before either audit finishes.
+function auditStatus(s) {
+  if(s.cycle) return 'detected'
+  if(!s.aborts) return 'avoided'
+  if(s.A.status==='done' && s.B.status==='done') return 'recovered'
+  return s.B.attempt>1?'retrying':'cycleBroken'
+}
+
+
+
+// Both sessions start before the sale. B establishes its snapshot by reading
+// first, then reads again after A commits and attempts a conditional UPDATE.
+function isolation(policy) {
+  const {s,events,emit}=journal()
+  const level={rc:'READ COMMITTED',rr:'REPEATABLE READ',serial:'SERIALIZABLE'}[policy]
+  const read='SELECT qty, version FROM stock WHERE lot = 7;'
+  const sql='UPDATE stock SET qty = qty - 1, version = version + 1\nWHERE lot = 7 AND qty > 0 RETURNING qty;'
+  emit('S','INIT',['Read the same row twice','兩次讀取同一列'],['B will read once before A commits and once afterwards. Both transactions use '+level+'.','B 在 A 提交前後各讀一次。兩筆交易均採用 '+level+'。'],read)
+  s.B.status='readStock'
+  s.B.seen={qty:1,v:0}
+  emit('B','SELECT',['Establish a snapshot','建立快照'],['B sees one ticket at version 0. B has not locked the row.','B 在版本 0 看見一張餘票，沒有鎖定該列。'],'BEGIN ISOLATION LEVEL '+level+';\n'+read)
+  s.A.status='pending'
+  s.A.stage=0
+  s.owner='A'
+  emit('A','UPDATE',['A takes the last ticket','A 扣減最後一張票'],['A can update this row while B’s read transaction is still open.','B 的讀取交易仍未結束，A 依然可以更新這筆資料。'],'BEGIN ISOLATION LEVEL '+level+';\n'+sql)
+  s.A.status='done'
+  s.A.stage=null
+  s.owner=null
+  s.stock=0
+  s.v++
+  s.A.receipt=s.receipts[s.A.key]='R-101'
+  emit('A','COMMIT',['Publish the sale','提交交易'],['Committed inventory is now zero. Does B see the update?','已提交的餘票為零，B 能否看見更新？'],"INSERT INTO receipts VALUES ('R-101', 'REQ-01', 7);\nCOMMIT;")
+  if (policy==='rc') s.B.seen={qty:0,v:1}
+  emit('B','SELECT',['Read the row again','再次讀取庫存'],policy==='rc'?
+    ['The second statement takes a fresh snapshot. B sees zero tickets at version 1.','第二次查詢使用新快照。B 看到版本 1 的餘票為零。']:
+    ['The snapshot still shows one ticket at version 0. Compare B’s read with the committed stock.','交易快照仍顯示版本 0 的一張餘票。比較 B 的讀值和已提交庫存。'],read,true)
+  if (policy!=='rc') {
+    s.B.status='failed'
+    emit('B','40001',['Concurrent update rejected','並發更新被拒'],['B tries to update a row changed since its snapshot. This schedule produces a serialization failure. Retry the entire transaction.','B 嘗試更新快照後已被更改的資料列。此時發生序列化失敗，必須重試整筆交易。'],sql+'\n-- SQLSTATE 40001\nROLLBACK;')
+    s.B.seen={qty:0,v:1}
+    s.B.status='readStock'
+    emit('B','RETRY',['Start a fresh transaction','重新開始交易'],['B now sees the sale at version 1. The old snapshot is gone.','B 以新快照看見版本 1 的交易結果。'],'BEGIN ISOLATION LEVEL '+level+';\n'+read)
+  }
+  s.B.status='sold'
+  emit('B','ROLLBACK',['No row qualifies','沒有符合條件的資料列'],['The quantity check matches no rows. A keeps the only receipt.','餘票條件沒有命中任何資料列。只有 A 取得收據。'],sql+'\nROLLBACK;')
+  return events
+}
+
+
+
+// Both sessions check the same predicate and then change different rows.
+function writeSkew(mode) {
+  const {s,emit,events}=journal()
+  const serial=mode==='serial'
+  const start='BEGIN ISOLATION LEVEL '+(serial?'SERIALIZABLE':'REPEATABLE READ')+';\n'
+  const read='SELECT count(*) FROM roster WHERE on_duty;'
+  s.roster={A:true,B:true}
+  for(const w of ['A','B']) s[w].attempt=1
+  function observe(w,retry=false) {
+    const lane=s[w]
+    lane.status='counted'
+    lane.seen=Object.values(s.roster).filter(Boolean).length
+    if(retry) lane.attempt++
+    emit(w,retry?'RETRY':'SELECT',retry?['Check coverage again','重新核對值班人數']:['Count the people on duty','查詢值班人數'],
+      retry?['B restarts the whole transaction. The new snapshot includes A’s departure. Only B is left.','B 重試整筆交易。新快照顯示 A 已下班，只剩 B 值班。']:
+      [w+' counts two people on duty. Leaving would be safe if the other person stayed.',w+' 看到兩人值班。若另一人留下，自己便可安全下班。'],start+read)
+  }
+  function leave(w) {
+    if(s[w].seen<=1) return
+    s[w].stage=false
+    s[w].status='leaving'
+    emit(w,'UPDATE',['Change only row '+w,'只更新 '+w+' 的資料列'],
+      [w+' stages a departure. Each person updates a different row, so neither writer waits for a row lock.',w+' 暫存下班決定。兩人更新不同的資料列，無須等候對方釋放列鎖。'],
+      "UPDATE roster SET on_duty = false\nWHERE person = '"+w+"';")
+  }
+  function commit(w,title,body,focus=false) {
+    if(s[w].stage!==null) s.roster[w]=s[w].stage
+    s[w].stage=null
+    s[w].status=s.roster[w]?'staying':'offDuty'
+    emit(w,'COMMIT',title,body,'COMMIT;',focus)
+  }
+  emit('S','INIT',['Keep one person on duty','至少一人值班'],['Mira and Noah both want to leave. Each must count the people on duty before changing their own row.','Mira 和 Noah 都想下班。兩人都須先核對值班人數，再更新自己的資料列。'],'SELECT person, on_duty FROM roster;')
+  observe('A')
+  observe('B')
+  leave('A')
+  leave('B')
+  commit('A',['A leaves first','A 先下班'],['A commits. The roster still shows B on duty, but B has a departure pending.','A 提交後，值班表仍顯示 B 在值班，但 B 已暫存下班決定。'])
+  if(serial) {
+    s.B.stage=null
+    s.B.status='failed'
+    emit('B','40001',['Reject the second commit','拒絕第二次提交'],['Each session read a row that the other changed. No serial order explains both decisions. PostgreSQL aborts B at commit in this run.','雙方都讀過對方修改的資料列，任何循序執行方式都無法產生這兩個決定。本次 PostgreSQL 在提交時中止 B。'],'COMMIT;\n-- SQLSTATE 40001',true)
+    observe('B',true)
+    leave('B')
+    commit('B',['B stays on duty','B 留下值班'],['B sees only one person, skips the update and commits. Coverage is preserved.','B 只看到一人值班，略過更新並提交，確保有人值班。'])
+  } else {
+    commit('B',['Both leave the shift uncovered','兩人都下班，無人值班'],['B commits a different row using the original count. The two writes are individually valid, yet together they leave nobody on duty.','B 依照原有讀值提交另一列。兩筆寫入各自符合條件，合併後卻無人值班。'],true)
+  }
+  return events
+}
+
+
+
+// A saved order reference identifies a single payment attempt in this model.
+// An absent, ambiguous or mismatched charge needs separate investigation.
+function lookupCapture(intent, records) {
+  const hits=records.filter(p=>p.order===intent.order)
+  const hit=hits[0]
+  if(intent.cancelled || intent.charge || hits.length!==1 || !hit.charge ||
+     hit.currency!=='USD' || hit.captured!==intent.amount || intent.amount<=0 ||
+     hit.refunded!==0) return null
+  return hit.charge
+}
+
+// A missing receipt alone is ambiguous. A terminal cancellation prevents
+// recovery from picking up a payment while checkout is still in flight.
+function missingRefund(s){
+  const {intent,payment,jobs,receipts,owner}=s
+  return Boolean(intent?.cancelled && intent.charge && intent.charge===payment.charge &&
+    intent.key && intent.amount>0 && intent.amount===payment.captured &&
+    !owner && !Object.keys(receipts).length && !jobs[intent.charge])
+}
+
+// One order, one currency, one expected full refund. Match both ledgers
+// against the original order before allowing the local job to close.
+function canReconcile(s){
+  const {payment:p,intent,refunds,jobs}=s
+  const job=jobs[intent.charge],saved=refunds[intent.key]
+  return Boolean(intent.cancelled && intent.charge && intent.amount>0 &&
+    job && !job.done && !job.review && intent.order===job.order &&
+    intent.charge===job.charge && intent.amount===job.amount && intent.key===job.key &&
+    saved && saved.id && saved.id===p.confirmed && saved.id===p.refund &&
+    saved.charge===intent.charge && saved.charge===p.charge &&
+    saved.amount===intent.amount && saved.amount===p.captured &&
+    p.key===intent.key && p.refunded===p.captured &&
+    Object.keys(refunds).length===1 && !Object.keys(s.receipts).length &&
+    s.stock===1 && s.owner===null && s.A.stage===null)
+}
+
+// The provider ledger survives a local rollback. A payment has one full refund
+// intent, with a stable key and payload across every delivery of that intent.
+function compensation(mode,retries=[],recovery) {
+  const {s,emit,events}=journal()
+  const order=s.A,provider=s.B
+  const payment=s.payment={
+    order:'O-42',currency:'USD',charge:null,captured:0,refunded:0,attempts:0,
+    key:null,refund:null,confirmed:null,reconciled:false
+  }
+  // Local durable records are separate from the provider's ledger and the
+  // worker's volatile copy. The worker can only resume from a saved intent.
+  const intent=s.intent={order:payment.order,amount:40,key:'RF-42',charge:null,cancelled:false}
+  const jobs=s.jobs={}
+  const ledger=s.refunds={}
+  s.worker='online'
+  let task=null
+  order.status='recorded'
+  emit('A','INIT',['Record the order intent','登記訂單'],['Order O-42 requests one $40 ticket. The order record is durable before contacting the payment provider.','訂單 O-42 要購買一張 40 美元的票。先保存訂單，再聯絡支付服務商。'],"INSERT INTO orders (id, amount, refund_key)\nVALUES ('O-42', 40, 'RF-42');")
+  payment.charge='CH-42'
+  payment.captured=40
+  provider.status='captured'
+  order.status='paid'
+  emit('B','CAPTURE',['The provider captures $40','支付服務商已扣款 40 美元'],['Charge CH-42 succeeds outside the inventory transaction. Rolling back a database write cannot undo this charge.','庫存交易以外的扣款 CH-42 已成功。回滾資料庫寫入無法撤銷這筆扣款。'],'POST /charges  •  O-42  •  USD 40\n200  CH-42')
+  if(mode==='capture-gap'){
+    s.worker='offline'
+    order.status='unlinked'
+    emit('A','PRESAVE',['Crash before saving CH-42','保存 CH-42 前當機'],
+      ['The provider captured $40. Order O-42 has no charge ID yet. An active order must not be refunded or charged again.','服務商已扣款 40 美元，訂單 O-42 還沒有扣款編號。訂單仍在處理，不能自動退款或再次扣款。'],
+      'orders.charge = NULL  •  provider = CH-42',true)
+    s.worker='online'
+    const recovered=lookupCapture(intent,[payment])
+    if(!recovered)throw Error('Ambiguous charge requires review')
+    order.status='located'
+    emit('B','LOOKUP',['Recover by order reference','按訂單編號找回扣款'],
+      ['After restart, query the provider by O-42. Only one matching USD 40 capture can resume checkout. Ambiguous results need review.','重啟後以 O-42 向服務商查詢。只在有唯一一筆相符的 40 美元扣款時繼續結帳，否則交由人手核對。'],
+      'GET /charges?order=O-42\n200  CH-42  •  USD 40  •  1 match')
+    intent.charge=recovered
+    order.status='paid'
+  }else intent.charge=payment.charge
+  emit('A','SAVE',['Save the charge before reserving','訂票前保存扣款資料'],['A separate commit links CH-42 to O-42 and the refund key RF-42. These fields survive an inventory rollback or a worker restart.','以獨立交易提交扣款 CH-42、訂單 O-42 與退款識別碼 RF-42 的關聯。即使庫存回滾或工作程序重啟，資料仍會保留。'],"BEGIN;\nUPDATE orders SET charge = 'CH-42' WHERE id = 'O-42';\nCOMMIT;")
+  s.owner='A'
+  order.stage=0
+  order.status='pending'
+  emit('A','UPDATE',['Reserve the ticket locally','在本機暫存扣票'],['The inventory change is private. The charge is already visible at the provider.','庫存變更尚未提交，服務商已記錄扣款。'],'BEGIN;\nUPDATE stock SET qty = qty - 1\nWHERE lot = 7 AND qty > 0 RETURNING qty;')
+  s.owner=null
+  order.stage=null
+  order.status='failed'
+  intent.cancelled=true
+  emit('A','ROLLBACK',['Inventory write fails','庫存寫入失敗'],['After rollback, save the cancellation in a separate transaction. The customer paid $40 and has no ticket.','訂票交易回滾後，以另一筆交易保存取消紀錄。顧客已支付 40 美元，卻沒有取得票券。'],"ROLLBACK;\nUPDATE orders SET cancelled = true\nWHERE id = 'O-42';",true)
+  task={...intent}
+  // A stopped schedule ends at the last operator action. Jumping to the
+  // end cannot fast-forward through a crash that nobody has addressed.
+  if(recovery){
+    task=null
+    s.worker='offline'
+    order.status='crashed'
+    emit('A','CRASH',['Worker crashes before saving the job','工作程序在排程前當機'],['The in-memory task is gone. The order still records CH-42 and RF-42, but the queue is empty. Restart the worker to inspect the gap.','記憶體中的工作已遺失。訂單仍保留 CH-42 和 RF-42，佇列卻是空的。請重新啟動工作程序以檢查遺漏的退款。'],'ROLLBACK ✓  →  CRASH  →  jobs = 0')
+    if(recovery==='crashed')return events
+
+    s.worker='online'
+    order.status='restarted'
+    emit('A','RESTART',['Restart with an empty queue','重新啟動，佇列仍為空'],['A new worker cannot find a refund job. Run recovery to check saved charges against receipts and queued jobs.','新工作程序找不到退款工作。執行復原，將已保存的扣款與收據及佇列中的工作比對。'],'worker = online  •  jobs = 0')
+    if(recovery==='restarted')return events
+
+    if(!missingRefund(s))
+      throw Error('Expected a captured order without a sale or refund job')
+    task={...intent}
+    order.status='found'
+    emit('A','SCAN',['Find the missing refund','找回遺漏的退款'],['Recovery finds a cancelled, paid order with no receipt or job. It restores the original charge, amount and key from the saved order.','復原程序找到已取消且已扣款，但沒有收據及退款工作的訂單，並從中還原原有扣款編號、金額和識別碼。'],'SELECT o.charge, o.amount, o.refund_key FROM orders o\nLEFT JOIN jobs j ON j.charge = o.charge\nLEFT JOIN receipts r ON r.order_id = o.id\nWHERE o.cancelled AND o.charge IS NOT NULL\n  AND j.charge IS NULL AND r.id IS NULL;')
+  }
+  jobs[task.charge] ??= {...task,done:false}
+  const job=jobs[task.charge]
+  payment.key=job.key
+  order.status='queued'
+  emit('A','QUEUE',['Queue one refund','排入一筆退款'],['A separate transaction saves one refund job for CH-42. The worker will reuse RF-42 and the same amount on every attempt.','另一筆交易為 CH-42 保存一項退款工作。每次嘗試均沿用 RF-42 和相同金額。'],"INSERT INTO jobs (charge, key, amount)\nVALUES ('CH-42', 'RF-42', 40)\nON CONFLICT (charge) DO NOTHING;")
+
+  function deliver() {
+    const {key,charge,amount:captured}=job
+    payment.attempts++
+    const first=payment.attempts===1
+    const request='POST /refunds  •  '+charge+'  •  USD '+captured+'\nIdempotency-Key: '+key
+    if(!payment.reconciled) order.status='sending'
+    emit('A',first?'SEND':'RETRY',first?['Request a full refund','請求全額退款']:['Retry with RF-42','使用 RF-42 重試'],
+      first?['Send the saved key, charge ID and amount. Keep the job pending until the result is verified.','送出已保存的識別碼、扣款編號及金額。在確認結果前保留工作。']:
+      ['Resend the same refund request. A new key could create a second refund if the first response was lost.','重送相同退款請求。若首次回應遺失，使用新識別碼可能導致重複退款。'],request)
+    if(first && mode==='refund-failed') {
+      order.status='refundFailed'
+      emit('B','503',['Provider unavailable','支付服務暫停'],['The provider rejects the request before moving money. Keep the job and retry after a delay.','服務商在轉帳前拒絕請求。保留工作，稍後重試。'],'503  Unavailable')
+      return
+    }
+    const replay=Object.hasOwn(ledger,key)
+    if(!replay) {
+      const amount=mode==='refund-short'?30:captured
+      ledger[key]={id:'RFND-1',charge,amount}
+      payment.refunded+=amount
+    }
+    payment.refund=ledger[key].id
+    provider.status=payment.refunded===captured?'refunded':'partial'
+    if(first && mode==='refund-lost') {
+      order.status='unknown'
+      emit('B','TIMEOUT',['Refund succeeds, reply lost','退款成功，回應遺失'],['The provider has refunded $40 once. The worker has no confirmation and must keep RF-42 pending.','服務商已退回 40 美元。工作程序尚未收到確認，須保留待處理的 RF-42。'],'200  RFND-1  •  response lost')
+      return
+    }
+    payment.confirmed=payment.refund
+    if(!payment.reconciled) order.status='confirmed'
+    emit('B',replay?'REPLAY':'REFUND',replay?['Return the saved refund','傳回原有退款紀錄']:['Receive the refund record','收到退款紀錄'],
+      replay?['RF-42 already maps to RFND-1. The provider returns that result and moves no more money.','RF-42 已對應 RFND-1。服務商傳回原有結果，無須再次轉帳。']:
+      ['The provider returns RFND-1. Verify its amount and charge ID before closing the job.','服務商傳回 RFND-1。核對金額及扣款編號後才能結案。'],'200  '+payment.refund+'  •  USD '+ledger[key].amount)
+  }
+  deliver()
+  if(!payment.confirmed) deliver()
+  if(!canReconcile(s)){
+    if(mode!=='refund-short')throw Error('Refund reconciliation failed')
+    order.status='manualReview'
+    job.review=true
+    emit('A','REVIEW',['Hold for manual review','暫停並交由人手核對'],['RFND-1 shows $30 against a $40 charge. Leave the job open for review. A new refund key could return too much.','扣款為 40 美元，RFND-1 只退回 30 美元。保留工作交由人手核對，使用新識別碼可能造成超額退款。'],"UPDATE jobs SET review = true\nWHERE charge = 'CH-42' AND NOT done;")
+    return events
+  }
+  order.status='reconciled'
+  payment.reconciled=true
+  job.done=true
+  job.refund=payment.confirmed
+  emit('A','RECONCILE',['Close the refund job','完成退款對帳'],['CH-42 and RFND-1 match for $40. Net charge is zero, one ticket remains and no receipt was issued. Mark the order reconciled.','CH-42 與 RFND-1 金額同為 40 美元。淨扣款為零，仍有一張餘票，沒有發出收據。訂單完成對帳。'],"UPDATE jobs SET refund = 'RFND-1', done = true\nWHERE charge = 'CH-42' AND key = 'RF-42'\n  AND amount = 40 AND NOT done;")
+  for(const _ of retries) deliver()
+  return events
+}
+
+
+
+
+
+
+
+
+
+const saleModes=['unsafe','lock','version','atomic']
+const scenarios = {
+  overselling: {options:saleModes, kind:'race', start:'unsafe'},
+  'write-failure': {options:saleModes, kind:'abort', start:'lock'},
+  payment: {options:saleModes, kind:'payment', start:'atomic'},
+  'lost-response': {options:saleModes, kind:'retry', start:'version'},
+  compensation: {options:['refund-lost','refund-failed','refund-ok','refund-short','capture-gap'],run:compensation},
+  concurrent: {options:['match','mismatch','takeover','newkey'], run:concurrent},
+  deadlock: {options:['cycle','ordered'], run:deadlock},
+  isolation: {options:['rc','rr','serial'], run:isolation},
+  'write-skew': {options:['rr','serial'],run:writeSkew}
+}
+// Bound the work needed to reconstruct an untrusted shared run. A checkout
+// retry can append multiple frames, so cap the action list before simulating.
+const retryLimit=32
+function readOptions(search, language='en') {
+  const params = new URLSearchParams(search)
+  const requested = params.get('scenario')
+  const scenario = Object.hasOwn(scenarios,requested) ? requested : 'overselling'
+  const config = scenarios[scenario]
+  const policy = params.get('strategy')
+  const mode = config.options.includes(policy) ? policy : config.start || config.options[0]
+  const options={scenario,mode,zh:/^zh/i.test(params.get('lang') || language)}
+  const compare=params.get('compare')
+  if(scenario==='overselling' && compare!==mode && saleModes.includes(compare)) options.compare=compare
+  const recovery=params.get('recovery')
+  if(scenario==='compensation' && ['crashed','restarted','recovered'].includes(recovery))
+    options.recovery=recovery
+  const retries=params.get('retries')
+  if(retries && retries.length<=retryLimit && !options.compare){
+    const sale=config.kind && /^[AB]+$/.test(retries)
+    const refund=scenario==='compensation' && mode!=='refund-short' && (!options.recovery || recovery==='recovered') && /^A+$/.test(retries)
+    if(sale || refund) options.retries=[...retries]
+  }
+  const step=params.get('step')
+  if(/^(0|[1-9][0-9]{0,2})$/.test(step)) options.step=Number(step)
+  const speed=params.get('speed')
+  if(speed==='2' || speed==='0.5') options.speed=Number(speed)
+  if(params.get('focus')==='turn')options.focus=true
+  return options
+}
+function simulate(scenario,mode,retries=[],recovery) {
+  const config=scenarios[scenario]
+  if(!config?.options?.includes(mode)) throw Error('Unknown scenario or strategy')
+  return config.run ? config.run(mode,retries,recovery) : checkout(mode,config.kind,retries)
+}
+const decision = list => {
+  const i=list.findIndex(f=>f.focus)
+  if(i>=0) return i
+  const failure=list.findIndex(f=>f.op==='ROLLBACK')
+  return failure>=0?failure:list.length-1
+}
+
+
+
+// Align the first write, receipt and commit. Where a strategy skips a read
+// or has already finished, hold its previous snapshot and keep its own index.
+function compareSales(left,right) {
+  if(left===right) throw Error('Select different strategies')
+  const runs=[left,right].map(mode=>simulate('overselling',mode))
+  const phases=runs.map(run=>[
+    0,
+    run.findIndex(f=>f.who==='A' && f.op==='UPDATE'),
+    run.findIndex(f=>f.who==='A' && f.op==='INSERT'),
+    run.findIndex(f=>f.who==='A' && f.op==='COMMIT'),
+    run.length
+  ])
+  const frames=[]
+  const focus=decision(runs[0])
+  for(let p=0;p<phases[0].length-1;p++) {
+    const lengths=phases.map(points=>points[p+1]-points[p])
+    for(let i=0;i<Math.max(...lengths);i++) {
+      const pair=runs.map((run,j)=>{
+        const index=phases[j][p]+Math.min(i,lengths[j]-1)
+        return {frame:run[index],index,last:run.length-1,held:i>=lengths[j]}
+      })
+      const primary=pair[0]
+      frames.push({...primary.frame,focus:primary.index===focus && !primary.held,pair})
+    }
+  }
+  return frames
+}
+
+const labels={
+ 'capture-gap':['Before save','保存前中斷'],
+ 'capture-gapHint':['A crash separates the charge from its order. Look up the payment by order ID before continuing.','扣款成功後、保存扣款編號前發生中斷。以訂單編號查詢服務商後再繼續。'],
+ unlinked:['Charge unlinked','扣款未綁定'],located:['Charge found','已找回扣款'],
+ stopped:['Halted','已中斷'],scanDue:['Scan due','待掃描'],resumeAction:['Restart','重啟'],scanAction:['Scan','掃描'],
+ orderFlow:['Order','訂單'],outboxFlow:['Outbox','退款佇列'],workerFlow:['Worker','工作程序'],providerFlow:['Provider','服務商'],
+
+ sideBySide:['Side by side','並排重播'],otherStrategy:['Second strategy','第二個策略'],
+ compareHint:['Both runs start with one ticket. Play or step through the same sale. The first checkout commits together.','兩組各有一張餘票。同步播放或逐步比較，兩組的首筆交易會同時提交。'],
+ paired:['Two runs','兩組重播'],pairRule:['Stock + receipts must equal 1 on each side.','兩組的餘票加已提交收據均應為 1。'],
+ hold:['Hold','暫停一步'],complete:['Complete','完成'],committed:['Committed receipts','已提交收據'],
+ 'write-skew':['Write skew','寫入偏差'],'write-skewStory':['Two people want to leave the same shift. At least one must stay on duty.','兩人都想提早下班，但至少要留一人值班。'],
+ 'write-skewRule':['Each person checks both rows and writes only their own. Serializable detects the conflicting decisions. A fresh retry leaves one person on duty.','兩人均讀取兩列，只更新自己的資料列。可序列化會偵測決定之間的衝突，重試後留下一人值班。'],
+ skewRR:['Both snapshots show two people. Different rows allow both updates to commit.','兩個快照都顯示兩人在值班。更新不同列，兩筆交易均可提交。'],
+ skewSerial:['Each writer changes a row the other read. A serialization failure forces a fresh decision.','雙方都修改了對方讀取的資料列。發生序列化失敗後，須重新作決定。'],
+ roster:['Roster','值班表'],onDuty:['On duty','值班'],offDuty:['Off duty','已下班'],counted:['Count checked','已核對人數'],
+ leaving:['Leave staged','暫存下班'],staying:['Stays on duty','留下值班'],coverage:['Covered','有人值班'],noCoverage:['Uncovered','無人值班'],
+ saw:['Count read','讀取人數'],planned:['Pending','暫存決定'],shift:['Shift','班次'],coverageRule:['On duty ≥ 1','值班人數 ≥ 1'],
+ nobody:['0 on duty','無人值班'],oneStays:['1 after retry','重試後剩 1 人'],
+ recorded:['Intent saved','訂單已保存'],savedIntent:['Saved intent','已保存訂單'],workerState:['Worker','工作程序'],jobState:['Refund job','退款工作'],
+ online:['Online','運行中'],offline:['Offline','已停止'],empty:['Empty queue','佇列為空'],closed:['Closed','已結案'],queuedJob:['Queued','已排程'],
+ crashHint:['The order survived rollback. The worker stopped before it could save a refund job.','回滾後訂單仍在，但工作程序在保存退款工作前已中斷。'],
+ restartHint:['A restart brings the worker online. Run recovery to find the missing job.','重新啟動後工作程序已上線。執行復原以找出遺漏的工作。'],
+ crashed:['Worker stopped','工作程序中斷'],restarted:['Restarted','已重新啟動'],found:['Missing job','尚未排程'],
+ crash:['Crash after rollback','回滾後模擬當機'],crashAgain:['Replay with crash','重播並模擬當機'],
+ restartWorker:['Restart worker','重新啟動工作程序'],runRecovery:['Run recovery worker','執行復原程序'],sendRefund:['Send refund','送出退款'],
+ resend:['Retry with RF-42','以 RF-42 重試'],closeJob:['Reconcile','完成對帳'],process:['Worker','程序'],
+ retryLimit:['Retry limit reached. Reset for a new run.','已達重試上限，請重設情境。'],
+ timing:['End of each run','各情境結果'],snapshot:['B’s reads and final result','B 的讀值及結果'],
+ readBefore:['First read','首次讀取'],readAfter:['Second read','再次讀取'],readAgain:['Retry read','重試讀取'],
+ firstRead:['B first read','B 初讀'],secondRead:['second read','再讀'],retryRead:['retry','重試'],finalRead:['final','最終'],
+ compensation:['Payment compensation','付款補償'],compensationStory:['Payment succeeded, but the ticket write failed. Can a retry refund the customer exactly once?','扣款成功，訂票卻失敗。重試時如何確保只退款一次？'],
+ compensationRule:['The selected run includes your extra retries. Compare the other default runs. To test a missing job, crash the worker after rollback, restart it and run recovery.','所選結果包含額外重試，其他策略顯示預設結果。若要測試遺漏的工作，請在回滾後模擬當機、重新啟動工作程序並執行復原。'],
+ 'refund-lost':['Reply lost','回應遺失'],'refund-failed':['Service error','服務錯誤'],'refund-ok':['First try','首次成功'],
+ 'refund-short':['Short refund','退款不足'],
+ 'refund-shortHint':['The provider returns $30 against a $40 charge. Reconcile both records before closing the job.','扣款 40 美元，服務商只退回 30 美元。結案前須先核對兩份紀錄。'],
+ partial:['Partial refund','部分退款'],manualReview:['Manual review','人手核對'],verify:['Check amount','核對金額'],
+ retryCount:['Extra retries','額外重試'],
+ 'refund-lostHint':['The provider refunds the money, but its reply never arrives. Retry with the same refund key.','服務商已退款，但回應遺失。使用同一個退款識別碼重試。'],
+ 'refund-failedHint':['The first refund fails before money moves. Keep the job pending and retry it.','首次退款在轉帳前失敗。保留待處理的工作並重試。'],
+ 'refund-okHint':['The provider confirms the refund immediately. Verify it against the original charge.','服務商立即確認退款。核對退款與原來的扣款。'],
+ worker:['Order','訂單'],provider:['Provider','支付服務商'],settlement:['Payment','付款'],net:['Net charge','淨扣款'],
+ charge:['Charge','扣款編號'],amount:['Captured','已扣款'],returned:['Refunded','已退款'],refund:['Refund ID','退款編號'],
+ orderId:['Order ID','訂單編號'],refundKey:['Refund key','退款識別碼'],attempts:['Attempts','嘗試次數'],refunds:['Refunds','退款次數'],
+ paid:['Paid','已付款'],captured:['Captured','已扣款'],queued:['Refund pending','待退款'],sending:['Refund sent','已請求退款'],
+ refundFailed:['Retry pending','等待重試'],unknown:['Reply lost','回應遺失'],confirmed:['Reply received','收到回應'],refunded:['Refunded','已退款'],
+ reconciled:['Reconciled','已對帳'],outstanding:['Refund due','待退款'],review:['Verify refund','核對退款'],
+ tryRefund:['Retry refund','重試退款'],retryRefundHint:['Resend the saved request with the same refund key','使用同一識別碼重送退款請求'],
+ auditLog:['Audit timeline','稽核紀錄'],refundOnce:['1 refund','1 次退款'],sentOnce:['request','次請求'],sent:['requests','次請求'],cashFlow:['Captured − refunded','扣款 − 退款'],
+ title:['Transaction Playground','交易實驗室'],local:['Local simulation','本機模擬'],scenario:['Scenario','情境'],guard:['Strategy','策略'],
+ race:['Last ticket','最後一張票'],abort:['Write failure','寫入失敗'],retry:['Lost response','回應遺失'],
+ raceStory:['Two checkouts compete for the last ticket. Follow each read and write to see who gets it.','兩名買家同時搶購最後一張票。逐步追蹤訂單，看看誰能成功購票。'],
+ abortStory:['An error interrupts A before commit. Can B still buy the last ticket?','A 在提交前失敗，B 還能買到最後一張票嗎？'],
+ retryStory:['A’s order succeeds, but the reply gets lost. Replay the same request to recover the receipt.','A 的訂單已提交，但回應遺失。用相同識別碼重送請求，取回原有收據。'],
+ lock:['Row lock','列鎖定'],version:['Version check','版本檢查'],unsafe:['No guard','無防護'],
+ lockHint:['Read the ticket row with a lock. A second locking read must wait.','先鎖定票券資料列再讀取。其他買家須等候解鎖。'],
+ versionHint:['Read without locking. Write only if the version still matches and stock is available.','讀取時不鎖定。只有版本相符且仍有存貨，才能寫入。'],
+ unsafeHint:['Both buyers calculate stock from an earlier read. A later write can overwrite a newer value.','兩位買家根據先前讀取的數量計算庫存，較後寫入的舊資料可能覆蓋最新值。'],
+ batch:['Lot','批次'],store:['Inventory','庫存'],owner:['Row lock','持鎖者'],orders:['Receipts','收據數目'],left:['Available','餘票'],free:['Free','空閒'],
+ key:['Request key','請求識別碼'],read:['Read','讀取'],write:['Pending stock','暫存庫存'],receipt:['Receipt','收據'],
+ retryAction:['Retry','重試'],retryHint:['Retry after both checkouts finish','兩筆交易結束後重試'],retryReady:['Repeat the request with the same key','用相同識別碼重試此交易'],
+ play:['Play','播放'],replay:['Replay','重播'],pause:['Pause','暫停'],reset:['Reset scenario','重設情境'],back:['Previous event','上一步'],step:['Step','下一步'],end:['Jump to outcome','跳至結果'],seek:['Move through the transaction log','移至交易紀錄中的指定步驟'],speed:['Change playback speed','調整播放速度'],
+ timeline:['Event log','交易紀錄'],inspect:['Select a step','點選步驟'],compare:['Compare outcomes','比較結果'],finish:['At completion','最終狀態'],
+ ready:['Ready','準備就緒'],opened:['In transaction','交易開始'],readStock:['Read stock','已讀取庫存'],waiting:['Waiting for lock','等候解鎖'],pending:['Write staged','暫存寫入'],reserved:['Receipt staged','暫存收據'],done:['Committed','已提交'],lost:['Reply lost','回應遺失'],failed:['Rolled back','已回滾'],sold:['Sold out','售罄'],conflict:['Version conflict','版本衝突'],reused:['Receipt reused','沿用收據'],
+ healthy:['In balance','庫存相符'],broken:['Oversold','超賣'],unsafeRisk:['Race risk','超賣風險'],one:['1 receipt','1 張收據'],two:['2 receipts','2 張收據'],staged:['Pending','暫存'],
+ rule:['One ticket is available at the start. Stock plus committed receipts should always total one. Choose a strategy above to inspect its final state.','初始 1 張票應等於餘票加已提交收據數量。選取上方任一策略以查看最終狀態。'],
+ problem:['Stock reads zero, but both buyers have receipts. The second writer subtracted from a stale value. Select Row lock to compare.','庫存為零，但兩位買家都有收據。第二位買家根據舊值扣減庫存。選取「列鎖定」比較結果。'],
+ abortRule:['A releases the lock without changing stock or the version. All four strategies let B succeed in this schedule. Try Last ticket to expose the race.','A 釋放鎖定後，庫存與版本保持原值。此情境中 B 均能成功。試試「最後一張票」查看競爭問題。'],
+ retryRule:['Reusing the same request key prevents a duplicate sale on retry. A stock check still matters when different buyers compete.','相同識別碼防止同一請求重複下單。若要避免不同買家超賣，還須保護庫存。'],
+ model:['How this model works','模擬原理與限制'],
+ model1:['This offline lab plays a fixed schedule of overlapping transactions on synthetic ticket data. The middle panel shows committed inventory. Pending writes stay on the connection cards. The SQL illustrates each event and never runs in your browser.','本機模擬按固定時序執行交錯交易，使用虛構票券資料。中央顯示已提交庫存，兩側顯示未提交的變更。SQL 只供解說，不會在瀏覽器執行。'],
+ model2:['Ordinary checkouts use a PostgreSQL-style Read Committed model. Even an unconditional update waits for other writers. The unsafe client writes a quantity from an old read. Choose Isolation to examine snapshot behaviour.','一般購票採用類似 PostgreSQL 的讀已提交模型。即使無條件更新也要等候其他寫入。無防護的客戶端沿用舊讀值。選擇「隔離級別」比較快照。'],
+ model3:['Retry buttons repeat a completed checkout in sequence. Concurrent retries instead overlap two connections from one account. The key is unique per account and the fare is the only variable payload field. Payment declined models local rejection. Payment compensation models a separate provider that saves one refund per key. The recovery scan checks that the paid order has been cancelled. No real money moves.','卡片上的重試按鈕會在交易結束後依序重送。「並發重試」則模擬同一帳戶的兩條連線同時執行。識別碼在帳戶內唯一，票種是唯一可變的內容。「付款被拒」模擬本機拒絕付款。「付款補償」模擬支付服務商依識別碼保存退款。復原程序會先檢查已扣款的訂單是否已取消。沒有真實扣款或退款。'],
+ model4:['The audit locks two rows and chooses a deterministic victim. A real database can abort either side. Isolation levels covers a single-row conflict and Write skew covers a two-row constraint. It cannot distinguish every possible anomaly or simulate a complete database.','核對情境鎖定兩列並固定中止其中一方。實際資料庫可中止任一方。隔離級別示範單列衝突，寫入偏差示範跨列限制，沒有模擬完整資料庫或所有並發異常。'],
+ setup:['Copy setup','複製設定'],setupCopied:['Setup copied. Paste it into Load setup.','已複製設定，請貼到「載入設定」。'],setupManual:['Copy these settings and paste them into Load setup.','請複製設定，並貼到「載入設定」。'],
+ share:['Copy link','複製連結'],copied:['Scenario link copied','已複製情境連結'],manual:['Select and copy this link','請選取並複製連結'],
+ turn:['Inspect turning point','檢視關鍵一步'],controls:['Playback controls','播放控制'],
+ overselling:['Last ticket','最後一張票'],'write-failure':['Write failure','寫入失敗'],'lost-response':['Lost response','回應遺失'],
+ payment:['Payment declined','付款被拒'],paymentStory:['A’s authorisation fails before commit. Watch the ticket and its receipt roll back together.','A 在提交前付款被拒，看看餘票和收據如何一同回滾。'],
+ paymentRule:['A local decline can abort this transaction. If money already moved externally, database rollback alone would not reverse that charge.','本機授權被拒可令交易中止。如外部已扣款，只回滾資料庫無法撤銷扣款。'],
+ atomic:['Atomic update','原子扣減'],atomicHint:['Skip the separate read. One statement checks availability and decrements stock. Only a returned row authorises a receipt.','略過獨立讀取。單一語句檢查餘票並扣減庫存，只有傳回資料列才發出收據。'],
+ concurrent:['Concurrent retries','並發重試'],concurrentStory:['One account sends two overlapping requests. Does the second connection receive a new ticket or an existing receipt?','同一帳戶同時發出兩個請求。第二條連線會取得新票，還是沿用原有收據？'],
+ concurrentRule:['A duplicate waits for the key owner. If A commits, B checks the saved fare. If A rolls back, B can claim the key.','重複請求須等候識別碼的持有者。若 A 提交，B 會檢查原有票種。若 A 回滾，B 可取得識別碼。'],
+ match:['Same key','相同識別碼'],mismatch:['Changed fare','更改票種'],takeover:['A rolls back','A 回滾'],newkey:['New key','新識別碼'],
+ matchHint:['Both requests carry REQ-01 and the same fare. A unique key per account prevents a second reservation.','兩個請求都使用 REQ-01 和相同票種。帳戶內的唯一識別碼防止重複預約。'],
+ mismatchHint:['B reuses the key with a different fare. The API must check the original payload before returning a receipt.','B 重用識別碼但更改票種。API 必須核對原有內容才決定是否回傳收據。'],
+ takeoverHint:['A fails after reserving the ticket. B can acquire the key only once A has rolled back.','A 在暫存票券後失敗。B 須待 A 回滾後才能取得識別碼。'],
+ newkeyHint:['One customer places a second order with another key. The stock check still applies.','同一顧客用另一識別碼下第二筆訂單，仍須檢查餘票。'],
+ deadlock:['Deadlock recovery','死鎖復原'],deadlockStory:['Two audits need lots 7 and 8. Change their lock order to prevent a circular wait.','兩筆核對交易需要批次 7 和 8。改變鎖定次序可避免循環等候。'],
+ deadlockRule:['This audit changes no stock. A cycle forces a transaction to abort. Taking both row locks in the same order prevents this particular cycle.','核對不會更改庫存。循環等候迫使一筆交易中止。依相同次序鎖定兩列便可防止這種循環。'],
+ cycle:['Opposite order','相反次序'],ordered:['Same order','相同次序'],
+ cycleHint:['A locks 7 first. B locks 8 first. When each asks for the other lot, the wait graph closes into a cycle.','A 先鎖定 7，B 先鎖定 8。當雙方需要對方的批次時便形成循環。'],
+ orderedHint:['Both audits lock lot 7 before lot 8. Only one side waits, so the first audit can finish.','雙方先鎖定 7 再鎖定 8。只有一方需要等候，首筆交易可以完成。'],
+ isolation:['Isolation levels','隔離級別'],isolationStory:['Read once, let another transaction commit, then read again. Can you still update the ticket?','先讀取一次，待另一筆交易提交後再次讀取。這時還能更新票券嗎？'],
+ isolationRule:['This single-row schedule gives Repeatable Read and Serializable the same outcome. Other schedules, such as write skew across different rows, may distinguish them.','在這個單列情境，可重複讀取和可序列化的結果相同。跨列寫入偏差等其他情境可以呈現兩者差異。'],
+ rc:['Read committed','讀已提交'],rr:['Repeatable read','可重複讀取'],serial:['Serializable','可序列化'],
+ rcHint:['Each statement gets a new snapshot. Read B’s second result after A commits.','每個語句取得新快照。留意 A 提交後 B 第二次讀取的結果。'],
+ rrHint:['B retains the first snapshot. Its second read can still see a ticket that another transaction has already sold.','B 沿用初次快照，第二次讀取仍可看到已售出的票。'],
+ serialHint:['The row changed after B’s first snapshot. In this schedule the conflicting writer must restart the whole transaction.','B 取得初次快照後資料列已更改。這個情境下，衝突的寫入須重試整筆交易。'],
+ declined:['Declined','付款被拒'],checking:['Check payload','核對內容'],claimed:['Key held','已取得識別碼'],holding:['Holding locks','持有鎖'],
+ rejected:['Fare rejected','票種不符'],payload:['Fare','票種'],held:['Locks held','已鎖定'],need:['Waiting on','等候'],attempt:['Attempt','嘗試次數'],
+ cycleBroken:['Cycle broken','循環已解除'],retrying:['Retrying','重試中'],
+ graph:['Lock graph','鎖定關係'],locks:['Locks','鎖'],avoided:['No cycle','沒有循環'],recovered:['Recovered','已恢復'],detected:['Deadlock','死鎖'],
+ rolled:['1 abort + retry','中止 1 次再重試'],orderedDone:['No abort','無須中止'],repeat:['Same receipt','沿用收據'],invalid:['409 rejected','拒絕 409'],unavailable:['Sold out','已售罄'],rescued:['B commits','B 提交'],
+ checkouts:['Ticket sales','售票'],diagnosis:['Concurrency lab','並發研究'],dropped:['1 sale · 1 retry','1 次銷售 · 1 次重試'],
+ totals:['Stock + receipts','餘票 + 收據'],first:['Request 1','請求一'],second:['Request 2','請求二'],
+ focus:['Go to the decisive step for this strategy','跳至此策略的關鍵一步']
+}
+
+
+
+
+
+const $=id=>document.getElementById(id)
+const paths={
+ down:'M5 9l7 7 7-7',race:'M3 5h3q3 0 6 7t6 7h3m-4-4 4 4-4 4M3 19h3q2 0 4-4m4-6q2-4 4-4h3m-4-4 4 4-4 4',
+ undo:'M9 5 3 11l6 6M3 11h12a6 6 0 0 1 6 6v2',retry:'M3 4v6h6M3 10a9 9 0 1 1 1 7',reset:'M3 4v6h6M3 10a9 9 0 1 1 1 7 M12 8v5l3 2',
+ db:'M3 6a9 3.5 0 1 1 18 0 9 3.5 0 1 1-18 0v12a9 3.5 0 0 0 18 0V6m-18 6a9 3.5 0 0 0 18 0',
+ info:'M12 21a9 9 0 1 0 0-18 9 9 0 1 0 0 18M12 11v5m0-9v.5',lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 15v2',
+ receipt:'M5 3h14v18l-4-2-3 2-3-2-4 2zM9 8h6M9 12h6',back:'M7 5v14m11-14-9 7 9 7z',next:'M17 5v14M6 5l9 7-9 7z',end:'M20 5v14M3 6l7 6-7 6zM11 6l7 6-7 6z',
+ play:'M6 4l13 8-13 8z',pause:'M6 5h3v14H6zm9 0h3v14h-3z',log:'M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5',
+ compare:'M4 20V9h3v11zM11 20V3h3v17zM18 20V6h3v14z',chev:'M9 5l7 7-7 7',wait:'M12 21a9 9 0 1 0 0-18 9 9 0 1 0 0 18M12 7v5l3 2',
+ arrow:'M4 12h16m-6-6 6 6-6 6',left:'M20 12H4m6-6-6 6 6 6',check:'m4 12 5 5L20 6'
+}
+const svg=name=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[name]+'"/></svg>'
+document.querySelectorAll('i[data-icon]').forEach(e=>e.outerHTML=svg(e.dataset.icon))
+
+const initial=readOptions(location.search,navigator.language)
+let {zh,scenario,mode,compare,recovery}=initial
+let inspecting=false
+let position=0,frames=[],timer=null,rate=initial.speed||1,extra=initial.retries||[],notice=null
+const t=k=>labels[k][+zh]
+const buyers=['A','B']
+const pad=i=>String(i).padStart(2,'0')
+const text=(id,str)=>{$(id).textContent=str}
+const web=['https:','http:'].includes(location.protocol)
+// Serialize only validated settings. The offline clipboard never sees a path.
+function setup(){
+ const params=new URLSearchParams({lang:zh?'zh-Hant':'en',scenario,strategy:mode})
+ if(compare)params.set('compare',compare)
+ if(rate!==1)params.set('speed',rate)
+ if(inspecting && position===frames.length-1)params.set('focus','turn')
+ if(recovery)params.set('recovery',recovery)
+ if(extra.length)params.set('retries',extra.join(''))
+ // Preserve compact legacy URLs when the cursor is already at the default.
+ if(position!==defaultPosition() || compare || extra.length || recovery)params.set('step',position)
+ return '?'+params
+}
+function defaultPosition(){
+ return scenario==='overselling' || recovery || extra.length ? frames.length-1 : 0
+}
+const link=()=>web ? location.origin+location.pathname+setup() : setup()
+function saveLink(){
+ const query=setup()
+ try{if(location.search!==query || location.hash)history.replaceState(null,'',query)}catch{/* Some local file handlers disallow replaceState. */}
+ $('fallback').hidden=true
+ text('copied','')
+}
+$('share').onclick=async()=>{
+ if(timer)seek(position)
+ const url=link()
+ $('fallback').hidden=true
+ clearTimeout(notice)
+ try{
+  await navigator.clipboard.writeText(url)
+  text('copied',t(web?'copied':'setupCopied'))
+  notice=setTimeout(()=>text('copied',''),2500)
+ }catch{
+  text('copied',t(web?'manual':'setupManual'))
+  $('fallback').value=url
+  $('fallback').hidden=false
+  $('fallback').select()
+ }
+}
+function initPanel(){
+ document.documentElement.lang=zh?'zh-Hant':'en'
+ document.title=t('title')+' · NC-s'
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t))
+ document.querySelectorAll('[data-hint]').forEach(e=>{
+  e.title=t(e.dataset.hint);e.setAttribute('aria-label',e.title)
+ })
+ if(!web){
+  $('fallback').setAttribute('aria-label',t('setup'))
+  $('fallback').title=t('setup')
+ }
+ updateNavigation(zh)
+ $('decision').title=t('focus')
+ $('scenario').replaceChildren()
+ for(const id of ['checkouts','diagnosis']){
+  const group=document.createElement('optgroup')
+  group.label=t(id)
+  for (const [name,config] of Object.entries(scenarios)){
+   if (Boolean(config.kind || name==='compensation')===(id==='checkouts')) group.append(new Option(t(name),name))
+  }
+  $('scenario').append(group)
+ }
+ $('scenario').value=scenario
+}
+function cards(){
+ const audit=scenario==='deadlock', duplicate=scenario==='concurrent'
+ const skew=scenario==='write-skew', payment=scenario==='compensation'
+ const cols=audit?[t('graph'),t('locks'),'07 + 08',t('batch')+' 7',t('batch')+' 8']:
+  skew?[t('roster'),t('onDuty'),t('shift')+' 01','A · Mira','B · Noah']:
+  payment?[t('settlement'),t('net'),'USD',t('refunds'),t('orders')]:
+  [t('store'),t('left'),t('batch')+' 07',t('owner'),t('orders')]
+ ;['store','availableTitle','lot','lockTitle','orderTitle'].forEach((id,i)=>text(id,cols[i]))
+ for(const w of buyers){
+  const retryable=!!scenarios[scenario].kind || (payment && w==='A')
+  const name=payment?t(w==='A'?'worker':'provider'):duplicate?t(w==='A'?'first':'second'):w==='A'?'Mira':'Noah'
+  const keys=payment?(w==='A'?['orderId','write','refundKey','attempts']:['charge','amount','returned','refund']):
+    scenario==='isolation' && w==='B'?['readBefore','readAfter','readAgain','receipt']:
+    skew?['saw','planned','attempt']:audit?['held','need','attempt']:['key',duplicate?'payload':'read','write','receipt']
+  const action=t(payment?'tryRefund':'retryAction')
+  $(w).innerHTML='<div class="over"><h2><span class="mark">'+w+'</span><span class="name">'+name+
+   '</span></h2>'+(retryable?'<button class="retry" id="'+w+'retry">'+svg('retry')+
+   action+'</button>':'')+'</div><div class="status" id="'+w+'status"></div><dl>'+
+   keys.map(k=>'<dt>'+t(k)+'</dt><dd id="'+w+k+'"></dd>').join('')+'</dl>'
+  if(retryable){
+   $(w+'retry').setAttribute('aria-label',action+' '+name)
+   $(w+'retry').onclick=()=>{
+    if(payment && canRetry(frames[position])) {
+     // Follow the recorded retry path from the failed delivery.
+     seek(position+2)
+     return
+    }
+    if(position!==frames.length-1 || extra.length>=retryLimit || (payment && !frames[position].state.payment.reconciled))return
+    extra.push(w)
+    rebuild()
+    seek(frames.length-1)
+    $(w+'retry').focus({preventScroll:true})
+   }
+  }
+ }
+}
+const canRetry=f=>['503','TIMEOUT'].includes(f.op)
+function displayVault(s) {
+ const issued=Object.keys(s.receipts).length
+ const badge=(name,tone,headline,empty,version,owner,orders,detail)=>{
+  text('health',t(name))
+  $('health').dataset.tone=tone
+  text('count',headline)
+  $('count').parentNode.dataset.empty=empty
+  text('version',version)
+  text('owner',owner)
+  text('orders',orders)
+  text('takeaway',detail)
+  $('takeaway').dataset.tone=tone
+ }
+ if(s.payment){
+  const p=s.payment,net=p.captured-p.refunded
+  const due=net>0 && s.intent.cancelled
+  const status=['unlinked','located'].includes(s.A.status)?s.A.status:s.A.status==='manualReview'?'manualReview':p.reconciled?'reconciled':p.refund?'review':due?'outstanding':net?'paid':'ready'
+  const formula=t('cashFlow')+' · $'+p.captured+' − $'+p.refunded+' = $'+net+' · '+t('left')+' '+s.stock
+  badge(status,due?'bad':p.refund&&!p.reconciled?'warn':'','$'+net,!net,'USD',Object.keys(s.refunds).length,issued,formula)
+ } else if(s.roster) {
+  const count=buyers.filter(w=>s.roster[w]).length
+  const duty=w=>t(s.roster[w]?'onDuty':'offDuty')
+  badge(count?'coverage':'noCoverage',count?'':'bad',count,!count,'',duty('A'),duty('B'),t('coverageRule')+' · '+count+' / 2')
+ } else if(s.holders) {
+  const status=auditStatus(s),locked=Object.values(s.holders).filter(Boolean).length
+  const waits=buyers.filter(w=>s[w].need && s.holders[s[w].need]).map(w=>w+' → '+s.holders[s[w].need])
+  const tone=s.cycle?'bad':['cycleBroken','retrying'].includes(status)?'warn':''
+  badge(status,tone,locked,s.cycle,s.aborts?'40P01':'',s.holders[7]||t('free'),s.holders[8]||t('free'),waits.join(' · ')||t(status))
+ } else {
+  const broken=s.stock+issued!==1
+  const risk=mode==='unsafe'&&s.A.seen?.qty===1&&s.B.seen?.qty===1&&
+   ['readStock','pending','waiting','reserved'].includes(s.B.status)&&s.A.status!=='failed'
+  const formula=t('totals')+' · '+s.stock+' + '+issued+' = '+(s.stock+issued)+(broken?' ≠ 1':'')
+  badge(broken?'broken':risk?'unsafeRisk':'healthy',broken?'bad':risk?'warn':'',s.stock,s.stock===0,'v'+s.v,s.owner||t('free'),issued,formula)
+ }
+}
+
+function displayPair(pair){
+ let oversold=false
+ pair.forEach(({frame,index,last,held},i)=>{
+  const id=i?'other':'primary'
+  const {stock,receipts}=frame.state
+  const ids=Object.values(receipts),sum=stock+ids.length
+  const bad=sum!==1
+  oversold ||= bad
+  const label=index===last?t('complete'):held?t('hold'):frame.who+' · '+frame.op
+  text(id+'Step',pad(index)+' / '+pad(last))
+  $(id+'Stats').innerHTML=
+    '<dl class="tallies"><div><dt>'+t('store')+'</dt><dd data-stat="stock">'+stock+'</dd></div>'+
+    '<div><dt>'+t('orders')+'</dt><dd data-stat="receipts">'+ids.length+'</dd></div></dl>'+
+    '<div class="balance" data-tone="'+(bad?'bad':'good')+'"><b>'+t(bad?'broken':'healthy')+'</b>'+
+    '<span class="mono">'+stock+' + '+ids.length+' = '+sum+(bad?' ≠ 1':'')+'</span></div>'+
+    '<div class="issued">'+t('committed')+'<b>'+ (ids.join(' · ')||'—')+'</b></div>'+
+    '<div class="pairEvent"><small>'+label+'</small><h3>'+frame.title[+zh]+'</h3><p>'+frame.body[+zh]+'</p></div>'+
+    '<code></code>'
+  $(id+'Stats').querySelector('code').textContent=frame.sql
+ })
+ text('health',t(oversold?'broken':'paired'))
+ $('health').dataset.tone=oversold?'bad':''
+ text('takeaway',t('pairRule'))
+ $('takeaway').dataset.tone=oversold?'bad':''
+}
+function observations(run){
+ // Slice at the selected event before rendering the live card. The outcome
+ // panel below uses the full run, as explicitly labelled.
+ const reads=run.filter(f=>f.who==='B' && f.op==='SELECT').map(f=>f.state.B.seen)
+ const retry=run.find(f=>f.who==='B' && f.op==='RETRY')
+ return [reads[0],reads[1],retry?.state.B.seen]
+}
+function comparison(p){
+ const run=p===mode && !compare?frames:simulate(scenario,p)
+ const last=run.at(-1).state
+ const ids=Object.values(last.receipts)
+ if(last.roster) return last.roster.B?[t('oneStays'),'good']:[t('nobody'),'bad']
+ if(last.payment) {
+  const {attempts,reconciled}=last.payment
+  const result=last.A.status==='manualReview'?t('manualReview'):reconciled?t('refundOnce'):t('outstanding')
+  return [result+' · '+attempts+' '+t(attempts===1?'sentOnce':'sent'),reconciled?'good':'bad']
+ }
+ if(scenario==='deadlock') return [t(last.aborts?'rolled':'orderedDone'),last.aborts?'warn':'good']
+ if(scenario==='isolation'){
+  const [first,second,retried]=observations(run)
+  const path=[t('firstRead')+' '+first.qty,t('secondRead')+' '+second.qty]
+  if(retried)path.push('40001',t('retryRead')+' '+retried.qty)
+  path.push(t('finalRead')+' '+last.B.seen.qty)
+  return [path.join(' → '),'']
+ }
+ if(scenario==='concurrent') return [t({match:'repeat',mismatch:'invalid',newkey:'unavailable',takeover:'rescued'}[p]),p==='mismatch'?'warn':'good']
+ const winners=ids.map(id=>id==='R-101'?'A':'B')
+ const suffix=p===mode && extra.length?' · '+t('retryCount')+' '+extra.length:''
+ return [winners.join(' + ')+' · '+t(ids.length===2?'two':'one')+suffix,ids.length===2?'bad':'good']
+}
+function rebuild(){
+ const config=scenarios[scenario],kind=config.kind||scenario
+ frames=compare?compareSales(mode,compare):simulate(scenario,mode,extra,recovery)
+ $('lab').dataset.scenario=scenario
+ $('lab').dataset.paired=!!compare
+ $('split').hidden=scenario!=='overselling'
+ $('recovery').hidden=scenario!=='compensation'
+ $('outcomes').dataset.scenario=scenario
+ text('outcomeTiming',t(scenario==='isolation'?'snapshot':scenario==='compensation'?'timing':'finish'))
+ $('split').setAttribute('aria-pressed',!!compare)
+ $('duel').hidden=!compare
+ if(compare){
+  text('primaryTitle',t(mode))
+  $('opponent').replaceChildren(...config.options.filter(p=>p!==mode).map(p=>new Option(t(p),p)))
+  $('opponent').value=compare
+ }
+ $('seek').max=frames.length-1
+ $('guard').innerHTML=config.options.map(p=>
+  '<button data-mode="'+p+'" aria-pressed="'+(p===mode)+'">'+t(p)+'</button>').join('')
+ $('guard').dataset.size=config.options.length
+ $('guard').dataset.scenario=scenario
+ $('guard').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+  if(mode===btn.dataset.mode)return
+  if(compare===btn.dataset.mode)compare=mode
+  mode=btn.dataset.mode
+  reset((inspecting || mode==='capture-gap')?'decision':position===frames.length-1?'last':'start')
+  $('guard').querySelector('[aria-pressed=true]').focus({preventScroll:true})
+ })
+ text('summary',t(kind+'Story'))
+ text('strategy',t(compare?'compareHint':scenario==='write-skew'?(mode==='rr'?'skewRR':'skewSerial'):mode+'Hint'))
+ text('timelineTitle',t(scenario==='compensation'?'auditLog':'timeline'))
+ const logTitle=f=>f.pair?f.pair.map(p=>p.held?t(p.index===p.last?'complete':'hold'):p.frame.title[+zh]).join('  /  '):f.title[+zh]
+ $('events').innerHTML=frames.map((f,i)=>
+  '<li><button class="event" data-who="'+f.who+'" data-op="'+f.op+'" data-step="'+i+'"><span>'+pad(i)+'</span><span class="badge">'+
+  (f.pair?'↔':f.who)+'</span><span>'+logTitle(f)+'</span><span class="mono">'+(f.pair?'':f.op)+'</span></button></li>').join('')
+ $('results').innerHTML=config.options.map(p=>{
+  const [outcome,tone]=comparison(p)
+  return '<div class="result '+(p===mode?'chosen':'')+'"><button data-show="'+p+'">'+t(p)+svg('chev')+
+   '</button><span class="mono" data-tone="'+tone+'">'+outcome+'</span></div>'
+ }).join('')
+ text('rule',t(kind==='race'?(mode==='unsafe'?'problem':'rule'):kind+'Rule'))
+ cards()
+}
+function display(){
+ const f=frames[position],s=f.state,last=frames.length-1,finished=position===last
+ $('decision').setAttribute('aria-pressed',position===decision(frames))
+ if(f.pair)displayPair(f.pair)
+ else displaySingle(f,s,finished)
+ displayControls(last,finished)
+ saveLink()
+}
+function displayRecovery(f,s){
+ const job=s.jobs[s.intent.charge]
+ const p=s.payment
+ const headline=p.attempts+' '+t(p.attempts===1?'sentOnce':'sent')+'  ·  '+t('refundOnce')+'  ·  '+t('net')+' $'+(p.captured-p.refunded)
+ text('strategy',p.reconciled?headline:t(f.op==='CRASH'?'crashHint':f.op==='RESTART'?'restartHint':mode+'Hint'))
+ $('lab').dataset.reconciled=p.reconciled
+ text('providerState',p.refund||p.charge||'—')
+ $('providerState').dataset.tone=p.refund?(p.refunded===p.captured?'good':'warn'):''
+
+ text('intentState',s.intent.order+' · '+(s.intent.charge||'—'))
+ text('workerState',t(s.worker))
+ $('workerState').dataset.tone=s.worker==='offline'?'bad':'good'
+ text('jobState',t(!job?'empty':job.review?'manualReview':job.done?'closed':'queuedJob'))
+ $('jobState').dataset.tone=job?.review?'bad':job?.done?'good':job || s.worker==='offline'?'warn':''
+ const action=f.op==='CRASH'?'restart':f.op==='RESTART'?'recover':
+   s.payment.reconciled || job?.review?'crash':s.payment.confirmed?'reconcile':
+   canRetry(f)?'resend':job || f.op==='SCAN'?'dispatch':'crash'
+ text('reconcileLabel',t(mode==='refund-short'?'verify':'closeJob'))
+ text('crashLabel',t(s.payment.reconciled || job?.review?'crashAgain':'crash'))
+ const moveFocus=$('recovery').contains(document.activeElement)
+ for(const button of $('recovery').querySelectorAll('button'))button.hidden=button.id!==action
+ if(moveFocus)$(action).focus({preventScroll:true})
+}
+function displaySingle(f,s,finished) {
+ displayVault(s)
+ for(const w of buyers){
+  const lane=s[w],status=lane.status
+  $(w).dataset.active=f.who===w
+  text(w+'status',t(status))
+  $(w+'status').dataset.tone=['waiting','conflict','lost','unknown','refundFailed','queued','restarted','found'].includes(status)?'warn':
+   ['failed','declined','rejected','crashed','partial','manualReview'].includes(status)?'bad':['done','reused','refunded','reconciled','staying'].includes(status)?'good':''
+  if(s.payment){
+    const p=s.payment
+    if(w==='A'){
+     displayRecovery(f,s)
+     text('AorderId',p.order)
+     text('Awrite',lane.stage??'—')
+     text('ArefundKey',s.intent.key)
+     text('Aattempts',p.attempts)
+     $('Aretry').disabled=!(finished && p.reconciled && extra.length<retryLimit || canRetry(f))
+     $('Aretry').title=t(finished && extra.length>=retryLimit?'retryLimit':'retryRefundHint')
+    }else{
+     text('Bcharge',p.charge||'—')
+     text('Bamount','$'+p.captured)
+     text('Breturned','$'+p.refunded)
+     text('Brefund',p.refund||'—')
+    }
+  }else if(scenario==='isolation' && w==='B'){
+    const reads=observations(frames.slice(0,position+1))
+    for(const [i,id] of ['BreadBefore','BreadAfter','BreadAgain'].entries()){
+      const seen=reads[i]
+      text(id,seen?seen.qty+' · v'+seen.v:'—')
+      $(id).dataset.tone=seen && seen.v<s.v?'warn':''
+    }
+    text('Breceipt',lane.receipt||'—')
+  }else if(s.roster){
+    text(w+'saw',lane.seen??'—')
+    text(w+'planned',lane.stage===false?t('offDuty'):'—')
+    text(w+'attempt',lane.attempt)
+  }else if(s.holders){
+    text(w+'held',lane.held.join(' + ')||'—')
+    text(w+'need',lane.need||'—')
+    text(w+'attempt',lane.attempt)
+  }else{
+    text(w+'key',lane.key)
+    if(lane.payload)text(w+'payload',zh?(lane.payload==='Student'?'學生':'正價'):lane.payload)
+    else text(w+'read',lane.seen?lane.seen.qty+' · v'+lane.seen.v:'—')
+    text(w+'write',lane.stage??'—')
+    text(w+'receipt',lane.receipt==='staged'?t('staged'):lane.receipt||'—')
+    const retry=$(w+'retry')
+    if(retry){
+     retry.disabled=!finished || extra.length>=retryLimit
+     retry.title=t(!finished?'retryHint':extra.length>=retryLimit?'retryLimit':'retryReady')
+    }
+  }
+  const wire=$('w'+w.toLowerCase())
+  const flow=status==='waiting'?'wait':s.owner===w||lane.held?.length?'lock':''
+  wire.dataset.flow=flow
+  wire.innerHTML='<b>'+svg(flow||(['done','reused'].includes(status)?'check':w==='A'?'arrow':'left'))+'</b>'
+ }
+ text('syntax',['CRASH','RESTART','PRESAVE'].includes(f.op)?t('process'):s.payment && ['LOOKUP','CAPTURE','SEND','RETRY','TIMEOUT','503','REFUND','REPLAY'].includes(f.op)?'API':'SQL')
+ const workerStep=['CRASH','RESTART','SCAN','QUEUE','SEND','RETRY','RECONCILE','REVIEW'].includes(f.op)
+ text('actor',s.payment?t(workerStep?'process':f.who==='A'?'worker':'provider'):f.who==='S'?'SYS':'TX '+f.who)
+ $('actor').dataset.who=f.who
+ text('event',f.title[+zh])
+ text('message',f.body[+zh])
+ // Only fixed SQL in the model is displayed. Escape text before highlighting.
+ $('sql').innerHTML=f.sql.replaceAll('&','&amp;').replaceAll('<','&lt;')
+  .replace(/\b(RETURNING|CONFLICT|ON|UPDATE|SELECT|FROM|WHERE|FOR|BEGIN|SET|COMMIT|ROLLBACK|INSERT|INTO|VALUES|AND)\b/g,'<b>$1</b>')
+  .replace(/'[^']*'/g,'<i>$&</i>')
+}
+function displayControls(last,finished){
+ $('seek').value=position
+ $('seek').setAttribute('aria-valuetext',position+' / '+last+' · '+(frames[position].pair?frames[position].pair.map(p=>p.frame.title[+zh]).join(' / '):frames[position].title[+zh]))
+ $('seek').style.setProperty('--pct',position/last*100+'%')
+ // A halted audit is a prefix. Only a deliberate operator action can extend it.
+ const halted=finished && ['CRASH','RESTART'].includes(frames[position].op)
+ const restart=frames[position].op==='CRASH'
+ text('progress',halted?t(restart?'stopped':'scanDue'):pad(position)+' / '+pad(last))
+ $('next').dataset.gate=halted?(restart?'restart':'recover'):''
+ text('nextLabel',halted?t(restart?'resumeAction':'scanAction'):t('step'))
+ if(halted)$('seek').setAttribute('aria-valuetext',t(restart?'stopped':'scanDue')+' · '+frames[position].title[+zh])
+ $('play').innerHTML=svg(timer?'pause':'play')+t(timer?'pause':finished?'replay':'play')
+ $('back').disabled=position===0
+ $('end').disabled=finished
+ $('next').disabled=finished && !halted
+ text('speed',rate+'×')
+ $('speed').title=t('speed')
+ $('speed').setAttribute('aria-label',t('speed')+' '+rate+'×')
+ const list=$('events')
+ const buttons=list.querySelectorAll('button')
+ buttons.forEach((e,i)=>{
+  e.classList.toggle('future',i>position)
+  if(i===position)e.setAttribute('aria-current','step')
+  else e.removeAttribute('aria-current')
+ })
+ const active=buttons[position].getBoundingClientRect(),bounds=list.getBoundingClientRect()
+ if(active.top<bounds.top)list.scrollTop+=active.top-bounds.top
+ else if(active.bottom>bounds.bottom)list.scrollTop+=active.bottom-bounds.bottom
+}
+function pause(){clearInterval(timer);timer=null}
+function seek(i,inspect=false){
+ pause()
+ inspecting=inspect
+ position=Math.max(0,Math.min(i,frames.length-1))
+ display()
+}
+function run(){
+ inspecting=false
+ if(position===frames.length-1)position=0
+ timer=setInterval(()=>{
+  position++
+  if(position===frames.length-1)pause()
+  display()
+ },1650/rate)
+ display()
+}
+$('play').onclick=()=>timer?seek(position):run()
+$('reset').onclick=()=>reset('start')
+$('back').onclick=()=>seek(position-1)
+$('next').onclick=()=>{
+ const gate=$('next').dataset.gate
+ if(!gate)return seek(position+1)
+ $(gate).click()
+ $('recovery').scrollIntoView({block:'nearest'})
+}
+$('end').onclick=()=>seek(frames.length-1)
+$('seek').oninput=e=>seek(Number(e.target.value))
+$('speed').onclick=()=>{
+ rate=rate===1 ? 2 : rate===2 ? 0.5 : 1
+ if(timer){pause();run()}else display()
+}
+$('events').onclick=e=>{
+ const btn=e.target.closest('[data-step]')
+ if(btn)seek(+btn.dataset.step)
+}
+$('jump').onclick=()=>{$('outcomes').focus();$('outcomes').scrollIntoView({block:'nearest'})}
+function reset(location='start'){
+ pause()
+ extra=[]
+ recovery=undefined
+ rebuild()
+ seek(location==='last'?frames.length-1:location==='decision'?decision(frames):0,location==='decision')
+}
+// Extend a stopped audit only when the operator acts. On replay, follow
+// the existing branch so inspecting a past crash preserves extra retries.
+function recoverTo(stage,op){
+ const index=frames.findIndex(f=>f.op===op)
+ if(index>=0 && recovery && position<=index){
+  seek(index)
+  return
+ }
+ pause()
+ recovery=stage
+ extra=[]
+ rebuild()
+ seek(frames.findIndex(f=>f.op===op))
+}
+// On short screens keep the worker controls and current event together.
+$('recovery').addEventListener('click',e=>{
+ if(e.isTrusted && e.target.closest('button') && matchMedia('(max-width:800px)').matches){
+  const top=$('recovery').getBoundingClientRect().top
+  if(top<0 || top>90)$('recovery').scrollIntoView({block:'start'})
+ }
+})
+$('crash').onclick=()=>recoverTo('crashed','CRASH')
+$('restart').onclick=()=>recoverTo('restarted','RESTART')
+$('recover').onclick=()=>recoverTo('recovered','QUEUE')
+$('dispatch').onclick=()=>seek(frames.findIndex((f,i)=>i>position && f.who==='B'))
+$('resend').onclick=()=>$('Aretry').click()
+$('reconcile').onclick=()=>seek(frames.findIndex(f=>f.op==='RECONCILE' || f.op==='REVIEW'))
+$('results').onclick=e=>{
+ const btn=e.target.closest('[data-show]')
+ if(!btn)return
+ if(mode===btn.dataset.show && !compare)seek(frames.length-1)
+ else{
+  compare=undefined
+  mode=btn.dataset.show
+  reset('last')
+ }
+ $('play').focus({preventScroll:true})
+ $('lab').scrollIntoView({block:'center'})
+}
+$('decision').onclick=()=>{
+ seek(decision(frames),true)
+ $('lab').scrollIntoView({block:'center'})
+}
+for(const id of ['en','zh']) {
+ $(id).onclick=()=>{
+  if(zh===(id==='zh'))return
+  zh=id==='zh'
+  initPanel()
+  rebuild()
+  display()
+ }
+}
+$('split').onclick=()=>{
+ compare=compare?undefined:mode==='atomic'?'unsafe':'atomic'
+ reset(inspecting?'decision':position===frames.length-1?'last':'start')
+}
+$('opponent').onchange=e=>{
+ compare=e.target.value
+ reset(inspecting?'decision':position===frames.length-1?'last':'start')
+}
+$('scenario').onchange=e=>{
+ compare=undefined
+ scenario=e.target.value
+ const config=scenarios[scenario]
+ mode=config.start||config.options[0]
+ reset(scenario==='overselling'?'last':'start')
+}
+initPanel()
+rebuild()
+const firstPosition=initial.step??defaultPosition()
+seek(firstPosition,firstPosition===decision(frames) && (initial.focus||firstPosition!==frames.length-1))
+
+function updateNavigation(chinese) {
+  const locale = chinese ? 'zh-Hant' : 'en'
+  const label = (english, traditional) => chinese ? traditional : english
+  const home = document.getElementById('portfolio')
+  home.href = 'https://nc-s.github.io/?lang=' + locale + '#projects'
+  home.setAttribute('aria-label',label('Back to NC-s portfolio in a new tab','在新分頁返回 NC-s 作品集'))
+  home.title = label('Back to portfolio','返回作品集')
+  document.getElementById('backLink').textContent = label('Portfolio','作品集')
+  document.getElementById('localCaption').textContent = label('Local simulation','本機模擬')
+  for (const id of ['en','zh']) {
+    document.getElementById(id).setAttribute('aria-pressed',String((id === 'zh') === !!chinese))
+  }
+  const share = document.getElementById('share')
+  share.title = t(web?'share':'setup')
+  share.setAttribute('aria-label',share.title)
+  document.getElementById('shareText').textContent = share.title
+}
+
+})()
+// Guided walkthrough, design notes and accessible keyboard help.
+;(() => {
+  const q = selector => document.querySelector(selector)
+  const fire = selector => q(selector).click()
+  const setField = (selector, value, type = 'input') => {
+    const field = q(selector)
+    field.value = String(value)
+    field.dispatchEvent(new Event(type, { bubbles: true }))
+  }
+  const cn = () => document.documentElement.lang.startsWith('zh')
+  const t = pair => pair[Number(cn())]
+  const icons = {
+    evidence:'M3 5h18v14H3Z M7 12l3 3 7-7',
+    load:'M7 4H5a2 2 0 0 0-2 2v14h18V6a2 2 0 0 0-2-2h-2 M9 2h6v4H9z M12 9v7m-3-3 3 3 3-3',
+    play:'M7 4 20 12 7 20Z', pause:'M8 5V19 M16 5V19',
+    notes:'M5 3h14v18H5z M9 8h6 M9 12h6 M9 16h3',
+    keyboard:'M2 5h20v14H2z M6 9h.1 M10 9h.1 M14 9h.1 M18 9h.1 M6 12h.1 M10 12h.1 M14 12h.1 M18 12h.1 M8 15h8',
+    close:'M6 6l12 12M6 18 18 6', left:'M15 5l-7 7 7 7', right:'M9 5l7 7-7 7',
+    replay:'M4 4v6h6M4.6 9A8 8 0 1 1 5 16'
+  }
+  const anchor = '.intro'
+  const shortcuts = [
+    [' ','Space',['Play or pause','播放或暫停'],()=>fire('#play')],
+    ['arrowleft','←',['Previous event','上一事件'],()=>fire('#back')],
+    ['arrowright','→',['Next event','下一事件'],()=>fire('#next')],
+    ['d','D',['Inspect the turning point','查看關鍵步驟'],()=>fire('#decision')]
+  ]
+  const question = ['How do you recover a payment after a failed sale?','交易失敗後，如何找回已扣的款項？']
+  const notes = [
+    [['Why it matters','實際影響'],['Inventory can show zero even when two people hold the last ticket. Check stock and committed receipts together.','即使兩人同時拿到最後一張票，餘票仍可顯示為零。要同時核對庫存和已提交的收據。']],
+    [['Design decision','設計取捨'],['An atomic update checks remaining stock inside the write. A payment provider has its own ledger, so an inventory rollback needs a separate refund if the charge was captured.','原子更新在寫入時檢查餘額。支付服務有獨立帳簿，若已扣款，庫存交易回滾後還需另外退款。']],
+    [['Recovery','復原流程'],['Record the charge and refund key before reserving stock. A recovery worker finds cancelled orders without a receipt or refund job. Reuse the same key on retry and reconcile against the provider’s refund ID.','預留庫存前保存扣款紀錄及退款識別碼。復原程序會找出已取消且沒有收據及退款工作的扣款。重試時沿用該識別碼，再以支付服務的退款編號核對。']],
+    [['Limits','限制'],['Fixed schedules make the race repeatable. Saved records survive the simulated crash in memory. Opening a shared setup reconstructs the run from its URL. No funds move.','預設次序讓競爭情況可重現。模擬中斷時，已保存紀錄會留在記憶體。開啟分享連結會以網址設定重建模型。全程沒有真實金錢交易。']]
+  ]
+  function refund(actions) {
+    setField('#scenario','compensation','change')
+    for(const id of actions) fire('#'+id)
+  }
+  const steps = [
+    [['Paid, but no ticket','已扣款，卻沒有票'],['The inventory transaction rolls back. The payment provider still holds $40.','庫存交易回滾後，支付服務商仍保留 40 美元扣款。'],()=>{refund([]);setField('#seek',4);return '.deck'}],
+    [['A job goes missing','退款工作遺失'],['The worker stops before writing the refund job. The saved order and its charge ID survive, but the queue is empty.','工作程序在保存退款工作前當機。訂單和扣款編號仍在，佇列卻是空的。'],()=>{refund(['crash']);return '#recovery'}],
+    [['Restart and scan','重啟並掃描'],['Recovery finds a cancelled order with a charge and no receipt. It creates one refund job for CH-42.','工作程序重啟後發現一筆已取消、已扣款卻沒有收據的訂單，為 CH-42 建立一項退款工作。'],()=>{refund(['crash','restart','recover']);return '#recovery'}],
+    [['Refunded, reply lost','退款成功，回應遺失'],['The provider returns $40. The worker still needs confirmation, even though the net charge is already zero.','服務商已退回 40 美元，淨扣款為零。回應遺失，工作程序仍未收到確認。'],()=>{refund(['crash','restart','recover','dispatch']);return '.deck'}],
+    [['Two requests, one refund','兩次請求，一次退款'],['Retrying RF-42 returns the original refund RFND-1. The worker matches the amount and charge ID, then closes the job.','以 RF-42 重試會找回原有退款 RFND-1。工作程序核對金額與扣款編號後結案。'],()=>{refund(['crash','restart','recover','dispatch','resend','reconcile']);return '.deck'}]
+  ]
+  const create = (tag, cls, parent, text) => {
+    const element = document.createElement(tag)
+    element.className = cls
+    if (text != null) element.textContent = text
+    if (parent) parent.append(element)
+    return element
+  }
+  const bar = create('div','nc-bar')
+  bar.setAttribute('data-companion','')
+  q(anchor).after(bar)
+  const dialog = create('dialog','nc-dialog',document.body)
+  dialog.setAttribute('aria-labelledby','ncHeading')
+  const head = create('div','nc-top',dialog)
+  const heading = create('h2','',head)
+  heading.id = 'ncHeading'
+  const content = create('div','nc-body',dialog)
+  const tour = create('aside','nc-transport',document.body)
+  tour.hidden = true
+  const progress = create('div','nc-progress',tour)
+  progress.setAttribute('aria-hidden','true')
+  const bars = steps.map(() => create('span','',progress))
+  const caption = create('div','nc-caption',tour)
+  caption.setAttribute('aria-live','polite')
+  caption.setAttribute('aria-atomic','true')
+  const title = create('b','',caption)
+  const explanation = create('p','',caption)
+  const tray = create('div','nc-player',tour)
+  const labels = new Map()
+  function label(button, icon, pair, show) {
+    const value = t(pair)
+    button.title = value
+    button.setAttribute('aria-label',value)
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[icon]+'"/></svg>'
+    if (show) create('span','',button,value)
+    if (button.id==='engineeringNotes') create('span','nc-short',button,t(['Notes','工程筆記']))
+    if (button.id==='loadSetup') create('span','nc-short',button,t(['Load setup','載入設定']))
+  }
+  function control(parent,id,icon,pair,handler,show=false) {
+    const button = create('button','',parent)
+    button.id = id
+    button.type = 'button'
+    button.onclick = handler
+    if(pair) labels.set(button,[icon,pair,show])
+    return button
+  }
+  const notesTitle = ['Engineering notes','工程筆記']
+  const keysTitle = ['Keyboard shortcuts','鍵盤快捷鍵']
+  const trigger = control(bar,'quickTour','play',['30s tour','30 秒導覽'],()=>start(0),true)
+  trigger.setAttribute('aria-controls','tourPanel')
+  trigger.setAttribute('aria-expanded','false')
+  tour.id = 'tourPanel'
+  control(bar,'engineeringNotes','notes',notesTitle,()=>showHelp(false),true)
+  const evidenceButton=control(bar,'testEvidence','evidence',['PostgreSQL · 21 passed','PostgreSQL · 21 組通過'],showEvidence,true)
+  evidenceButton.setAttribute('aria-haspopup','dialog')
+  function showEvidence(){
+    if(!tour.hidden)stop(false)
+    heading.textContent=t(['PostgreSQL test report','PostgreSQL 測試紀錄'])
+    content.replaceChildren()
+    create('h3','',content,t(['21 checks passed in PostgreSQL 17.12','PostgreSQL 17.12 通過 21 組測試']))
+    create('p','',content,t(['This saved run used separate database sessions in a temporary local cluster. The browser replays a model. The payment provider is a test ledger in both cases.','這份紀錄來自臨時 PostgreSQL 叢集上的多條獨立連線。瀏覽器以模型重播流程，兩者的支付服務均由測試帳簿模擬。']))
+    create('h4','',content,t(['Five payment checks','五組付款驗證']))
+    const list=create('ul','nc-checklist',content)
+    for(const pair of [
+      ['Skip active, unpaid or receipted orders.','略過交易中、尚未付款或已有收據的訂單。'],
+      ['Two recovery scans insert one job after a disconnect.','連線中斷後，兩個復原程序只建立一項工作。'],
+      ['Redelivery leaves one $40 refund in the ledger.','回應遺失後重送，帳簿仍只有一筆 40 美元退款。'],
+      ['Mismatched records block reconciliation.','紀錄不符時拒絕結案。'],
+      ['Two workers close the job once. A new scan finds no gap.','兩個程序只結案一次，再次掃描沒有遺漏。']
+    ])create('li','',list,t(pair))
+    create('h4','',content,t(['Recorded output','執行紀錄']))
+    create('code','nc-command',content,'python3 tests/postgres.py --loopback')
+    const output=create('pre','nc-log',content,"PostgreSQL 17.12 (Debian 17.12-0+deb13u1)\nPASS unsafe receipts A,B\nPASS version receipts A\nPASS lock receipts A\nPASS atomic receipts A\nPASS rollback receipts B\nPASS decline receipts B\nPASS match two overlapping requests\nPASS mismatch two overlapping requests\nPASS takeover two overlapping requests\nPASS newkey two overlapping requests\nPASS READ COMMITTED second read and conditional update\nPASS REPEATABLE READ second read and conditional update\nPASS SERIALIZABLE second read and conditional update\nPASS REPEATABLE READ write skew, remaining on duty 0\nPASS SERIALIZABLE write skew, remaining on duty 1\nPASS deadlock, one victim, recovery and ordered row acquisition\nPASS recovery requires a cancelled, charged order without a receipt\nPASS disconnected worker, competing recovery scans and one refund job\nPASS disconnected sender and idempotent redelivery after lost reply\nPASS inconsistent amount, charge, key, intent or receipt prevents reconciliation\nPASS two reconcilers close the matching job once and a rescan creates no job")
+    output.lang='en'
+    output.tabIndex=0
+    create('p','nc-footnote',content,t(['The pre-save provider lookup is covered in the JavaScript model only. No external payment API was called.','保存前中斷的服務商查詢只在 JavaScript 模型中測試。全程無須連接外部付款 API。']))
+    dialog.showModal()
+    dialog.scrollTop=0
+  }
+  // Offline recipients paste only settings. Never navigate to a pasted address.
+  const loadTitle = ['Load setup','載入設定']
+  const fields = new Set('lang scenario strategy compare recovery retries step speed focus'.split(' '))
+  const scenarios = new Set('overselling write-failure payment lost-response compensation concurrent deadlock isolation write-skew'.split(' '))
+  function setupQueryFromText(value) {
+    const raw = value.trim()
+    if (!raw.startsWith('?') || raw.length > 2048 || raw.includes('#')) return
+    const params = new URLSearchParams(raw)
+    if (!params.size) return
+    for (const [key, setting] of params) {
+      if (!fields.has(key) || params.getAll(key).length !== 1 ||
+          !/^[A-Za-z0-9_.,+-]{1,80}$/.test(setting)) return
+    }
+    if (params.has('scenario') && !scenarios.has(params.get('scenario'))) return
+    if (params.has('lang') && !['zh-Hant','zh','en'].includes(params.get('lang'))) return
+    return '?' + params
+  }
+  function loadSetup() {
+    if (!tour.hidden) stop(false)
+    heading.textContent = t(loadTitle)
+    content.replaceChildren()
+    const form = create('form','nc-load',content)
+    const fieldLabel = create('label','',form,t(['Paste settings from Copy setup','貼上從「複製設定」取得的內容']))
+    fieldLabel.htmlFor = 'setupText'
+    const field = create('textarea','',form)
+    field.id = 'setupText'
+    field.rows = 3
+    field.placeholder = '?scenario=overselling&strategy=unsafe&compare=atomic&step=9'
+    field.spellcheck = false
+    field.autocomplete = 'off'
+    field.setAttribute('autocapitalize','off')
+    field.setAttribute('aria-describedby','setupHint setupError')
+    const error = create('p','nc-invalid',form)
+    error.id = 'setupError'
+    error.setAttribute('role','alert')
+    const hint = create('p','nc-footnote',form,t([
+      'This reloads the file and replaces the current run with the shared experiment.',
+      '這會重新開啟檔案，以分享的實驗取代目前的流程。'
+    ]))
+    hint.id = 'setupHint'
+    const apply = create('button','',form,t(['Load and restart','載入並重新開始']))
+    apply.type = 'submit'
+    field.oninput = () => {
+      error.textContent = ''
+      field.removeAttribute('aria-invalid')
+    }
+    form.onsubmit = e => {
+      e.preventDefault()
+      const query = setupQueryFromText(field.value)
+      if (!query) {
+        field.setAttribute('aria-invalid','true')
+        error.textContent = t(['Use a setup beginning with ? from this demo.','請貼上這個示範產生、以 ? 開頭的設定。'])
+        field.focus()
+        return
+      }
+      location.search = query
+    }
+    dialog.showModal()
+    field.focus()
+  }
+  if (location.protocol === 'file:') {
+    const load = control(bar,'loadSetup','load',loadTitle,loadSetup,true)
+    load.setAttribute('aria-haspopup','dialog')
+  }
+  control(bar,'keyHelp','keyboard',keysTitle,()=>showHelp(true),true)
+  control(head,'ncClose','close',['Close','關閉'],()=>dialog.close())
+  const previous = control(tray,'tourBack','left',['Previous step','上一步'],()=>move(-1))
+  const pause = control(tray,'tourPause',null,null,toggle,true)
+  const next = control(tray,'tourNext','right',['Next step','下一步'],()=>move(1))
+  control(tray,'tourExit','close',['End tour','結束導覽'],()=>stop(true))
+  const keys = [
+    ...shortcuts,
+    ['t','T',['Start the tour','開始導覽'],()=>start(0)],
+    ['n','N',notesTitle,()=>showHelp(false)],
+    ['l','L',['Copy setup','複製設定'],()=>fire('#share')],
+    ['r','R',['Reset the experiment','重設實驗'],()=>fire('#reset')],
+    ['?','?',keysTitle,()=>showHelp(true)]
+  ]
+  for (const [id,key] of [['quickTour','T'],['engineeringNotes','N'],['share','L'],['keyHelp','?']]) {
+    q('#'+id).setAttribute('aria-keyshortcuts',key)
+  }
+  let shortcutsEnabled = true
+  function showHelp(isKeys) {
+    if(!tour.hidden) stop(false)
+    heading.textContent = t(isKeys ? keysTitle : notesTitle)
+    content.replaceChildren()
+    if (isKeys) {
+      const option = create('label','nc-check',content)
+      const enabled = create('input','',option)
+      enabled.type = 'checkbox'
+      enabled.id = 'ncShortcuts'
+      enabled.checked = shortcutsEnabled
+      enabled.onchange = () => {shortcutsEnabled=enabled.checked}
+      create('span','',option,t(['Enable shortcuts on this page','啟用本頁快捷鍵']))
+      const rows = keys.concat([['','Esc',['Exit tour or close notes','結束導覽或關閉視窗']]])
+      for (const [,key,name] of rows){
+        const row = create('div','nc-keyline',content)
+        create('span','',row,t(name))
+        create('kbd','',row,key.trim())
+      }
+      create('p','nc-footnote',content,t(['During the tour, use Space to pause or resume and the arrow keys to move between steps. Form controls keep their own keyboard behaviour.','導覽時按空白鍵暫停或繼續，左右鍵切換步驟。操作表單時保留原有按鍵功能。']))
+    } else {
+      create('h3','',content,t(question))
+      for (const [name,body] of notes){
+        create('h4','',content,t(name))
+        create('p','',content,t(body))
+      }
+    }
+    dialog.showModal()
+  }
+  dialog.addEventListener('click', e => {
+    if (e.target !== dialog) return
+    const box = dialog.getBoundingClientRect()
+    if(e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) dialog.close()
+  })
+  let index=0, elapsed=0, clock=0, handle=0, target=null, playing=false, done=false
+  const quiet = matchMedia('(prefers-reduced-motion: reduce)')
+  const duration = 30000 / steps.length
+  function draw() {
+    const [name,detail] = steps[index]
+    title.textContent = (index+1)+' / '+steps.length+'   ·   '+t(name)
+    explanation.textContent = t(detail)
+    previous.disabled = index===0
+    next.disabled = index===steps.length-1
+    if(done) label(pause,'replay',['Replay','重播'],true)
+    else if(playing) label(pause,'pause',['Pause','暫停'],true)
+    else label(pause,'play',['Resume','繼續'],true)
+    bars.forEach((el,n)=>el.style.setProperty('--played',n<index?1:n===index?elapsed/duration:0))
+  }
+  function translate() {
+    labels.forEach((args,button)=>label(button,...args))
+    tour.setAttribute('aria-label',t(['Guided tour','互動導覽']))
+    trigger.title = t(['Load a guided example in the lab','載入示範案例並開始導覽'])
+    if(!tour.hidden) {
+      draw()
+      requestAnimationFrame(follow)
+    }
+  }
+  new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+  translate()
+  function frame(now) {
+    if (!playing) return
+    elapsed = Math.min(duration,elapsed + Math.max(now-clock,0))
+    clock = now
+    if (elapsed >= duration) {
+      if(index+1<steps.length) return start(index+1)
+      playing=false
+      done=true
+      draw()
+      return
+    }
+    if(!quiet.matches)
+      bars[index].style.setProperty('--played',elapsed/duration)
+    handle = requestAnimationFrame(frame)
+  }
+  function follow() {
+    if(tour.hidden || !target) return
+    const space = innerHeight - tour.getBoundingClientRect().top + 18
+    document.body.style.setProperty('--tour-clearance',space+'px')
+    const bounds = target.getBoundingClientRect()
+    const room = Math.max(0,window.innerHeight-space)
+    const offset = Math.max(16,(room-bounds.height)/2)
+    window.scrollTo({top:scrollY+bounds.top-offset,behavior:'instant'})
+  }
+  function start(n,auto=true) {
+    cancelAnimationFrame(handle)
+    index=n
+    done=false
+    playing=auto
+    elapsed=0
+    target?.classList.remove('nc-highlight')
+    const opening=tour.hidden
+    tour.hidden=false
+    trigger.setAttribute('aria-expanded','true')
+    document.body.classList.add('nc-touring')
+    target=q(steps[index][2]())
+    target?.classList.add('nc-highlight')
+    draw()
+    if(opening || !tour.contains(document.activeElement) || document.activeElement.disabled)
+      pause.focus({preventScroll:true})
+    follow()
+    clock=performance.now()
+    if(playing) handle=requestAnimationFrame(frame)
+  }
+  function move(delta) {
+    const dest=index+delta
+    if(dest>=0 && dest<steps.length) start(dest,false)
+  }
+  function toggle() {
+    if(done) return start(0)
+    playing=!playing
+    cancelAnimationFrame(handle)
+    if(playing) {
+      clock=performance.now()
+      handle=requestAnimationFrame(frame)
+    }
+    draw()
+  }
+  function stop(restore) {
+    cancelAnimationFrame(handle)
+    playing=false
+    target?.classList.remove('nc-highlight')
+    target=null
+    tour.hidden=true
+    trigger.setAttribute('aria-expanded','false')
+    document.body.classList.remove('nc-touring')
+    document.body.style.removeProperty('--tour-clearance')
+    if(restore) {
+      const nearest = document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest('section,article')
+      const focus = nearest || trigger
+      if(focus!==trigger && !focus.hasAttribute('tabindex')) {
+        focus.setAttribute('tabindex','-1')
+        focus.addEventListener('blur',()=>focus.removeAttribute('tabindex'),{once:true})
+      }
+      focus.focus({preventScroll:true})
+    }
+  }
+  const resize = new ResizeObserver(()=>{ if (!tour.hidden) follow() })
+  resize.observe(tour)
+  window.addEventListener('resize',follow)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden && playing)toggle()})
+  document.addEventListener('click', e=>{
+    if(!tour.hidden && e.isTrusted && !tour.contains(e.target) && !e.target.closest('#en,#zh')) stop(false)
+  },true)
+  document.addEventListener('input', e=>{if(!tour.hidden && e.isTrusted)stop(false)},true)
+  document.addEventListener('keydown', e=>{
+    if(e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.isComposing || q('dialog[open]')) return
+    const key=e.key.toLowerCase()
+    if(!tour.hidden && key==='escape') { e.preventDefault();stop(true);return }
+    if(!shortcutsEnabled || (e.shiftKey && key!=='?')) return
+    if(e.target.isContentEditable || e.target.closest('input,select,textarea,[role=slider],[role=grid],[role=tab],[role=application]')) return
+    if(!tour.hidden){
+      if(key==='arrowright' || key==='arrowleft') { e.preventDefault();move(key==='arrowright'?1:-1) }
+      else if(key===' ' && (!e.target.closest('button,a,summary') || e.target===pause)) {
+        e.preventDefault()
+        if(!e.repeat) toggle()
+      }
+      return
+    }
+    if((key===' ' && e.target.closest('button,a,summary')) || (key.startsWith('arrow') && e.target.closest('[tabindex="0"]'))) return
+    const entry=keys.find(row=>row[0]===key)
+    if(!entry) return
+    e.preventDefault()
+    if(!e.repeat || key.startsWith('arrow')) entry[3]()
+  })
+})()
+
+</script>
+</body>
+</html>

@@ -17,7 +17,7 @@
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="preload" href="./pixel.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="shared.css">
-<link rel="stylesheet" href="home.css?v=12">
+<link rel="stylesheet" href="home.css?v=13">
 </head>
 <body>
 <header id="top">
@@ -69,7 +69,7 @@
     <h2 data-zh="關於我">About Me</h2>
     <div class="bio">
       <p data-zh="我在香港任職系統分析程式員，負責把業務需求轉化為手機應用、網頁系統和後端 API。近期項目包括支援兩個品牌的雙語應用、採購審批自動化和 CRM 工具。">As an Analyst Programmer in Hong Kong, I turn business requirements into mobile apps, web portals and the APIs behind them. Recent projects include a bilingual app for two brands, automated purchasing approvals and CRM tools.</p>
-      <p data-zh="付款成功但庫存更新失敗，系統應該怎樣處理？這些問題會影響資料庫交易的設計、重試機制，以及畫面如何向用戶交代結果。">What happens if a payment succeeds but the stock update fails? Questions like this shape how I design database transactions, handle retries and explain the outcome on screen.</p>
+      <p><a class="question" href="transaction-playground/?scenario=compensation&amp;strategy=refund-lost&amp;recovery=crashed&amp;step=5" target="_blank" rel="noopener noreferrer" aria-describedby="opens-tab" data-zh="付款成功但庫存更新失敗，系統應該怎樣處理？">What happens if a payment succeeds but the stock update fails?</a> <span data-zh="這些問題會影響資料庫交易的設計、重試機制，以及畫面如何向用戶交代結果。">Questions like this shape how I design database transactions, handle retries and explain the outcome on screen.</span></p>
       <p data-zh="工作以外，我會模擬高負載下的系統行為，用 Rust 編寫多人遊戲邏輯，亦會在瀏覽器中探索 3D 繪圖。">Outside work, I explore how software behaves under load, write multiplayer game logic in Rust and experiment with 3D graphics in the browser.</p>
     </div>
   </section>
@@ -79,12 +79,12 @@
       <div class="feature-text">
         <h3 id="observatory-title">System Observatory</h3>
         <p data-zh="在六個模擬服務中觸發資料庫延遲。對照 P50、P95 和 P99，再追蹤單一請求，找出瓶頸。">Trigger a database slowdown across six simulated services. Compare P50, P95 and P99 latency, then trace a single request to find the bottleneck.</p>
-        <a class="project-entry launch" href="system-observatory/" target="_blank" rel="noopener noreferrer" aria-labelledby="observatory-title dashboard-label opens-tab">
-          <span id="dashboard-label" data-zh="開啟儀表板">Open dashboard</span>
+        <a class="project-entry launch" href="system-observatory/#guide" target="_blank" rel="noopener noreferrer" aria-labelledby="observatory-title dashboard-label opens-tab">
+          <span id="dashboard-label" data-zh="開始故障排查">Start guided diagnosis</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11" stroke-width="2"/></svg>
         </a>
         <div class="shortcuts">
-          <a href="system-observatory/#guide" target="_blank" rel="noopener noreferrer" aria-describedby="opens-tab"><span data-zh="故障排查導覽">Guided diagnosis</span><span aria-hidden="true">↗</span></a>
+          <a href="system-observatory/" target="_blank" rel="noopener noreferrer" aria-describedby="opens-tab"><span data-zh="開啟儀表板">Open dashboard</span><span aria-hidden="true">↗</span></a>
           <a href="system-observatory/#waterfall" target="_blank" rel="noopener noreferrer" aria-describedby="opens-tab"><span data-zh="追蹤瀑布圖">Trace waterfall</span><span aria-hidden="true">↗</span></a>
         </div>
         <span id="opens-tab" hidden data-zh="在新分頁開啟">Opens in a new tab</span>
@@ -103,41 +103,33 @@
         </dl>
       </details>
     </article>
-    <div class="project-list">
-      <article>
-        <a class="project-entry secondary" href="booking-engine/" target="_blank" rel="noopener noreferrer" aria-labelledby="booking-title opens-tab" aria-describedby="booking-description">
-        <svg class="project-icon" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="7" width="32" height="29" rx="5"/><path d="M12 3v8m16-8v8M4 16h32M13 25l5 5 9-9"/></svg>
-        <span><strong id="booking-title">Booking Engine</strong><span id="booking-description" data-zh="模擬多人同時預約最後一個時段，展示如何處理衝突和重試。">A simulated race for the last slot shows how one booking wins and retries stay safe.</span><span class="watch" data-zh="觀看示範影片">Watch video</span></span>
+    <div class="project-list featured-pair">
+    <article class="study sql">
+      <a class="project-entry secondary" href="sql-query-visualiser/?scenario=lookup&amp;min=910&amp;section=compare&amp;planA=narrow&amp;planB=covered" target="_blank" rel="noopener noreferrer" aria-labelledby="sql-title sql-go opens-tab" aria-describedby="sql-description">
+        <svg class="project-icon" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="9" rx="14" ry="5"/><path d="M6 9v21c0 7 28 7 28 0V9M6 19c0 7 28 7 28 0"/></svg>
+        <span><strong id="sql-title">SQL Query Visualiser</strong><span class="metric"><b>717 → 6</b><span data-zh="次邏輯讀取">logical reads</span></span><span id="sql-description" data-zh="為何加上索引後，讀取次數反而比全表掃描更多？對照同樣傳回 712 筆訂單的兩個 SQL Server 執行計劃。">Why did an index read more than a table scan? Compare two SQL Server plans for the same 712 orders.</span><span class="watch" id="sql-go" data-zh="比較執行計劃">Compare execution plans</span></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11" stroke-width="2"/></svg>
       </a>
-        <details class="engineering" id="inside-booking">
-        <summary><span data-zh="工程筆記">Engineering Notes</span><span class="visually-hidden"> · Booking Engine</span></summary>
-        <dl>
-          <div><dt data-zh="問題">Problem</dt><dd data-zh="多位顧客同時看到最後一個空位。即使重送請求，也只應有一人預約成功。">Several guests see the last slot as available. Only one should receive a confirmation, even if someone retries.</dd></div>
-          <div><dt data-zh="架構">Architecture</dt><dd data-zh="顧客和職員介面共用記憶體內的預約表。每份草稿都記下所選時段的版本。">A shared in-memory calendar feeds the guest and staff views. Each draft records the version of the slot it read.</dd></div>
-          <div><dt data-zh="設計取捨">Design decision</dt><dd data-zh="確認時才核對版本，顧客可自由瀏覽時段。若草稿已過期，就要更新後再提交。">Checking the version at confirmation lets guests browse freely. A stale draft must be refreshed before it can be submitted again.</dd></div>
-          <div><dt data-zh="實作">Implementation</dt><dd data-zh="寫入失敗會還原先前狀態。用相同識別碼和資料重送成功的請求，只會取得原有確認紀錄。">A failed write restores the previous state. Repeating a successful request with the same key and details returns the original receipt.</dd></div>
-          <div><dt data-zh="限制與下一步">Limit and next step</dt><dd data-zh="示範可控制寫入次序，方便重現衝突。多用戶服務則需要資料庫交易和持久保存的請求紀錄。">The demo controls the order of writes for repeatable tests. A multi-user service would need database transactions and durable request records.</dd></div>
-        </dl>
+      <details class="engineering" id="inside-sql">
+        <summary><span data-zh="工程筆記">Engineering Notes</span><span class="visually-hidden"> · SQL Query Visualiser</span></summary>
+        <dl><div><dt data-zh="查詢條件">Workload</dt><dd data-zh="從 32,768 筆模擬訂單中，找出旺角分店金額達 HK$910 的訂單編號。">The query returns order IDs for purchases of HK$910 or more in Mong Kok. The dataset contains 32,768 synthetic orders.</dd></div>
+<div><dt data-zh="讀取成本">Read cost</dt><dd data-zh="SQL Server 實測全表掃描有 90 次邏輯讀取。非覆蓋索引搜尋需 5 次，另需 712 次回表讀取訂單編號。">SQL Server recorded 90 logical reads for the scan. A narrow index needed 5 reads for the seek and 712 to fetch missing IDs from the heap.</dd></div>
+<div><dt data-zh="設計取捨">Trade-off</dt><dd data-zh="將編號加入索引後，來源讀取降至 6 次。較闊的索引會佔用更多空間，亦增加寫入成本。邏輯讀取次數無法直接換算成執行時間。">Including the ID reduced source reads to six. A wider index also consumes space and adds work on writes. Logical reads alone cannot predict elapsed time.</dd></div></dl>
       </details>
-      </article>
-      <article>
-        <a class="project-entry secondary" href="model-viewer/" target="_blank" rel="noopener noreferrer" aria-labelledby="model-title opens-tab" aria-describedby="model-description">
-        <svg class="project-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="m20 3 16 8-16 8-16-8zM4 18l16 8 16-8M4 25l16 9 16-9M20 19v15"/></svg>
-        <span><strong id="model-title">3D Model Viewer</strong><span id="model-description" data-zh="透過機械鍵軸分解動畫和線框視圖，細看內部零件。">Watch a mechanical key switch come apart, then see its internal geometry in wireframe.</span><span class="watch" data-zh="觀看示範影片">Watch video</span></span>
+    </article>
+    <article class="study transaction">
+      <a class="project-entry secondary" href="transaction-playground/?scenario=compensation&amp;strategy=refund-lost&amp;recovery=crashed&amp;step=5" target="_blank" rel="noopener noreferrer" aria-labelledby="transaction-title transaction-go opens-tab" aria-describedby="transaction-description">
+        <svg class="project-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 17a15 15 0 0 1 26-7l3 4M34 5v9h-9M35 23a15 15 0 0 1-26 7l-3-4M6 35v-9h9M14 20l4 4 8-9"/></svg>
+        <span><strong id="transaction-title">Transaction Playground</strong><span class="metric"><b>US$40 → $0</b><span data-zh="兩次請求，一次退款">2 requests · 1 refund</span></span><span id="transaction-description" data-zh="扣款後工作程序突然中斷。找回遺漏的退款工作，再處理支付服務商回應遺失的情況。">A payment went through, then the worker crashed. Recover the missing refund and reconcile a lost reply.</span><span class="watch" id="transaction-go" data-zh="重啟程序，完成退款">Recover a refund</span></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11" stroke-width="2"/></svg>
       </a>
-        <details class="engineering" id="inside-model">
-        <summary><span data-zh="工程筆記">Engineering Notes</span><span class="visually-hidden"> · 3D Model Viewer</span></summary>
-        <dl>
-          <div><dt data-zh="問題">Problem</dt><dd data-zh="外殼遮住了彈簧。如何展示內部零件，同時保留各部件的相對位置？">The housing hides the spring. How can a viewer reveal the internal parts while keeping their positions clear?</dd></div>
-          <div><dt data-zh="架構">Architecture</dt><dd data-zh="六個網格組成鍵軸。軟件繪圖引擎透過同一部虛擬相機，呈現零件沿鍵軸方向分離的過程。">Six meshes form the switch. A software renderer draws the parts through a shared camera as they separate along the switch axis.</dd></div>
-          <div><dt data-zh="設計取捨">Design decision</dt><dd data-zh="固定相機和光源後，比較材質時就能看出表面處理如何改變反光。">Keeping the camera and lighting fixed makes it easier to see how a change in finish affects reflections.</dd></div>
-          <div><dt data-zh="實作">Implementation</dt><dd data-zh="每個零件都有獨立的位移量。切換至線框模式，就可以從同一角度查看表面下的三角網格。">Each part has its own offset. Wireframe mode reveals the triangles underneath the shaded surfaces without moving the camera.</dd></div>
-          <div><dt data-zh="限制與下一步">Limit and next step</dt><dd data-zh="用 CPU 繪圖方便逐步檢視運算過程。若要支援更密集的網格，下一步可比較 GPU 渲染的效能。">Drawing on the CPU keeps the pipeline easy to inspect. For denser meshes, a GPU renderer would be worth benchmarking.</dd></div>
-        </dl>
+      <details class="engineering" id="inside-transaction">
+        <summary><span data-zh="工程筆記">Engineering Notes</span><span class="visually-hidden"> · Transaction Playground</span></summary>
+        <dl><div><dt data-zh="故障">Failure</dt><dd data-zh="訂票失敗，工作程序在退款排程前中斷，留下已取消但仍有扣款的訂單。">The ticket could not be reserved. The worker stopped before queuing the refund, leaving a cancelled order with a charge.</dd></div>
+<div><dt data-zh="復原">Recovery</dt><dd data-zh="找回待處理工作。回應遺失後沿用相同退款識別碼重送，核對收據後才結案。">Recover the pending job, reuse the same refund key after a lost response and match the receipt before closing the order.</dd></div>
+<div><dt data-zh="驗證">Verification</dt><dd data-zh="瀏覽器模擬支付服務。獨立 PostgreSQL 測試涵蓋多個工作程序同時執行、連線中斷和重複對帳。">The browser uses a simulated payment provider. A separate PostgreSQL test suite exercises competing workers, disconnected sessions and duplicate reconciliation.</dd></div></dl>
       </details>
-      </article>
+    </article>
     </div>
   </section>
   <section class="wrap toolbox lower" id="expertise">
@@ -186,12 +178,63 @@
           <div><h3 data-zh="測試與品質保證">Testing &amp; QA</h3><p>Playwright&nbsp;· Android&nbsp;· iOS&nbsp;· Jira</p></div>
         </li>
       </ul>
+      <div class="project-list applied">
+      <article class="study cloud">
+      <a class="project-entry secondary" href="cloud-architecture-explorer/?architecture=ha&amp;demand=280&amp;initial=2" target="_blank" rel="noopener noreferrer" aria-labelledby="cloud-title cloud-go opens-tab" aria-describedby="cloud-description">
+        <svg class="project-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 30H9a7 7 0 0 1-1-14 12 12 0 0 1 23-1 8 8 0 0 1 0 15h-2M15 24l5-5 5 5M20 20v16"/></svg>
+        <span><strong id="cloud-title">Cloud Architecture Explorer</strong><span id="cloud-description" data-zh="流量突然上升，新執行個體尚未就緒。查看哪些請求獲接納，以及增加容量的成本。">Follow a traffic surge while new instances warm up. See which requests get through and what extra capacity costs.</span><span class="watch" id="cloud-go" data-zh="測試自動擴展">Test auto scaling</span></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11" stroke-width="2"/></svg>
+      </a>
+      <details class="engineering" id="inside-cloud">
+        <summary><span data-zh="工程筆記">Engineering Notes</span><span class="visually-hidden"> · Cloud Architecture Explorer</span></summary>
+        <dl><div><dt data-zh="流量">Traffic</dt><dd data-zh="每秒有 280 個請求，起初只有兩個執行個體就緒。逐步比較擴展前後接納及拒絕的請求量。">Start at 280 requests per second with two ready instances. Compare the accepted and rejected rates as capacity comes online.</dd></div>
+<div><dt data-zh="故障排查">Diagnosis</dt><dd data-zh="同時模擬 KMS 權限和網絡故障。必須恢復權限和網絡連線，才能再次接收訂單。">Try a KMS permissions failure alongside a blocked network path. Both must be restored to accept a new order.</dd>
+          <dd><a class="question" href="cloud-architecture-explorer/?scenario=healthy&amp;event=roleUp&amp;key=0&amp;hop=4" target="_blank" rel="noopener noreferrer" aria-describedby="opens-tab" data-zh="找出仍然無法下單的原因 ↗">Find the remaining fault ↗</a></dd></div>
+<div><dt data-zh="模擬範圍">Scope</dt><dd data-zh="容量、時間及成本均為模型參數，示範不會建立 AWS 資源。">Capacity, timings and cost are model inputs. This browser demo does not provision AWS resources.</dd></div></dl>
+      </details>
+    </article>
+      <article class="study booking">
+      <a class="project-entry secondary" href="booking-engine/#conflict" target="_blank" rel="noopener noreferrer" aria-labelledby="booking-title booking-go opens-tab" aria-describedby="booking-description">
+        <svg class="project-icon" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="7" width="32" height="29" rx="5"/><path d="M12 3v8m16-8v8M4 16h32M13 25l5 5 9-9"/></svg>
+        <span><strong id="booking-title">Booking Engine</strong><span id="booking-description" data-zh="取消預約後讓下一位顧客補上。切換顧客與職員視角，處理 60 秒候補暫留。">Give a cancelled slot to the next guest. Switch between a customer and staff to manage a 60-second hold.</span><span class="watch" id="booking-go" data-zh="試用共用預約日曆">Try the shared calendar</span></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11" stroke-width="2"/></svg>
+      </a>
+      <details class="engineering" id="inside-booking">
+        <summary><span data-zh="工程筆記">Engineering Notes</span><span class="visually-hidden"> · Booking Engine</span></summary>
+        <dl>
+          <div><dt data-zh="問題">Problem</dt><dd data-zh="多位顧客同時看到最後一個空位。即使重送請求，也只應有一人預約成功。">Several guests see the last slot as available. Only one should receive a confirmation, even if someone retries.</dd></div>
+          <div><dt data-zh="架構">Architecture</dt><dd data-zh="顧客和職員介面共用記憶體內的預約表。每份草稿都記下所選時段的版本。">A shared in-memory calendar feeds the guest and staff views. Each draft records the version of the slot it read.</dd></div>
+          <div><dt data-zh="設計取捨">Design decision</dt><dd data-zh="確認時才核對版本，顧客可自由瀏覽時段。若草稿已過期，就要更新後再提交。">Checking the version at confirmation lets guests browse freely. A stale draft must be refreshed before it can be submitted again.</dd></div>
+          <div><dt data-zh="實作">Implementation</dt><dd data-zh="寫入失敗會還原先前狀態。用相同識別碼和資料重送成功的請求，只會取得原有確認紀錄。">A failed write restores the previous state. Repeating a successful request with the same key and details returns the original receipt.</dd></div>
+          <div><dt data-zh="限制與下一步">Limit and next step</dt><dd data-zh="示範可控制寫入次序，方便重現衝突。多用戶服務則需要資料庫交易和持久保存的請求紀錄。">The demo controls the order of writes for repeatable tests. A multi-user service would need database transactions and durable request records.</dd></div>
+          <div><dt data-zh="示範影片">Walkthrough</dt><dd><a class="question" href="booking-engine/film.html" target="_blank" rel="noopener noreferrer" aria-describedby="opens-tab" data-zh="觀看搶位及回滾示範 ↗">Watch a conflict and rollback ↗</a></dd></div>
+        </dl>
+      </details>
+    </article>
+      </div>
   </section>
   <section class="wrap" id="lab">
     <div class="sectionhead">
       <h2 data-zh="互動實驗室">Harbour Lab</h2>
     </div>
     <div class="gallery">
+      <article class="viewer">
+        <a class="demo" href="model-viewer/" data-terms="3D mesh keycaps mechanical switch wireframe 鍵軸 線框 分解">
+          <div class="cover"><img src="model-viewer/poster.webp" width="1280" height="832" alt="" loading="lazy"></div>
+          <h3 id="model-title">3D Model Viewer</h3>
+          <p data-zh="觀看機械鍵軸分解，再以線框顯示內部結構。">Watch a mechanical switch come apart in wireframe.</p>
+        </a>
+        <details class="engineering" id="inside-model">
+        <summary><span data-zh="工程筆記">Engineering Notes</span><span class="visually-hidden"> · 3D Model Viewer</span></summary>
+        <dl>
+          <div><dt data-zh="問題">Problem</dt><dd data-zh="外殼遮住了彈簧。如何展示內部零件，同時保留各部件的相對位置？">The housing hides the spring. How can a viewer reveal the internal parts while keeping their positions clear?</dd></div>
+          <div><dt data-zh="架構">Architecture</dt><dd data-zh="六個網格組成鍵軸。軟件繪圖引擎透過同一部虛擬相機，呈現零件沿鍵軸方向分離的過程。">Six meshes form the switch. A software renderer draws the parts through a shared camera as they separate along the switch axis.</dd></div>
+          <div><dt data-zh="設計取捨">Design decision</dt><dd data-zh="固定相機和光源後，比較材質時就能看出表面處理如何改變反光。">Keeping the camera and lighting fixed makes it easier to see how a change in finish affects reflections.</dd></div>
+          <div><dt data-zh="實作">Implementation</dt><dd data-zh="每個零件都有獨立的位移量。切換至線框模式，就可以從同一角度查看表面下的三角網格。">Each part has its own offset. Wireframe mode reveals the triangles underneath the shaded surfaces without moving the camera.</dd></div>
+          <div><dt data-zh="限制與下一步">Limit and next step</dt><dd data-zh="用 CPU 繪圖方便逐步檢視運算過程。若要支援更密集的網格，下一步可比較 GPU 渲染的效能。">Drawing on the CPU keeps the pipeline easy to inspect. For denser meshes, a GPU renderer would be worth benchmarking.</dd></div>
+        </dl>
+      </details>
+      </article>
       <a class="demo" href="rain.html" data-terms="ferry weather rain sound lightning screensaver 渡輪 時鐘 閃電 雨聲">
         <div class="cover"><img src="covers/rain.png" width="480" height="336" alt="" loading="lazy"></div>
         <h3 data-zh="維港雨景">Harbour Rain</h3><p data-zh="看渡輪駛過雨夜的維港，迎接晨光。">Watch the ferry cross the harbour as night gives way to dawn.</p>
@@ -242,6 +285,6 @@
 <script src="harbour.js?v=7"></script>
 <script src="rain.js?v=10"></script>
 <script>const hk=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Hong_Kong",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});function showTime(){by("clock").textContent=hk.format(new Date);}showTime();setInterval(showTime,1000);const language=by("lang");const words=document.querySelectorAll("[data-zh]");words.forEach(el=>el.dataset.en=el.textContent);function translate(zh){document.documentElement.lang=zh?"zh-Hant":"en";words.forEach(el=>el.textContent=zh?el.dataset.zh:el.dataset.en);language.textContent=zh?"EN":"\u7E41\u4E2D";language.lang=zh?"en":"zh-Hant";language.setAttribute("aria-label",zh?"Switch to English":"\u5207\u63DB\u5230\u7E41\u9AD4\u4E2D\u6587");}language.onclick=()=>{const zh=document.documentElement.lang==="en";translate(zh);NCSLang.set(zh);};const initialLang=new URLSearchParams(location.search).get("lang");try{translate(initialLang?initialLang.startsWith("zh"):localStorage.getItem("language")==="zh");}catch{translate(initialLang?.startsWith("zh"));}</script>
-<script src="explore.js?v=10"></script>
+<script src="explore.js?v=11"></script>
 </body>
 </html>
