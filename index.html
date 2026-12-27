@@ -17,7 +17,7 @@
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="preload" href="./pixel.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="shared.css">
-<link rel="stylesheet" href="home.css?v=13">
+<link rel="stylesheet" href="home.css?v=14">
 </head>
 <body>
 <header id="top">
@@ -68,17 +68,23 @@
   <section class="wrap" id="about">
     <h2 data-zh="關於我">About Me</h2>
     <div class="bio">
-      <p data-zh="我在香港任職系統分析程式員，負責手機應用、網頁系統及雲端服務的全端開發。">I’m an Analyst Programmer based in Hong Kong, specialising in full-stack development across mobile, web and cloud.</p>
-      <p data-zh="我曾為兩個品牌開發雙語手機應用，將採購審批流程自動化，並開發 CRM 工具。工作涵蓋需求分析、API 與資料庫設計、AWS 部署及上線後支援。">I’ve developed a bilingual mobile app for two brands, automated purchasing approvals and built CRM tools. My work spans requirements analysis, API and database design, deployment on AWS and support after launch.</p>
+      <p data-zh="我為兩個品牌開發雙語預約 App，並設計後端 API，統一處理跨品牌預約限額和時段衝突。">I built a bilingual booking app for two brands. Its API checks booking limits across both brands and prevents conflicting appointments.</p>
+      <p data-zh="App 透過 Google Calendar 同步預約，並用 Microsoft Graph 發送電郵。我亦為採購團隊開發多級審批功能，讓修改過的採購單重新送審，並保留每次審批的紀錄。">The app syncs appointments with Google Calendar and sends email through Microsoft Graph. For purchasing teams, I built a multi-level approval process that sends edited orders back for review and keeps a record of each decision.</p>
       <p data-zh="工作以外，我喜歡研究系統效能，用 Rust 編寫多人遊戲邏輯，亦會嘗試即時 3D 繪圖。">Outside work, I explore system performance, write multiplayer game logic in Rust and experiment with real-time 3D graphics.</p>
     </div>
   </section>
   <section id="projects" class="wrap lower">
     <h2 data-zh="精選工程作品">Featured Projects</h2>
+    <div class="quick-demos" role="group" aria-labelledby="demo-label">
+      <span id="demo-label" class="visually-hidden" data-zh="直接開啟示範">Launch a demo</span>
+      <a href="system-observatory/#guide" target="_blank" rel="noopener noreferrer" aria-describedby="opens-tab" aria-labelledby="observatory-title direct-0"><span data-zh="追蹤訂單" id="direct-0">Trace</span><span aria-hidden="true">↗</span></a>
+      <a href="sql-query-visualiser/?scenario=lookup&amp;min=910&amp;section=compare&amp;planA=narrow&amp;planB=covered&amp;control=1" target="_blank" rel="noopener noreferrer" aria-describedby="opens-tab" aria-labelledby="sql-title direct-1"><span data-zh="SQL 計劃" id="direct-1">SQL plans</span><span aria-hidden="true">↗</span></a>
+      <a href="transaction-playground/?scenario=compensation&amp;strategy=refund-lost&amp;recovery=crashed&amp;step=5" target="_blank" rel="noopener noreferrer" aria-describedby="opens-tab" aria-labelledby="transaction-title direct-2"><span data-zh="退款復原" id="direct-2">Refund</span><span aria-hidden="true">↗</span></a>
+    </div>
     <article id="observatory">
       <div class="feature-text">
         <h3 id="observatory-title">System Observatory</h3>
-        <p data-zh="在六個模擬服務中觸發資料庫延遲。對照 P50、P95 和 P99，再追蹤單一請求，找出瓶頸。">Trigger a database slowdown across six simulated services. Compare P50, P95 and P99 latency, then trace a single request to find the bottleneck.</p>
+        <p data-zh="登入正常，下單卻很慢。從六個模擬服務中追蹤一筆訂單，沿 Gateway、Checkout 和 Postgres 找出瓶頸。">Why is checkout slow when sign-in still works? Follow an order through Gateway, Checkout and Postgres in a six-service simulation.</p>
         <a class="project-entry launch" href="system-observatory/#guide" target="_blank" rel="noopener noreferrer" aria-labelledby="observatory-title dashboard-label opens-tab">
           <span id="dashboard-label" data-zh="開始故障排查">Start guided diagnosis</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11" stroke-width="2"/></svg>
@@ -98,23 +104,23 @@
           <div><dt data-zh="問題">Problem</dt><dd data-zh="請求成功，畫面卻遲遲沒有回應。到底是哪個服務讓用戶久等？">A request can succeed and still feel slow. Which service kept the user waiting?</dd></div>
           <div><dt data-zh="架構">Architecture</dt><dd data-zh="六個模擬服務共用一組請求資料。服務圖、延遲圖表和追蹤瀑布圖從不同角度呈現同一宗事故。">Six simulated services share one stream of requests. The service map, latency chart and trace waterfall show the same incident from different angles.</dd></div>
           <div><dt data-zh="設計取捨">Design decision</dt><dd data-zh="上層服務的總耗時已包括等候下層服務的時間。切換至自身耗時，就能分辨延遲來自資料庫還是呼叫端。">A parent span includes time spent waiting for its child. Switching to self time separates database delays from work in the calling service.</dd></div>
-          <div><dt data-zh="實作">Implementation</dt><dd data-zh="儀表板收集時段內每個請求的耗時，再計算百分位數。繁忙時段的樣本較多，能反映實際請求量。">The dashboard calculates percentiles from individual requests across the selected window. Busy periods contribute more samples than quiet ones.</dd></div>
+          <div><dt data-zh="實作">Implementation</dt><dd data-zh="導覽會追蹤樣本中耗時最長、受影響的 POST /v1/orders。SLO 畫面用整段時間內的請求計算 P95，繁忙時段會佔較大比重。">The guide follows the slowest affected POST /v1/orders in the sample. The SLO view calculates P95 over all requests in the window, so a busy second contributes more samples than a quiet one.</dd></div>
           <div><dt data-zh="限制與下一步">Limit and next step</dt><dd data-zh="每個追蹤區段最多只有一次下層呼叫。若加入並行請求，可用關鍵路徑標示真正拖慢回應的工序。">Each span calls at most one child. Parallel calls would need a critical path view to show where overlapping work actually delays a response.</dd></div>
         </dl>
       </details>
     </article>
     <div class="project-list featured-pair">
     <article class="study sql">
-      <a class="project-entry secondary" href="sql-query-visualiser/?scenario=lookup&amp;min=910&amp;section=compare&amp;planA=narrow&amp;planB=covered" target="_blank" rel="noopener noreferrer" aria-labelledby="sql-title sql-go opens-tab" aria-describedby="sql-description">
+      <a class="project-entry secondary" href="sql-query-visualiser/?scenario=lookup&amp;min=910&amp;section=compare&amp;planA=narrow&amp;planB=covered&amp;control=1" target="_blank" rel="noopener noreferrer" aria-labelledby="sql-title sql-go opens-tab" aria-describedby="sql-description">
         <svg class="project-icon" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="9" rx="14" ry="5"/><path d="M6 9v21c0 7 28 7 28 0V9M6 19c0 7 28 7 28 0"/></svg>
-        <span><strong id="sql-title">SQL Query Visualiser</strong><span class="metric"><b data-zh="717 對 6">717 vs 6</b><span data-zh="次邏輯讀取">logical reads</span></span><span id="sql-description" data-zh="比較 SQL Server 2022 的非覆蓋索引與覆蓋索引。兩個計劃都傳回相同的 712 筆訂單。">Compare non-covering and covering indexes in SQL Server 2022. Both plans return the same 712 orders.</span><span class="watch" id="sql-go" data-zh="比較執行計劃">Compare execution plans</span></span>
+        <span><strong id="sql-title">SQL Query Visualiser</strong><span class="metric"><b data-zh="717 對 6">717 vs 6</b><span data-zh="次邏輯讀取">logical reads</span></span><span id="sql-description" data-zh="分別指定兩個索引，查出相同的 712 筆訂單。看看 SQL Server 為何寧願掃描全表，也不選第一個索引。">Two forced index plans, the same 712 orders. See why SQL Server chose a table scan over the first index.</span><span class="watch" id="sql-go" data-zh="比較執行計劃">Compare execution plans</span></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11" stroke-width="2"/></svg>
       </a>
       <details class="engineering" id="inside-sql">
         <summary><span data-zh="工程筆記">Engineering Notes</span><span class="visually-hidden"> · SQL Query Visualiser</span></summary>
-        <dl><div><dt data-zh="查詢條件">Workload</dt><dd data-zh="從 32,768 筆模擬訂單中，找出旺角分店金額達 HK$910 的訂單編號。實驗分別指定兩個索引。當兩個索引都可用時，最佳化器亦選用覆蓋索引，記錄到 6 次邏輯讀取。">The query returns order IDs for purchases of HK$910 or more in Mong Kok. The dataset contains 32,768 synthetic orders. Index hints isolate the two plans. With both indexes available, the optimiser also chose the covering plan and recorded six logical reads.</dd></div>
-<div><dt data-zh="讀取成本">Read cost</dt><dd data-zh="SQL Server 實測全表掃描有 90 次邏輯讀取。非覆蓋索引搜尋需 5 次，另需 712 次回表讀取訂單編號。">SQL Server recorded 90 logical reads for the scan. A narrow index needed 5 reads for the seek and 712 to fetch missing IDs from the heap.</dd></div>
-<div><dt data-zh="設計取捨">Trade-off</dt><dd data-zh="將編號加入索引後，來源讀取降至 6 次。較闊的索引會佔用更多空間，亦增加寫入成本。邏輯讀取次數無法直接換算成執行時間。">Including the ID reduced source reads to six. A wider index also consumes space and adds work on writes. Logical reads alone cannot predict elapsed time.</dd></div></dl>
+        <dl><div><dt data-zh="查詢條件">Workload</dt><dd data-zh="從 32,768 筆模擬訂單中找出旺角分店金額達 HK$910 的 712 筆訂單。SQL Server 2022 的五個執行計劃傳回完全相同的結果。">Find 712 Mong Kok orders of HK$910 or more among 32,768 synthetic orders. All five SQL Server 2022 plans return exactly the same rows.</dd></div>
+<div><dt data-zh="讀取成本">Read cost</dt><dd data-zh="指定非覆蓋索引時，搜尋需 5 次讀取，回表另需 712 次。不指定索引時，即使有非覆蓋索引，SQL Server 仍選擇全表掃描，用了 90 次讀取。新增包含 order_id 的覆蓋索引後，最佳化器改選該索引，只需 6 次。">Forcing the narrow index cost 5 seek reads and 712 lookups. Without an index hint, SQL Server scanned the table for 90 reads even when the narrow index was available. Once I included order_id in a second index, SQL Server chose it for 6 reads.</dd></div>
+<div><dt data-zh="設計取捨">Trade-off</dt><dd data-zh="較闊的索引會佔用更多空間，亦增加寫入成本。邏輯讀取次數無法直接換算成執行時間。">A wider index consumes space and adds work on writes. Logical reads alone cannot predict elapsed time.</dd></div></dl>
       </details>
     </article>
     <article class="study transaction">
@@ -126,7 +132,9 @@
       <details class="engineering" id="inside-transaction">
         <summary><span data-zh="工程筆記">Engineering Notes</span><span class="visually-hidden"> · Transaction Playground</span></summary>
         <dl><div><dt data-zh="故障">Failure</dt><dd data-zh="訂票失敗，工作程序在退款排程前中斷，留下已取消但仍有扣款的訂單。">The ticket could not be reserved. The worker stopped before queuing the refund, leaving a cancelled order with a charge.</dd></div>
-<div><dt data-zh="復原">Recovery</dt><dd data-zh="找回待處理工作。回應遺失後沿用相同退款識別碼重送，核對收據後才結案。">Recover the pending job, reuse the same refund key after a lost response and match the receipt before closing the order.</dd></div>
+<div><dt data-zh="復原">Recovery</dt><dd data-zh="補回遺漏的退款工作。回應遺失時，沿用相同的退款鍵重試。結案前核對退款紀錄、原扣款和金額，並確認沒有出票。">Rebuild the missing job. If the reply is lost, retry with the same refund key. Verify the refund against the original charge and amount and check that no ticket was issued.</dd></div>
+<div><dt data-zh="取消前中斷">Before cancellation</dt><dd data-zh="如果訂單狀態仍未確定，即使暫時沒有售票收據，也要先確認訂單結果，避免錯誤退款。">A missing ticket receipt alone cannot prove cancellation. Check the order outcome before refunding a payment.</dd>
+          <dd><a class="question" href="transaction-playground/?scenario=compensation&amp;strategy=refund-lost&amp;recovery=before-cancel&amp;step=5" target="_blank" rel="noopener noreferrer" aria-describedby="opens-tab" data-zh="處理狀態未明的訂單 ↗">Resolve an uncertain order ↗</a></dd></div>
 <div><dt data-zh="驗證">Verification</dt><dd data-zh="瀏覽器模擬支付服務。獨立 PostgreSQL 測試涵蓋多個工作程序同時執行、連線中斷和重複對帳。">The browser uses a simulated payment provider. A separate PostgreSQL test suite exercises competing workers, disconnected sessions and duplicate reconciliation.</dd></div></dl>
       </details>
     </article>
@@ -285,6 +293,6 @@
 <script src="harbour.js?v=7"></script>
 <script src="rain.js?v=10"></script>
 <script>const hk=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Hong_Kong",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});function showTime(){by("clock").textContent=hk.format(new Date);}showTime();setInterval(showTime,1000);const language=by("lang");const words=document.querySelectorAll("[data-zh]");words.forEach(el=>el.dataset.en=el.textContent);function translate(zh){document.documentElement.lang=zh?"zh-Hant":"en";words.forEach(el=>el.textContent=zh?el.dataset.zh:el.dataset.en);language.textContent=zh?"EN":"\u7E41\u4E2D";language.lang=zh?"en":"zh-Hant";language.setAttribute("aria-label",zh?"Switch to English":"\u5207\u63DB\u5230\u7E41\u9AD4\u4E2D\u6587");}language.onclick=()=>{const zh=document.documentElement.lang==="en";translate(zh);NCSLang.set(zh);};const initialLang=new URLSearchParams(location.search).get("lang");try{translate(initialLang?initialLang.startsWith("zh"):localStorage.getItem("language")==="zh");}catch{translate(initialLang?.startsWith("zh"));}</script>
-<script src="explore.js?v=11"></script>
+<script src="explore.js?v=12"></script>
 </body>
 </html>

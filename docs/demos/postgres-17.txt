@@ -20,3 +20,7 @@ PASS disconnected worker, competing recovery scans and one refund job
 PASS disconnected sender and idempotent redelivery after lost reply
 PASS inconsistent amount, charge, key, intent or receipt prevents reconciliation
 PASS two reconcilers close the matching job once and a rescan creates no job
+PASS disconnect before cancellation leaves the charge pending without a refund
+PASS a sale receipt or a mismatched order decision prevents cancellation
+PASS a committed sale wins the row lock and a stale cancellation queues nothing
+PASS a matching cancellation and one job commit together and block a late sale

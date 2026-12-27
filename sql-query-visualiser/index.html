@@ -672,6 +672,29 @@ header.lab-head{--nav-accent:var(--lime);background:#101416;border-bottom-color:
   body:not(.nc-touring) #pairSummary.recorded{top:62px}
 }
 
+/* HK$910 control. Keep the actual access path and index availability distinct. */
+.controlRun{margin-top:10px;max-width:100%;font-size:13px;line-height:1.55}
+.controlRun summary{cursor:pointer;color:var(--lime);padding:5px 0;font-weight:600}
+.controlRun p{margin:8px 0;color:#c5d2dc}
+.controlRun .action{margin-top:10px;min-height:40px}
+.controlRun table{margin:8px 0 4px;table-layout:fixed;overflow-wrap:anywhere}
+.controlRun th,.controlRun td{font:inherit;padding:7px 4px}
+.controlRun th:last-child,.controlRun td:last-child{width:4.4em;font-variant-numeric:tabular-nums}
+.controlRun .observedChoice{background:#1c3022;color:var(--lime)}
+@media(max-width:740px){
+  .controlRun{font-size:12px}
+  .controlRun summary{min-height:40px}
+}
+
+@media(min-width:741px){
+  #pairEvidence:has(#compareControl[open]){grid-template-columns:1.1fr 1fr;gap:14px 22px;align-content:start}
+  #pairEvidence:has(#compareControl[open]) .decision{display:contents}
+  #pairEvidence:has(#compareControl[open]) .estimate{border-top:1px solid var(--line);padding-top:14px}
+  #pairEvidence:has(#compareControl[open]) .labActions{margin-top:0;align-self:start}
+  #compareControl[open]{grid-column:2;grid-row:1/4;margin:0;border-left:1px solid var(--line);padding-left:20px}
+  #compareControl[open] summary{padding:0}
+}
+
 /* The tour follows the real controls. Keep its help and transport independent
    of the layout and type rules of the individual experiments. */
 :root{--tour-accent:#c0f88e}
@@ -1027,6 +1050,7 @@ body.nc-touring :is(.transport,.opsdock,.gateways){position:static}
       </div>
       <div id="recordCards"></div>
       <p id="sampleHint" aria-live="polite"></p>
+      <details id="recordedControl" class="controlRun" hidden></details>
       <div class="evidence" id="evidence">
         <div>
           <h3 data-zh="同一查詢，兩種計法">One query, two ways to count</h3>
@@ -1100,8 +1124,11 @@ body.nc-touring :is(.transport,.opsdock,.gateways){position:static}
         <p id="writeHint"></p>
       </div>
       <div class="decision">
-        <h3 data-zh="估計與實際列數" >Estimate vs actual</h3>
-        <p id="estimateReason"></p>
+        <div class="estimate">
+          <h3 data-zh="估計與實際列數">Estimate vs actual</h3>
+          <p id="estimateReason"></p>
+        </div>
+        <details id="compareControl" class="controlRun" hidden></details>
         <div class="flex wrap labActions">
           <button id="modelWrites" class="action" data-zh="比較 1,000 次新增的寫入成本">Model 1,000 inserts</button>
           <button id="exportBatch" class="action"></button>
@@ -1145,6 +1172,7 @@ body.nc-touring :is(.transport,.opsdock,.gateways){position:static}
 <div id="toast" hidden role="status"></div>
 <script>
 const labMeasurements={"version":"16.0.4335.5","cases":[{"min":500,"size":32768,"rows":4027,"reads":[90,4041,16,16],"plans":[{"lab":"baseline","rows":5671.3,"cpu":14,"elapsed":14,"nodes":[{"id":0,"parent":null,"depth":0,"op":"Table Insert","est":5671.3,"actual":4027,"reads":4037,"cpu":13,"elapsed":13,"executions":1},{"id":1,"parent":0,"depth":1,"op":"Table Scan","est":5671.3,"actual":4027,"reads":90,"cpu":5,"elapsed":5,"executions":1}],"runtime":true},{"lab":"narrow","rows":5671.3,"cpu":14,"elapsed":14,"nodes":[{"id":0,"parent":null,"depth":0,"op":"Table Insert","est":5671.3,"actual":4027,"reads":4037,"cpu":14,"elapsed":14,"executions":1},{"id":1,"parent":0,"depth":1,"op":"Nested Loops","est":5671.3,"actual":4027,"reads":null,"cpu":5,"elapsed":5,"executions":1},{"id":3,"parent":1,"depth":2,"op":"Index Seek","est":5671.3,"actual":4027,"reads":14,"cpu":1,"elapsed":1,"executions":1},{"id":5,"parent":1,"depth":2,"op":"RID Lookup","est":1,"actual":4027,"reads":4027,"cpu":3,"elapsed":3,"executions":4027}],"runtime":true},{"lab":"covered","rows":5671.3,"cpu":9,"elapsed":9,"nodes":[{"id":0,"parent":null,"depth":0,"op":"Table Insert","est":5671.3,"actual":4027,"reads":4037,"cpu":8,"elapsed":8,"executions":1},{"id":1,"parent":0,"depth":1,"op":"Index Seek","est":5671.3,"actual":4027,"reads":16,"cpu":1,"elapsed":1,"executions":1}],"runtime":true},{"lab":"automatic","rows":5671.3,"cpu":8,"elapsed":8,"nodes":[{"id":0,"parent":null,"depth":0,"op":"Table Insert","est":5671.3,"actual":4027,"reads":4037,"cpu":8,"elapsed":8,"executions":1},{"id":1,"parent":0,"depth":1,"op":"Index Seek","est":5671.3,"actual":4027,"reads":16,"cpu":1,"elapsed":1,"executions":1}],"runtime":true}]},{"min":900,"size":32768,"rows":815,"reads":[90,820,6,6],"plans":[{"lab":"baseline","rows":1615.61,"cpu":6,"elapsed":6,"nodes":[{"id":0,"parent":null,"depth":0,"op":"Table Insert","est":1615.61,"actual":815,"reads":817,"cpu":5,"elapsed":5,"executions":1},{"id":1,"parent":0,"depth":1,"op":"Table Scan","est":1615.61,"actual":815,"reads":90,"cpu":4,"elapsed":4,"executions":1}],"runtime":true},{"lab":"narrow","rows":1615.61,"cpu":3,"elapsed":3,"nodes":[{"id":0,"parent":null,"depth":0,"op":"Table Insert","est":1615.61,"actual":815,"reads":817,"cpu":3,"elapsed":3,"executions":1},{"id":1,"parent":0,"depth":1,"op":"Nested Loops","est":1615.61,"actual":815,"reads":null,"cpu":1,"elapsed":1,"executions":1},{"id":3,"parent":1,"depth":2,"op":"Index Seek","est":1615.61,"actual":815,"reads":5,"cpu":0,"elapsed":0,"executions":1},{"id":5,"parent":1,"depth":2,"op":"RID Lookup","est":1,"actual":815,"reads":815,"cpu":0,"elapsed":0,"executions":815}],"runtime":true},{"lab":"covered","rows":1615.61,"cpu":2,"elapsed":2,"nodes":[{"id":0,"parent":null,"depth":0,"op":"Table Insert","est":1615.61,"actual":815,"reads":817,"cpu":2,"elapsed":2,"executions":1},{"id":1,"parent":0,"depth":1,"op":"Index Seek","est":1615.61,"actual":815,"reads":6,"cpu":0,"elapsed":0,"executions":1}],"runtime":true},{"lab":"automatic","rows":1615.61,"cpu":2,"elapsed":2,"nodes":[{"id":0,"parent":null,"depth":0,"op":"Table Insert","est":1615.61,"actual":815,"reads":817,"cpu":2,"elapsed":2,"executions":1},{"id":1,"parent":0,"depth":1,"op":"Index Seek","est":1615.61,"actual":815,"reads":6,"cpu":0,"elapsed":0,"executions":1}],"runtime":true}]},{"min":910,"size":32768,"rows":712,"reads":[90,717,6,6],"plans":[{"lab":"baseline","rows":1451.63,"cpu":5,"elapsed":5,"nodes":[{"id":0,"parent":null,"depth":0,"op":"Table Insert","est":1451.63,"actual":712,"reads":713,"cpu":5,"elapsed":5,"executions":1},{"id":1,"parent":0,"depth":1,"op":"Table Scan","est":1451.63,"actual":712,"reads":90,"cpu":4,"elapsed":4,"executions":1}],"runtime":true},{"lab":"narrow","rows":1451.63,"cpu":3,"elapsed":3,"nodes":[{"id":0,"parent":null,"depth":0,"op":"Table Insert","est":1451.63,"actual":712,"reads":713,"cpu":2,"elapsed":2,"executions":1},{"id":1,"parent":0,"depth":1,"op":"Nested Loops","est":1451.63,"actual":712,"reads":null,"cpu":1,"elapsed":1,"executions":1},{"id":3,"parent":1,"depth":2,"op":"Index Seek","est":1451.63,"actual":712,"reads":5,"cpu":0,"elapsed":0,"executions":1},{"id":5,"parent":1,"depth":2,"op":"RID Lookup","est":1,"actual":712,"reads":712,"cpu":0,"elapsed":0,"executions":712}],"runtime":true},{"lab":"covered","rows":1451.63,"cpu":1,"elapsed":1,"nodes":[{"id":0,"parent":null,"depth":0,"op":"Table Insert","est":1451.63,"actual":712,"reads":713,"cpu":1,"elapsed":1,"executions":1},{"id":1,"parent":0,"depth":1,"op":"Index Seek","est":1451.63,"actual":712,"reads":6,"cpu":0,"elapsed":0,"executions":1}],"runtime":true},{"lab":"automatic","rows":1451.63,"cpu":2,"elapsed":2,"nodes":[{"id":0,"parent":null,"depth":0,"op":"Table Insert","est":1451.63,"actual":712,"reads":713,"cpu":1,"elapsed":1,"executions":1},{"id":1,"parent":0,"depth":1,"op":"Index Seek","est":1451.63,"actual":712,"reads":6,"cpu":0,"elapsed":0,"executions":1}],"runtime":true}]}]};
+const labControlRun={"version":"16.0.4335.5","min":910,"size":32768,"rows":712,"plans":[{"lab":"baseline","reads":90,"source":[{"op":"Table Scan","reads":90,"rows":712}]},{"lab":"keychoice","reads":90,"source":[{"op":"Table Scan","reads":90,"rows":712}]},{"lab":"narrow","reads":717,"source":[{"op":"Index Seek","reads":5,"rows":712},{"op":"RID Lookup","reads":712,"rows":712}]},{"lab":"covered","reads":6,"source":[{"op":"Index Seek","reads":6,"rows":712}]},{"lab":"automatic","reads":6,"source":[{"op":"Index Seek","reads":6,"rows":712}]}]};
 'use strict';
 const QueryScenarios = (() => {
   const defaults = {
@@ -1392,7 +1420,7 @@ if(typeof module!=='undefined') module.exports=QueryEngine;
 'use strict';
 const QuerySql = ((cfg) => {
   // Only allow-listed UI values can enter a batch. Never interpolate URL text.
-  function build(state,expected){
+  function build(state,expected,{control=false}={}){
     for(const [key,opts] of Object.entries(cfg.choices)){
       if(!opts.includes(state[key])) throw new RangeError('Invalid setting: '+key);
     }
@@ -1422,13 +1450,18 @@ const QuerySql = ((cfg) => {
       'SET STATISTICS TIME OFF;',
       'SET STATISTICS IO OFF;'
     ].join('\n');
-    const verify=['narrow','covered','automatic'].map(target=>
+    // The companion batch adds a freely chosen plan at the point when
+    // ix_keys exists but ix_covered does not. The original four cases stay
+    // byte-identical to the batch used to capture measurements.json.
+    const targets=control?['keychoice','narrow','covered','automatic']:['narrow','covered','automatic'];
+    const count=control?'five':'four';
+    const verify=targets.map(target=>
       'IF (SELECT COUNT(*) FROM @'+target+') <> @expected\n   OR EXISTS (SELECT * FROM @baseline EXCEPT SELECT * FROM @'+target+')\n   OR EXISTS (SELECT * FROM @'+target+' EXCEPT SELECT * FROM @baseline)\n   THROW 51002, \'Unexpected results in '+target+' plan.\', 1;').join('\n');
     const batch=[
       '-- SQL Query Visualiser | SQL Server 2016+ | Run the entire batch in a fresh session.',
       '-- Uses a local temporary heap and table variables only. No permanent objects.',
       '-- Use a test database with SHOWPLAN permission. Keep Include Actual Execution Plan OFF (Ctrl+M toggles it).',
-      '-- Run once (F5). Save each of four STATISTICS XML results as a separate .sqlplan or .xml file.',
+      '-- Run once (F5). Save each of '+count+' STATISTICS XML results as a separate .sqlplan or .xml file.',
       '-- Messages shows STATISTICS IO and TIME. Compare execution times separately from compilation.',
       '-- Browser counts model distinct fixed-capacity pages. Do not expect equal IO figures.',
       '-- Each measured query writes to a separate table variable for result comparison.',
@@ -1442,6 +1475,7 @@ const QuerySql = ((cfg) => {
       'DECLARE @expected int = '+expected+', @n int = '+size+', @i int = 0;',
       'DECLARE @scale bigint = 4294967296, @seed bigint = 20261225, @draw bigint;',
       'DECLARE @baseline TABLE '+spec+';',
+      ...(control?['DECLARE @keychoice TABLE '+spec+';']:[]),
       'DECLARE @narrow TABLE '+spec+';',
       'DECLARE @covered TABLE '+spec+';',
       'DECLARE @automatic TABLE '+spec+';',
@@ -1465,7 +1499,8 @@ const QuerySql = ((cfg) => {
       "IF (SELECT COUNT(*) FROM @baseline) <> @expected THROW 51001, 'Unexpected reference count.', 1;",
       '',
       ddl(false),
-      run('narrow','ix_keys','2. Key-only index | forced for comparison'),
+      ...(control?[run('keychoice',null,'2a. Key-only index available | optimiser choice'),'']:[]),
+      run('narrow','ix_keys',(control?'2b':'2')+'. Key-only index | forced for comparison'),
       '',
       ddl(true),
       run('covered','ix_covered','3. Covering index | forced for comparison'),
@@ -1473,7 +1508,7 @@ const QuerySql = ((cfg) => {
       run('automatic',null,'4. After indexing | optimiser choice'),
       '',
       verify,
-      "SELECT @n AS source_rows, @expected AS matching_orders, 'All four result sets agree' AS verification;",
+      "SELECT @n AS source_rows, @expected AS matching_orders, 'All "+count+" result sets agree' AS verification;",
       'DROP TABLE '+table+';',
       'IF @hadNoCount = 0 SET NOCOUNT OFF;',
       'END TRY',
@@ -1645,7 +1680,7 @@ const QueryPlans=(()=>{
     for(const query of root.getElementsByTagNameNS(ns,'QueryPlan')){
       const stmt=query.parentElement;
       const source=stmt.getAttribute('StatementText')||'';
-      const target=/\binsert\s+(?:into\s+)?@(baseline|narrow|covered|automatic)\b/i.exec(source);
+      const target=/\binsert\s+(?:into\s+)?@(baseline|keychoice|narrow|covered|automatic)\b/i.exec(source);
       const lab=target && /#NcsQueryLabOrders\b/i.test(source)?target[1].toLowerCase():null;
       const times=[...query.children].find(e=>e.localName==='QueryTimeStats');
       const nodes=[];
@@ -1691,6 +1726,7 @@ const QueryPlans=(()=>{
     };
     const labs={
       baseline:['1 · Heap before indexing','1 · 建立索引前'],
+      keychoice:['2a · Key-only available, no hint','2a · 只有非覆蓋索引，無索引提示'],
       narrow:['2 · Forced non-covering','2 · 強制非覆蓋索引'],
       covered:['3 · Forced covering','3 · 強制覆蓋索引'],
       automatic:['4 · Optimiser choice','4 · 最佳化器選擇']
@@ -1715,9 +1751,17 @@ const QueryPlans=(()=>{
       const name=p.lab?t('Lab ','測試 ')+t(...labs[p.lab]):t('Statement','陳述式');
       return new Option('#'+(i+1)+' · '+name,String(i));
     }
+    for(const id of ['compareControl','recordedControl']){
+      const box=$(id);
+      box.ontoggle=saveURL;
+      if(params.get('control')==='1' && params.get('section')===(id==='compareControl'?'compare':'recorded'))box.open=true;
+    }
     function write(search){
       const sample=cases[capture];
       if(!matched)search.set('capture',sample.min);
+      const section=search.get('section');
+      if(sample.min===910 && ((section==='compare' && $('compareControl').open && !$('pairEvidence').hidden) ||
+          (section==='recorded' && $('recordedControl').open)))search.set('control','1');
       search.set('plan',sample.plans[inspected].lab);
       for(const slot of sides)search.set('plan'+slot.id,sample.plans[slot.builtIn].lab);
     }
@@ -1808,6 +1852,7 @@ const QueryPlans=(()=>{
           '非覆蓋索引的搜尋需要 14 次讀取，另有 4,027 次 RID 回表讀取。覆蓋索引省去回表。'):
         t('The optimiser chose a covering index at both HK$900 and HK$910. Each used six source reads.',
           '最佳化器在 HK$900 及 HK$910 均選擇覆蓋索引，來源資料表的邏輯讀取均為六次。')));
+      showControl($('recordedControl'),sample);
       $('loadCapture').hidden=matched;
       $('pairStatus').classList.toggle('different',!matched);
       text('pairStatus',matched?
@@ -2103,17 +2148,70 @@ const QueryPlans=(()=>{
     }
     // Reproduce the selected lab capture, even if the simulator has diverged.
     // Never include a visitor's imported plans or user-supplied query text.
-    $('exportBatch').onclick=()=>{
-      if(sides.some(slot=>slot.local))return;
-      const sample=cases[capture];
+    function downloadBatch(sample,control=false){
       const fixed={...QueryScenarios.make('seek'),min:sample.min};
-      const {batch}=QuerySql.build(fixed,sample.rows);
+      const {batch}=QuerySql.build(fixed,sample.rows,{control});
       const link=document.createElement('a');
       link.href=URL.createObjectURL(new Blob([batch],{type:'text/plain;charset=utf-8'}));
-      link.download='verify-'+sample.min+'.sql';
+      link.download='verify-'+sample.min+(control?'-control':'')+'.sql';
       link.click();
       setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+    }
+    $('exportBatch').onclick=()=>{
+      if(!sides.some(slot=>slot.local))downloadBatch(cases[capture]);
     };
+    // Keep the five-query follow-up separate from the original 12 recordings.
+    // It has its own SQL version, statement order and source read counters.
+    function showControl(box,sample){
+      box.hidden=sample.min!==910;
+      if(box.hidden){
+        box.open=false;
+        return;
+      }
+      const lang=t('en','zh');
+      if(box.dataset.rendered===lang)return;
+      box.dataset.rendered=lang;
+      const run=labControlRun;
+      const choice=run.plans.find(p=>p.lab==='keychoice');
+      const both=run.plans.find(p=>p.lab==='automatic');
+      const counts=format(choice.reads)+' vs '+format(both.reads);
+      box.replaceChildren(make('summary',null,t(
+        'No index hints · '+counts+' reads · See five plans',
+        '無索引提示 · '+format(choice.reads)+' 對 '+format(both.reads)+' 次讀取 · 查看五組結果')));
+      box.append(make('p',null,t(
+        'Separate HK$910 test on SQL Server '+run.version+'. All five queries returned the same '+format(run.rows)+' orders.',
+        '獨立 HK$910 實驗使用 SQL Server '+run.version+'。五個查詢均傳回相同的 '+format(run.rows)+' 筆訂單。')));
+      const table=make('table');
+      const head=table.createTHead().insertRow();
+      for(const col of [t('Index options','索引條件'),t('Source path','存取路徑'),t('Reads','讀取')]){
+        const th=make('th',null,col);
+        th.scope='col';
+        head.append(th);
+      }
+      const names={
+        baseline:t('No index','無索引'),
+        keychoice:t('Key only · auto','只有非覆蓋 · 自選'),
+        narrow:t('Key only · forced','指定非覆蓋'),
+        covered:t('Covering · forced','指定覆蓋'),
+        automatic:t('Both · auto','兩個索引 · 自選')
+      };
+      const body=table.createTBody();
+      for(const plan of run.plans){
+        const row=body.insertRow();
+        if(plan===choice || plan===both)row.className='observedChoice';
+        row.insertCell().textContent=names[plan.lab];
+        row.insertCell().textContent=plan.source.map(n=>n.op).join(' + ');
+        row.insertCell().textContent=format(plan.reads);
+      }
+      box.append(table);
+      if(box.id==='recordedControl')box.append(make('p',null,t(
+        'Given just the non-covering index, SQL Server scanned the heap. With both indexes available, it chose the covering index.',
+        '只有非覆蓋索引時，SQL Server 選擇全表掃描。兩個索引都可用時，則選擇覆蓋索引。')));
+      const button=make('button','action',t('Download five-query SQL','下載五組對照 SQL'));
+      button.type='button';
+      button.onclick=()=>downloadBatch(sample,true);
+      box.append(button);
+    }
     function drawEvidence(){
       const sample=cases[capture];
       const peak=Math.max(...sides.map(s=>sample.reads[s.builtIn]));
@@ -2138,10 +2236,16 @@ const QueryPlans=(()=>{
         t('Logical reads include repeated page visits. The simulation counts distinct pages. Neither predicts latency.',
           '邏輯讀取會計入重複讀取。模擬只計不同頁數，兩者都不能預測延遲。'));
       const scan=format(sample.reads[0]),automatic=format(sample.reads[3]);
-      text('labControl',t(
+      const keyScan=format(labControlRun.plans.find(p=>p.lab==='keychoice').reads);
+      const indexChoice=format(labControlRun.plans.find(p=>p.lab==='automatic').reads);
+      const forced=sample.reads.slice(1,3).map(format);
+      text('labControl',sample.min===910?t(
+        'INDEX hints forced the two seeks ('+forced.join(' vs ')+' reads). With just the non-covering index, SQL Server chose a heap scan at '+keyScan+' reads. With both indexes and no hint, it chose the covering index at '+indexChoice+' reads.',
+        '兩組索引搜尋以 INDEX 提示指定索引，分別讀取 '+forced.join(' 次和 ')+' 次。只有非覆蓋索引時，SQL Server 選擇全表掃描，讀取 '+keyScan+' 次。兩個索引都可用時，則自行選擇覆蓋索引，讀取 '+indexChoice+' 次。'):t(
         'INDEX hints force the two index plans. Heap scan: '+scan+' reads. With both indexes available and no hint, SQL Server used '+automatic+' reads.',
         '兩個索引方案均用 INDEX 提示指定索引。全表掃描讀取 '+scan+' 次。建立兩個索引後，讓 SQL Server 自行選擇則讀取 '+automatic+' 次。'));
-      text('exportBatch',t('Download HK$'+sample.min+' SQL','下載 HK$'+sample.min+' 測試 SQL'));
+      showControl($('compareControl'),sample);
+      text('exportBatch',t('Download HK$'+sample.min+' SQL · 4 queries','下載 HK$'+sample.min+' 測試 SQL · 四組'));
       const workload={...QueryScenarios.make('seek'),batch:1000};
       const [thin,wide]=[false,true].map(cover=>format(QueryEngine.writes(workload,cover).bytes));
       text('writeHint',t('Model · Adding order_id raises the index payload from '+thin+' to '+wide+' bytes per 1,000 inserts.',
@@ -2841,7 +2945,7 @@ function updateNavigation(chinese) {
     [['HK$900 · Scan wins','HK$900 · 掃描較少頁'],['The index touches 11 index pages and 246 table pages. Together they exceed the scan by one page.','非覆蓋索引觸及 11 頁索引和 246 頁資料，合共 257 頁，比全表掃描多一頁。'],()=>crossover(900)],
     [['HK$910 · The model flips','HK$910 · 模擬結果逆轉'],['Four fewer table pages bring the total down to 253. This model counts each page only once.','門檻調高 HK$10，少讀四頁資料，總數降至 253 頁。模擬中每頁只計一次。'],()=>crossover(910)],
     [['Repeated reads count','重複讀取也要計算'],['SQL Server recorded 5 seek reads and 712 RID lookup reads. The scan took only 90 logical reads.','SQL Server 錄得 5 次索引搜尋讀取及 712 次 RID 回表讀取，全表掃描只需 90 次邏輯讀取。'],()=>{example(910);fire('#recordCards button:nth-child(2)');return '#recordings'}],
-    [['Same 712 orders · 717 vs 6 reads','同樣 712 筆訂單 · 717 對 6 次讀取'],['Both index choices were forced. Without a hint SQL Server chose the covering index, avoiding all 712 lookups.','測試分別指定兩個索引。讓 SQL Server 自選時，它採用覆蓋索引，省下 712 次回表。'],finishComparison]
+    [['Same 712 orders · 717 vs 6 reads','同樣 712 筆訂單 · 717 對 6 次讀取'],['Both index choices were forced. Without hints, SQL Server chose a scan at 90 reads, then the covering index at 6.','測試分別指定兩個索引。讓 SQL Server 自選時，加入覆蓋索引前採用全表掃描，讀取 90 次，加入後選用覆蓋索引，讀取 6 次。'],finishComparison]
   ]
   const create = (tag, cls, parent, text) => {
     const element = document.createElement(tag)
@@ -2898,7 +3002,7 @@ function updateNavigation(chinese) {
   control(bar,'engineeringNotes','notes',notesTitle,()=>showHelp(false),true)
   // Offline recipients paste only settings. Never navigate to a pasted address.
   const loadTitle = ['Load setup','載入設定']
-  const fields = new Set('lang scenario branch min key cover size skew operation batch extras step pin view section capture plan planA planB page zoom'.split(' '))
+  const fields = new Set('lang scenario branch min key cover size skew operation batch extras step pin view section capture plan planA planB page zoom control'.split(' '))
   const scenarios = new Set('seek prefix lookup filter reversed writes custom'.split(' '))
   function setupQueryFromText(value) {
     const raw = value.trim()

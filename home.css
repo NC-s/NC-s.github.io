@@ -43,3 +43,17 @@
  .study .engineering{margin-left:36px}
  .study .engineering[open] dl{margin-left:-36px}
 }
+
+.quick-demos{display:none}
+@media(max-width:870px){
+  .quick-demos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:-2px 0 26px}
+  .quick-demos a{--accent:var(--sea);display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:6px 2px;border:1px solid #334655;border-radius:8px;background:#0c1823;color:var(--accent);font-weight:600;font-size:clamp(13px,3.65vw,16px)}
+  .quick-demos a:nth-of-type(2){--accent:#b1ed83}
+  .quick-demos a:nth-of-type(3){--accent:#68dafa}
+  .quick-demos a:hover,.quick-demos a:focus-visible{border-color:var(--accent);background:#132833}
+  .quick-demos a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+}
+@media(max-width:360px){
+  .quick-demos{gap:5px}
+  .quick-demos a{gap:3px}
+}
