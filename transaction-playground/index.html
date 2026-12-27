@@ -544,20 +544,6 @@ main h1#labTitle {
  #intentState{letter-spacing:-.02em;text-wrap:balance}
 }
 
-/* Order outcomes are alternatives, never consecutive refund actions. */
-#gapChoice{display:flex;justify-content:flex-end;padding:0 22px;background:#101923;border-bottom:1px solid var(--line)}
-#beforeCancel{color:#c1d5e2;text-decoration:underline;text-underline-offset:3px;font-size:12px}
-.recovery-actions:has(#saleReply:not([hidden])){display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:345px}
-.recovery-actions:has(#saleReply:not([hidden])) button{padding:5px 8px;line-height:1.25}
-@media(max-width:1020px){
- #recovery:has(#saleReply:not([hidden])){display:grid;grid-template-columns:1fr;gap:8px}
- .recovery-actions:has(#saleReply:not([hidden])){max-width:none;margin:0}
-}
-@media(max-width:640px){
- #gapChoice{justify-content:center;padding:0 12px}
- #beforeCancel{width:100%;min-height:36px}
-}
-
 /* The tour follows the real controls. Keep its help and transport independent
    of the layout and type rules of the individual experiments. */
 :root{--tour-accent:#70e7f7}
@@ -711,10 +697,6 @@ body.nc-touring :is(.transport,.opsdock,.gateways){position:static}
       </dl>
       <div class="recovery-actions">
         <button id="crash"><i data-icon="undo"></i><span id="crashLabel"></span></button>
-        <button id="checkOrder" hidden><i data-icon="reset"></i><span data-t="checkOrder"></span></button>
-        <button id="saleReply" hidden data-t="saleReply"></button>
-        <button id="cancelReply" hidden data-t="cancelReply"></button>
-        <button id="revisit" hidden data-t="tryAgain"></button>
         <button id="restart" hidden><i data-icon="reset"></i><span data-t="restartWorker"></span></button>
         <button id="recover" hidden><i data-icon="retry"></i><span data-t="runRecovery"></span></button>
         <button id="advanceRefund" hidden></button>
@@ -722,9 +704,6 @@ body.nc-touring :is(.transport,.opsdock,.gateways){position:static}
         <button id="resend" hidden><i data-icon="retry"></i><span data-t="resend"></span></button>
         <button id="reconcile" hidden><i data-icon="check"></i><span id="reconcileLabel" data-t="closeJob"></span></button>
       </div>
-    </div>
-    <div id="gapChoice" hidden>
-      <button id="beforeCancel" data-t="beforeCancel"></button>
     </div>
     <div id="duel" hidden>
       <article id="primarySale"><div class="over"><h2 id="primaryTitle"></h2><small id="primaryStep"></small></div><div id="primaryStats"></div></article>
@@ -1159,20 +1138,6 @@ function lookupCapture(intent, records) {
   return hit.charge
 }
 
-// The service response is a fixture for this checkout attempt. The refund
-// worker may only accept a matching final cancellation. A ticket, an active
-// write or a prior job takes precedence over a stale cancellation message.
-function canAcceptCancellation(s,reply){
-  const {intent:i,payment:p}=s
-  return Boolean(s.worker==='online' && s.orderResult==='pending' &&
-    reply?.outcome==='cancelled' && i?.charge && i.key && !i.cancelled &&
-    reply.order===i.order && reply.charge===i.charge && reply.amount===i.amount &&
-    p.order===i.order && p.charge===i.charge && p.captured===i.amount &&
-    i.amount>0 && p.refunded===0 && !p.refund && !p.attempts &&
-    s.owner===null && s.A.stage===null && s.stock===1 &&
-    !Object.keys(s.receipts).length && !s.jobs[i.charge] && !s.refunds[i.key])
-}
-
 // A missing receipt alone is ambiguous. A terminal cancellation prevents
 // recovery from picking up a payment while checkout is still in flight.
 function missingRefund(s){
@@ -1244,57 +1209,13 @@ function compensation(mode,retries=[],recovery) {
   emit('A','UPDATE',['Reserve the ticket locally','在本機暫存扣票'],['The inventory change is private. The charge is already visible at the provider.','庫存變更尚未提交，服務商已記錄扣款。'],'BEGIN;\nUPDATE stock SET qty = qty - 1\nWHERE lot = 7 AND qty > 0 RETURNING qty;')
   s.owner=null
   order.stage=null
-  const earlier=['before-cancel','pending','sold','cancelled'].includes(recovery)
-  if(earlier){
-    // Inventory rolled back, but this order is still open. A different
-    // checkout attempt could yet complete against the same saved charge.
-    s.orderResult='pending'
-    order.status='unresolved'
-    emit('A','ABORT',['Roll back inventory only','只回滾庫存交易'],
-      ['The stock change was undone. The saved charge remains and the order has no final outcome.',
-       '庫存變更已撤銷。扣款紀錄仍在，訂單尚無最終結果。'],'ROLLBACK;')
-    s.worker='offline'
-    order.status='crashed'
-    emit('A','INTERRUPT',['Crash before cancellation','保存取消紀錄前當機'],
-      ['The worker stopped before a cancellation could be saved. An empty queue does not prove that a refund is due.',
-       '工作程序在保存取消決定前中斷。即使佇列為空，也無法確定需要退款。'],
-      'order = pending  •  worker = offline',true)
-    if(recovery==='before-cancel')return events
-    s.worker='online'
-    order.status='unresolved'
-    emit('A','CHECK',['Wait for the order service','等候訂單服務確認'],
-      ['The restarted worker found neither a receipt nor a cancellation. Simulate the order service’s final reply. The worker cannot decide to refund on its own.',
-       '重啟後找不到售票收據，亦沒有取消紀錄。請模擬訂單服務的最終回應。工作程序不能自行決定退款。'],
-      'GET /orders/O-42\n200  pending  •  CH-42')
-    if(recovery==='pending')return events
-    if(recovery==='sold'){
-      // A second checkout committed the stock change and receipt together.
-      s.orderResult='sold'
-      s.receipts[order.key]='R-101'
-      s.stock=0
-      s.v++
-      order.status='ticketed'
-      emit('A','SOLD',['A retry completed the sale','另一個程序已完成售票'],
-        ['Receipt R-101 confirms one ticket against the existing charge. Keep the $40 payment. A late cancellation cannot reopen this order.',
-         '收據 R-101 確認已沿用原有扣款售出一張票。保留 40 美元付款，遲到的取消訊息不能重新開啟訂單。'],
-        'GET /orders/O-42\n200  sold  •  R-101  •  CH-42')
-      return events
-    }
-    const reply={outcome:'cancelled',order:'O-42',charge:'CH-42',amount:40}
-    if(!canAcceptCancellation(s,reply))throw Error('Cancellation requires a matching pending checkout')
-    // Publish both writes in one journal snapshot, like the database commit.
-    s.orderResult='cancelled'
-    intent.cancelled=true
-    task={...intent}
-  }else{
-    order.status='failed'
-    intent.cancelled=true
-    emit('A','ROLLBACK',['Inventory write fails','庫存寫入失敗'],['After rollback, save the cancellation in a separate transaction. The customer paid $40 and has no ticket.','訂票交易回滾後，以另一筆交易保存取消紀錄。顧客已支付 40 美元，卻沒有取得票券。'],"ROLLBACK;\nUPDATE orders SET cancelled = true\nWHERE id = 'O-42';",true)
-    task={...intent}
-  }
+  order.status='failed'
+  intent.cancelled=true
+  emit('A','ROLLBACK',['Inventory write fails','庫存寫入失敗'],['After rollback, save the cancellation in a separate transaction. The customer paid $40 and has no ticket.','訂票交易回滾後，以另一筆交易保存取消紀錄。顧客已支付 40 美元，卻沒有取得票券。'],"ROLLBACK;\nUPDATE orders SET cancelled = true\nWHERE id = 'O-42';",true)
+  task={...intent}
   // A stopped schedule ends at the last operator action. Jumping to the
   // end cannot fast-forward through a crash that nobody has addressed.
-  if(recovery && !earlier){
+  if(recovery){
     task=null
     s.worker='offline'
     order.status='crashed'
@@ -1316,22 +1237,7 @@ function compensation(mode,retries=[],recovery) {
   const job=jobs[task.charge]
   payment.key=job.key
   order.status='queued'
-  if(earlier){
-    emit('A','AUTHORIZE',['Confirm cancellation and queue a refund','確認取消並排入退款'],
-      ['The order service confirmed cancellation for O-42 and the $40 charge CH-42. The order was still pending and had no receipt. One transaction records cancellation and queues RF-42.',
-       '訂單服務確認取消 O-42，扣款 CH-42 和 40 美元金額相符。訂單仍在處理中，沒有售票收據。以同一筆交易保存取消紀錄及排入退款 RF-42。'],
-      `WITH approved AS (
-  UPDATE orders o SET status = 'cancelled'
-  FROM decisions d
-  WHERE o.id = 'O-42' AND o.status = 'pending'
-    AND d.order_id = o.id AND d.outcome = 'cancelled'
-    AND d.charge = o.charge AND d.amount = o.amount
-    AND NOT EXISTS (SELECT 1 FROM receipts WHERE order_id = o.id)
-  RETURNING o.charge, o.refund_key, o.amount
-)
-INSERT INTO jobs (charge, key, amount)
-SELECT * FROM approved;`)
-  }else emit('A','QUEUE',['Queue one refund','排入一筆退款'],['A separate transaction saves one refund job for CH-42. The worker will reuse RF-42 and the same amount on every attempt.','另一筆交易為 CH-42 保存一項退款工作。每次嘗試均沿用 RF-42 和相同金額。'],"INSERT INTO jobs (charge, key, amount)\nVALUES ('CH-42', 'RF-42', 40)\nON CONFLICT (charge) DO NOTHING;")
+  emit('A','QUEUE',['Queue one refund','排入一筆退款'],['A separate transaction saves one refund job for CH-42. The worker will reuse RF-42 and the same amount on every attempt.','另一筆交易為 CH-42 保存一項退款工作。每次嘗試均沿用 RF-42 和相同金額。'],"INSERT INTO jobs (charge, key, amount)\nVALUES ('CH-42', 'RF-42', 40)\nON CONFLICT (charge) DO NOTHING;")
 
   function deliver() {
     const {key,charge,amount:captured}=job
@@ -1418,12 +1324,12 @@ function readOptions(search, language='en') {
   const compare=params.get('compare')
   if(scenario==='overselling' && compare!==mode && saleModes.includes(compare)) options.compare=compare
   const recovery=params.get('recovery')
-  if(scenario==='compensation' && ['crashed','restarted','recovered','before-cancel','pending','sold','cancelled'].includes(recovery))
+  if(scenario==='compensation' && ['crashed','restarted','recovered'].includes(recovery))
     options.recovery=recovery
   const retries=params.get('retries')
   if(retries && retries.length<=retryLimit && !options.compare){
     const sale=config.kind && /^[AB]+$/.test(retries)
-    const refund=scenario==='compensation' && mode!=='refund-short' && (!options.recovery || recovery==='recovered' || recovery==='cancelled') && /^A+$/.test(retries)
+    const refund=scenario==='compensation' && mode!=='refund-short' && (!options.recovery || recovery==='recovered') && /^A+$/.test(retries)
     if(sale || refund) options.retries=[...retries]
   }
   const step=params.get('step')
@@ -1476,15 +1382,6 @@ function compareSales(left,right) {
 }
 
 const labels={
- beforeCancel:['Crash before cancellation','保存取消紀錄前當機'],
- tryAgain:['Try the other outcome','試另一個結果'],
- checkOrder:['Restart and check order','重啟並查詢訂單'],
- saleReply:['Sale confirmed','確認已售票'],
- cancelReply:['Cancellation confirmed','確認已取消'],
- unresolved:['Order pending','訂單未定案'],
- ticketed:['Ticket issued','已出票'],
- checkAction:['Check','查詢'],chooseResult:['Awaiting reply','等候回應'],
-
  'capture-gap':['Before save','保存前中斷'],
  unlinked:['Charge unlinked','扣款未綁定'],located:['Charge found','已找回扣款'],
  stopped:['Halted','已中斷'],scanDue:['Scan due','待掃描'],resumeAction:['Restart','重啟'],scanAction:['Scan','掃描'],
@@ -1590,11 +1487,6 @@ const labels={
 // These hints describe the current snapshot. The final result lives separately
 // in Compare outcomes, even when the viewer scrubs back after reconciliation.
 const refundHints = {
- ABORT:['The inventory write failed. The order is still open.','庫存寫入失敗，訂單仍未定案。'],
- INTERRUPT:['The worker stopped before recording a cancellation. Wait for a decision on the $40 charge.','保存取消紀錄前程序已中斷。先保留 40 美元扣款，等候訂單結果。'],
- CHECK:['No receipt yet. Wait for the order service. Simulate its final reply below.','尚無售票收據，需等候訂單服務確認。請在下方模擬最終回應。'],
- SOLD:['Ticket R-101 issued against CH-42. No refund was requested.','扣款 CH-42 已對應售票收據 R-101，沒有發出退款請求。'],
- AUTHORIZE:['Cancellation verified. One refund queued, no money returned yet.','確認取消並排入一筆退款工作，尚未退回款項。'],
  INIT:['Order saved. No payment has been taken.','訂單已保存，尚未扣款。'],
  CAPTURE:['The provider charged $40. The order still needs the charge ID.','服務商已扣款 40 美元，訂單尚未保存扣款編號。'],
  PRESAVE:['The worker stopped before saving CH-42. Look up O-42 before continuing.','工作程序在保存 CH-42 前中斷。先按訂單編號 O-42 查詢扣款。'],
@@ -1758,9 +1650,9 @@ function displayVault(s) {
  if(s.payment){
   const p=s.payment,net=p.captured-p.refunded
   const due=net>0 && s.intent.cancelled
-  const status=s.orderResult==='pending'?'unresolved':s.orderResult==='sold'?'ticketed':['unlinked','located'].includes(s.A.status)?s.A.status:s.A.status==='manualReview'?'manualReview':p.reconciled?'reconciled':p.refund?'review':due?'outstanding':net?'paid':'ready'
+  const status=['unlinked','located'].includes(s.A.status)?s.A.status:s.A.status==='manualReview'?'manualReview':p.reconciled?'reconciled':p.refund?'review':due?'outstanding':net?'paid':'ready'
   const formula=t('cashFlow')+' · $'+p.captured+' − $'+p.refunded+' = $'+net+' · '+t('left')+' '+s.stock
-  badge(status,due?'bad':s.orderResult==='pending'?'warn':p.refund&&!p.reconciled?'warn':'','$'+net,!net,'USD',Object.keys(s.refunds).length,issued,formula)
+  badge(status,due?'bad':p.refund&&!p.reconciled?'warn':'','$'+net,!net,'USD',Object.keys(s.refunds).length,issued,formula)
  } else if(s.roster) {
   const count=buyers.filter(w=>s.roster[w]).length
   const duty=w=>t(s.roster[w]?'onDuty':'offDuty')
@@ -1818,8 +1710,8 @@ function comparison(p){
  if(last.roster) return last.roster.B?[t('oneStays'),'good']:[t('nobody'),'bad']
  if(last.payment) {
   const {attempts,reconciled}=last.payment
-  const result=last.orderResult==='sold'?t('ticketed'):last.orderResult==='pending'?t('unresolved'):last.A.status==='manualReview'?t('manualReview'):reconciled?t('refundOnce'):t('outstanding')
-  return [result+' · '+attempts+' '+t(attempts===1?'sentOnce':'sent'),reconciled||last.orderResult==='sold'?'good':last.orderResult==='pending'?'warn':'bad']
+  const result=last.A.status==='manualReview'?t('manualReview'):reconciled?t('refundOnce'):t('outstanding')
+  return [result+' · '+attempts+' '+t(attempts===1?'sentOnce':'sent'),reconciled?'good':'bad']
  }
  if(scenario==='deadlock') return [t(last.aborts?'rolled':'orderedDone'),last.aborts?'warn':'good']
  if(scenario==='isolation'){
@@ -1841,7 +1733,6 @@ function rebuild(){
  $('lab').dataset.paired=!!compare
  $('split').hidden=scenario!=='overselling'
  $('recovery').hidden=scenario!=='compensation'
- $('gapChoice').hidden=scenario!=='compensation'
  $('outcomes').dataset.scenario=scenario
  text('outcomeTiming',t(scenario==='isolation'?'snapshot':scenario==='compensation'?'timing':'finish'))
  $('split').setAttribute('aria-pressed',!!compare)
@@ -1903,19 +1794,15 @@ function displayRecovery(f,s){
  $('workerState').dataset.tone=s.worker==='offline'?'bad':'good'
  text('jobState',t(!job?'empty':job.review?'manualReview':job.done?'closed':'queuedJob'))
  $('jobState').dataset.tone=job?.review?'bad':job?.done?'good':job || s.worker==='offline'?'warn':''
- const advance={ABORT:'beforeCancel',PRESAVE:'lookupAction',LOOKUP:'saveAction',SCAN:'queueAction',SEND:'replyAction',RETRY:'replyAction'}
- const decisionAction={INTERRUPT:'checkOrder',CHECK:'saleReply',SOLD:'revisit'}
- const action=decisionAction[f.op] || (f.op==='CRASH'?'restart':f.op==='RESTART'?'recover':
+ const advance={PRESAVE:'lookupAction',LOOKUP:'saveAction',SCAN:'queueAction',SEND:'replyAction',RETRY:'replyAction'}
+ const action=f.op==='CRASH'?'restart':f.op==='RESTART'?'recover':
    p.reconciled || job?.review?'crash':advance[f.op]?'advanceRefund':
-   p.confirmed?'reconcile':canRetry(f)?'resend':job?'dispatch':'crash')
- $('gapChoice').hidden=s.orderResult==='pending'||f.op==='SOLD'
+   p.confirmed?'reconcile':canRetry(f)?'resend':job?'dispatch':'crash'
  if(action==='advanceRefund')text('advanceRefund',t(advance[f.op]))
  text('reconcileLabel',t(stage==='PARTIAL'?'verify':'closeJob'))
  text('crashLabel',t(s.payment.reconciled || job?.review?'crashAgain':'crash'))
  const moveFocus=$('recovery').contains(document.activeElement)
- for(const button of $('recovery').querySelectorAll('button')){
-  button.hidden=button.id!==action && !(f.op==='CHECK' && button.id==='cancelReply')
- }
+ for(const button of $('recovery').querySelectorAll('button'))button.hidden=button.id!==action
  if(moveFocus)$(action).focus({preventScroll:true})
 }
 function displaySingle(f,s,finished) {
@@ -1924,8 +1811,8 @@ function displaySingle(f,s,finished) {
   const lane=s[w],status=lane.status
   $(w).dataset.active=f.who===w
   text(w+'status',t(status))
-  $(w+'status').dataset.tone=['unresolved','waiting','conflict','lost','unknown','refundFailed','queued','restarted','found'].includes(status)?'warn':
-   ['failed','declined','rejected','crashed','partial','manualReview'].includes(status)?'bad':['ticketed','done','reused','refunded','reconciled','staying'].includes(status)?'good':''
+  $(w+'status').dataset.tone=['waiting','conflict','lost','unknown','refundFailed','queued','restarted','found'].includes(status)?'warn':
+   ['failed','declined','rejected','crashed','partial','manualReview'].includes(status)?'bad':['done','reused','refunded','reconciled','staying'].includes(status)?'good':''
   if(s.payment){
     const p=s.payment
     if(w==='A'){
@@ -1975,8 +1862,8 @@ function displaySingle(f,s,finished) {
   wire.dataset.flow=flow
   wire.innerHTML='<b>'+svg(flow||(['done','reused'].includes(status)?'check':w==='A'?'arrow':'left'))+'</b>'
  }
- text('syntax',['INTERRUPT','CRASH','RESTART','PRESAVE'].includes(f.op)?t('process'):s.payment && ['CHECK','SOLD','LOOKUP','CAPTURE','SEND','RETRY','TIMEOUT','503','REFUND','REPLAY'].includes(f.op)?'API':'SQL')
- const workerStep=['INTERRUPT','CHECK','AUTHORIZE','CRASH','RESTART','SCAN','QUEUE','SEND','RETRY','RECONCILE','REVIEW'].includes(f.op)
+ text('syntax',['CRASH','RESTART','PRESAVE'].includes(f.op)?t('process'):s.payment && ['LOOKUP','CAPTURE','SEND','RETRY','TIMEOUT','503','REFUND','REPLAY'].includes(f.op)?'API':'SQL')
+ const workerStep=['CRASH','RESTART','SCAN','QUEUE','SEND','RETRY','RECONCILE','REVIEW'].includes(f.op)
  text('actor',s.payment?t(workerStep?'process':f.who==='A'?'worker':'provider'):f.who==='S'?'SYS':'TX '+f.who)
  $('actor').dataset.who=f.who
  text('event',f.title[+zh])
@@ -1991,21 +1878,16 @@ function displayControls(last,finished){
  $('seek').setAttribute('aria-valuetext',position+' / '+last+' · '+(frames[position].pair?frames[position].pair.map(p=>p.frame.title[+zh]).join(' / '):frames[position].title[+zh]))
  $('seek').style.setProperty('--pct',position/last*100+'%')
  // A halted audit is a prefix. Only a deliberate operator action can extend it.
- const op=frames[position].op
- const gate=finished && ({
-   CRASH:['stopped','restart','resumeAction'],
-   RESTART:['scanDue','recover','scanAction'],
-   INTERRUPT:['stopped','checkOrder','checkAction'],
-   CHECK:['chooseResult','','step']
- })[op]
- text('progress',gate?t(gate[0]):pad(position)+' / '+pad(last))
- $('next').dataset.gate=gate?gate[1]:''
- text('nextLabel',t(gate?gate[2]:'step'))
- if(gate)$('seek').setAttribute('aria-valuetext',t(gate[0])+' · '+frames[position].title[+zh])
+ const halted=finished && ['CRASH','RESTART'].includes(frames[position].op)
+ const restart=frames[position].op==='CRASH'
+ text('progress',halted?t(restart?'stopped':'scanDue'):pad(position)+' / '+pad(last))
+ $('next').dataset.gate=halted?(restart?'restart':'recover'):''
+ text('nextLabel',halted?t(restart?'resumeAction':'scanAction'):t('step'))
+ if(halted)$('seek').setAttribute('aria-valuetext',t(restart?'stopped':'scanDue')+' · '+frames[position].title[+zh])
  $('play').innerHTML=svg(timer?'pause':'play')+t(timer?'pause':finished?'replay':'play')
  $('back').disabled=position===0
  $('end').disabled=finished
- $('next').disabled=finished && !gate?.[1]
+ $('next').disabled=finished && !halted
  text('speed',rate+'×')
  $('speed').title=t('speed')
  $('speed').setAttribute('aria-label',t('speed')+' '+rate+'×')
@@ -2085,21 +1967,6 @@ $('recovery').addEventListener('click',e=>{
   if(top<0 || top>90)$('recovery').scrollIntoView({block:'start'})
  }
 })
-// Choosing a different service reply starts a fresh branch. Inspecting the
-// same path again retains the earlier retries, as for the ordinary crash.
-$('beforeCancel').onclick=()=>{
- pause()
- recovery='before-cancel'
- extra=[]
- rebuild()
- seek(frames.length-1)
- $('checkOrder').focus({preventScroll:true})
- $('recovery').scrollIntoView({block:'nearest'})
-}
-$('checkOrder').onclick=()=>recoverTo('pending','CHECK')
-$('revisit').onclick=()=>seek(frames.findIndex(f=>f.op==='CHECK'))
-$('saleReply').onclick=()=>recoverTo('sold','SOLD')
-$('cancelReply').onclick=()=>recoverTo('cancelled','AUTHORIZE')
 $('crash').onclick=()=>recoverTo('crashed','CRASH')
 $('restart').onclick=()=>recoverTo('restarted','RESTART')
 $('recover').onclick=()=>recoverTo('recovered','QUEUE')
@@ -2268,30 +2135,26 @@ function updateNavigation(chinese) {
   trigger.setAttribute('aria-expanded','false')
   tour.id = 'tourPanel'
   control(bar,'engineeringNotes','notes',notesTitle,()=>showHelp(false),true)
-  const evidenceButton=control(bar,'testEvidence','evidence',['PostgreSQL · 25 passed','PostgreSQL · 25 組通過'],showEvidence,true)
+  const evidenceButton=control(bar,'testEvidence','evidence',['PostgreSQL · 21 passed','PostgreSQL · 21 組通過'],showEvidence,true)
   evidenceButton.setAttribute('aria-haspopup','dialog')
   function showEvidence(){
     if(!tour.hidden)stop(false)
     heading.textContent=t(['PostgreSQL test report','PostgreSQL 測試紀錄'])
     content.replaceChildren()
-    create('h3','',content,t(['25 checks passed in PostgreSQL 17.12','PostgreSQL 17.12 通過 25 組測試']))
+    create('h3','',content,t(['21 checks passed in PostgreSQL 17.12','PostgreSQL 17.12 通過 21 組測試']))
     create('p','',content,t(['This saved run used separate database sessions in a temporary local cluster. The browser replays a model. The payment provider is a test ledger in both cases.','這份紀錄來自臨時 PostgreSQL 叢集上的多條獨立連線。瀏覽器以模型重播流程，兩者的支付服務均由測試帳簿模擬。']))
-    create('h4','',content,t(['Nine payment checks','九組付款驗證']))
+    create('h4','',content,t(['Five payment checks','五組付款驗證']))
     const list=create('ul','nc-checklist',content)
     for(const pair of [
       ['Skip active, unpaid or receipted orders.','略過交易中、尚未付款或已有收據的訂單。'],
       ['Two recovery scans insert one job after a disconnect.','連線中斷後，兩個復原程序只建立一項工作。'],
       ['Redelivery leaves one $40 refund in the ledger.','回應遺失後重送，帳簿仍只有一筆 40 美元退款。'],
       ['Mismatched records block reconciliation.','紀錄不符時拒絕結案。'],
-      ['Two workers close the job once. A new scan finds no gap.','兩個程序只結案一次，再次掃描沒有遺漏。'],
-      ['A crash before cancellation leaves the paid order pending.','保存取消紀錄前當機，保留原有扣款並等候決定。'],
-      ['Reject a mismatched decision or an existing sale receipt.','如決定不符或已有售票收據，拒絕取消。'],
-      ['A sale that wins the order lock blocks a stale cancellation.','售票程序先鎖定訂單並提交後，過時的取消訊息無效。'],
-      ['Commit cancellation and the job together, blocking a late sale.','以同一筆交易確認取消及排入退款，阻止遲到的售票請求。']
+      ['Two workers close the job once. A new scan finds no gap.','兩個程序只結案一次，再次掃描沒有遺漏。']
     ])create('li','',list,t(pair))
     create('h4','',content,t(['Recorded output','執行紀錄']))
     create('code','nc-command',content,'python3 tests/postgres.py --loopback')
-    const output=create('pre','nc-log',content,"PostgreSQL 17.12 (Debian 17.12-0+deb13u1)\nPASS unsafe receipts A,B\nPASS version receipts A\nPASS lock receipts A\nPASS atomic receipts A\nPASS rollback receipts B\nPASS decline receipts B\nPASS match two overlapping requests\nPASS mismatch two overlapping requests\nPASS takeover two overlapping requests\nPASS newkey two overlapping requests\nPASS READ COMMITTED second read and conditional update\nPASS REPEATABLE READ second read and conditional update\nPASS SERIALIZABLE second read and conditional update\nPASS REPEATABLE READ write skew, remaining on duty 0\nPASS SERIALIZABLE write skew, remaining on duty 1\nPASS deadlock, one victim, recovery and ordered row acquisition\nPASS recovery requires a cancelled, charged order without a receipt\nPASS disconnected worker, competing recovery scans and one refund job\nPASS disconnected sender and idempotent redelivery after lost reply\nPASS inconsistent amount, charge, key, intent or receipt prevents reconciliation\nPASS two reconcilers close the matching job once and a rescan creates no job\nPASS disconnect before cancellation leaves the charge pending without a refund\nPASS a sale receipt or a mismatched order decision prevents cancellation\nPASS a committed sale wins the row lock and a stale cancellation queues nothing\nPASS a matching cancellation and one job commit together and block a late sale")
+    const output=create('pre','nc-log',content,"PostgreSQL 17.12 (Debian 17.12-0+deb13u1)\nPASS unsafe receipts A,B\nPASS version receipts A\nPASS lock receipts A\nPASS atomic receipts A\nPASS rollback receipts B\nPASS decline receipts B\nPASS match two overlapping requests\nPASS mismatch two overlapping requests\nPASS takeover two overlapping requests\nPASS newkey two overlapping requests\nPASS READ COMMITTED second read and conditional update\nPASS REPEATABLE READ second read and conditional update\nPASS SERIALIZABLE second read and conditional update\nPASS REPEATABLE READ write skew, remaining on duty 0\nPASS SERIALIZABLE write skew, remaining on duty 1\nPASS deadlock, one victim, recovery and ordered row acquisition\nPASS recovery requires a cancelled, charged order without a receipt\nPASS disconnected worker, competing recovery scans and one refund job\nPASS disconnected sender and idempotent redelivery after lost reply\nPASS inconsistent amount, charge, key, intent or receipt prevents reconciliation\nPASS two reconcilers close the matching job once and a rescan creates no job")
     output.lang='en'
     output.tabIndex=0
     create('p','nc-footnote',content,t(['The pre-save provider lookup is covered in the JavaScript model only. No external payment API was called.','保存前中斷的服務商查詢只在 JavaScript 模型中測試。全程無須連接外部付款 API。']))
